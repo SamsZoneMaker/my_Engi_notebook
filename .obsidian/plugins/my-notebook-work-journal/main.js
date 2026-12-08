@@ -75,6 +75,8 @@ const MARKER = "<!-- work-journal-dashboard -->";
 const BLOCK = "\x60\x60\x60work-journal\n";
 const END = "\x60\x60\x60\n";
 const DATE_RANGE = 182;
+const ACTIVITY_DIR = "90_System/activity";
+const HEAT_WEEKS = 53;
 
 function block(settings) {
   return BLOCK + JSON.stringify(settings) + "\n" + END;
@@ -148,15 +150,29 @@ class EntryModal extends Modal {
 
 class WorkJournal extends Plugin {
   async onload() {
-    this.activity = (await this.loadData())?.activity || {};
+    // 热力图数据：每台电脑写自己的文件（90_System/activity/activity-<设备>.json），
+    // 通过 git 同步时不会互相冲突；显示时合并所有设备。
+    let device = this.app.loadLocalStorage("work-journal-device");
+    if (!device) {
+      device = Math.random().toString(36).slice(2, 10);
+      this.app.saveLocalStorage("work-journal-device", device);
+    }
+    this.activityPath = ACTIVITY_DIR + "/activity-" + device + ".json";
+    this.activity = {};
+    this.otherActivity = {};
+    await this.loadActivity();
     this.pending = new Map();
     this.writeActivity = Promise.resolve();
     this.onChange = debounce(() => this.app.workspace.trigger("work-journal:refresh"), 200, true);
     this.flushActivity = debounce(() => {
-      const data = { activity: JSON.parse(JSON.stringify(this.activity)) };
-      this.writeActivity = this.writeActivity.catch(() => {}).then(() => this.saveData(data));
+      const text = JSON.stringify({ device: this.activityPath, activity: this.activity }, null, 1);
+      this.writeActivity = this.writeActivity.catch(() => {}).then(async () => {
+        const adapter = this.app.vault.adapter;
+        if (!(await adapter.exists(ACTIVITY_DIR))) await adapter.mkdir(ACTIVITY_DIR);
+        await adapter.write(this.activityPath, text);
+      });
       this.writeActivity.catch(error => console.error("Work Journal activity save failed", error));
-    }, 250, true);
+    }, 1000, true);
     this.registerMarkdownCodeBlockProcessor("work-journal", (source, el, ctx) => {
       let settings;
       try { settings = JSON.parse(source); } catch { el.setText("工作视图配置无效"); return; }
@@ -184,29 +200,24 @@ class WorkJournal extends Plugin {
       queueMicrotask(render);
     });
 
-    const onFileChange = file => {
+    // 只统计「你在编辑器里改过」的笔记：git pull、同步、批量脚本改写文件不会计入。
+    this.registerEvent(this.app.workspace.on("editor-change", (editor, info) => {
+      const file = info?.file;
       if (!(file instanceof TFile) || file.extension !== "md") return;
-      this.trackEdit(dateKey(new Date()), file.path);
-      this.flushActivity();
-      this.onChange();
-    };
-    this.registerEvent(this.app.vault.on("create", onFileChange));
-    this.registerEvent(this.app.vault.on("modify", onFileChange));
+      if (this.trackEdit(dateKey(new Date()), file.path)) {
+        this.flushActivity();
+        this.onChange();
+      }
+    }));
+    this.registerEvent(this.app.vault.on("modify", file => {
+      if (file instanceof TFile && file.extension === "md") this.onChange();
+    }));
+    this.registerEvent(this.app.vault.on("create", () => this.onChange()));
     this.registerEvent(this.app.vault.on("rename", () => this.onChange()));
     this.registerEvent(this.app.vault.on("delete", () => this.onChange()));
     this.registerEvent(this.app.metadataCache.on("changed", () => this.onChange()));
-    this.app.workspace.onLayoutReady(() => {
-      const start = dateKey(addDays(new Date(), 1 - DATE_RANGE));
-      for (const file of this.app.vault.getMarkdownFiles()) {
-        for (const timestamp of [file.stat.ctime, file.stat.mtime]) {
-          if (!timestamp) continue;
-          const key = dateKey(new Date(timestamp));
-          if (key >= start && key <= dateKey(new Date())) this.trackEdit(key, file.path);
-        }
-      }
-      this.flushActivity();
-      this.onChange();
-    });
+    // 不再用文件的创建/修改时间回填：git 同步会把它们全部改成拉取当天。
+    this.app.workspace.onLayoutReady(() => this.onChange());
 
     this.command("setup-dashboard", "启用工作首页并备份旧 Dashboard", () => this.setupDashboard());
     this.command("quick-entry", "快速记录工作", () => new EntryModal(this, this.activeProject()).open());
@@ -226,18 +237,41 @@ class WorkJournal extends Plugin {
     Promise.resolve().then(action).catch(error => new Notice(error.message));
   }
 
+  async loadActivity() {
+    const adapter = this.app.vault.adapter;
+    if (!(await adapter.exists(ACTIVITY_DIR))) return;
+    const { files } = await adapter.list(ACTIVITY_DIR);
+    for (const path of files) {
+      if (!path.endsWith(".json")) continue;
+      try {
+        const activity = JSON.parse(await adapter.read(path))?.activity || {};
+        if (path === this.activityPath) this.activity = activity;
+        else for (const [day, list] of Object.entries(activity)) {
+          const merged = this.otherActivity[day] ??= [];
+          for (const item of list) if (!merged.includes(item)) merged.push(item);
+        }
+      } catch (error) {
+        console.error("Work Journal activity read failed: " + path, error);
+      }
+    }
+  }
+
+  // 返回 true 表示这是当天第一次记到这篇笔记
   trackEdit(day, path) {
     const list = this.activity[day] ??= [];
-    if (!list.includes(path)) list.push(path);
-    const start = dateKey(addDays(new Date(), 1 - DATE_RANGE));
-    for (const key of Object.keys(this.activity)) if (key < start) delete this.activity[key];
+    if (list.includes(path)) return false;
+    list.push(path);
+    return true;
+  }
+
+  dayActivity(day) {
+    const own = this.activity[day] || [];
+    const other = this.otherActivity[day] || [];
+    return new Set([...own, ...other]).size;
   }
 
   onunload() {
-    this.flushActivity?.cancel?.();
-    const data = { activity: JSON.parse(JSON.stringify(this.activity || {})) };
-    this.writeActivity?.catch(() => {}).then(() => this.saveData(data))
-      .catch(error => console.error("Work Journal activity save failed", error));
+    this.flushActivity?.run?.();
   }
 
   projectFiles() {
@@ -358,6 +392,7 @@ class WorkJournal extends Plugin {
     const scope = project ? "[[" + basePath(project.path) + "]]" : MISC;
     const file = await this.daily(key);
     await this.app.vault.process(file, content => insertEntry(content, "- " + scope + "｜" + kind + "｜" + description));
+    if (this.trackEdit(dateKey(new Date()), file.path)) this.flushActivity();
   }
 
   async report(period, date = new Date()) {
@@ -555,17 +590,41 @@ class WorkJournal extends Plugin {
 
   drawHeatmap(parent) {
     const today = new Date();
-    const grid = parent.createDiv({ cls: "work-journal-heatmap" });
-    const start = addDays(today, 1 - DATE_RANGE);
-    for (let index = 0; index < (start.getDay() + 6) % 7; index++) grid.createSpan();
-    for (let index = 0; index < DATE_RANGE; index++) {
-      const day = dateKey(addDays(start, index));
-      const count = this.activity[day]?.length || 0;
-      const label = day + "，编辑或创建 " + count + " 篇笔记";
-      grid.createSpan({ cls: "work-journal-heat-cell work-journal-level-" + Math.min(count, 4),
-        attr: { title: label, "aria-label": label } });
+    const end = addDays(today, 6 - (today.getDay() + 6) % 7);          // 本周日
+    const start = addDays(end, 1 - HEAT_WEEKS * 7);                       // 53 周前的周一
+    const wrap = parent.createDiv({ cls: "wj-heat" });
+    const months = wrap.createDiv({ cls: "wj-heat-months" });
+    const body = wrap.createDiv({ cls: "wj-heat-body" });
+    const weekdays = body.createDiv({ cls: "wj-heat-weekdays" });
+    for (const label of ["一", "", "三", "", "五", "", ""]) weekdays.createSpan({ text: label });
+    const grid = body.createDiv({ cls: "wj-heat-grid" });
+    const level = n => n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4;
+    let total = 0, activeDays = 0, lastMonth = -1;
+    const todayKey = dateKey(today);
+    for (let week = 0; week < HEAT_WEEKS; week++) {
+      const monday = addDays(start, week * 7);
+      const label = months.createSpan();
+      if (monday.getMonth() !== lastMonth) {
+        lastMonth = monday.getMonth();
+        if (week < HEAT_WEEKS - 2) label.setText((lastMonth + 1) + "月");
+      }
+      for (let d = 0; d < 7; d++) {
+        const day = addDays(monday, d);
+        const key = dateKey(day);
+        if (key > todayKey) { grid.createSpan({ cls: "wj-heat-cell wj-heat-future" }); continue; }
+        const count = this.dayActivity(key);
+        total += count;
+        if (count) activeDays++;
+        const tip = key + "：编辑了 " + count + " 篇笔记";
+        grid.createSpan({ cls: "wj-heat-cell wj-heat-l" + level(count), attr: { title: tip, "aria-label": tip } });
+      }
     }
-    parent.createEl("small", { text: "过去 26 周。当天同一篇计一次，启用前按文件可见的创建和最近修改日期回填。" });
+    const foot = wrap.createDiv({ cls: "wj-heat-foot" });
+    foot.createSpan({ text: "过去一年 " + activeDays + " 天有编辑，累计 " + total + " 篇次" });
+    const legend = foot.createDiv({ cls: "wj-heat-legend" });
+    legend.createSpan({ text: "少" });
+    for (let n = 0; n <= 4; n++) legend.createSpan({ cls: "wj-heat-cell wj-heat-l" + n });
+    legend.createSpan({ text: "多" });
   }
 }
 

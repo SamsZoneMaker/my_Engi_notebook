@@ -27,23 +27,21 @@
   min-height: 2rem;
 }
 .work-journal-calendar span { color: var(--text-muted); }
-.work-journal-heatmap {
-  display: grid;
-  grid-template-rows: repeat(7, 0.85rem);
-  grid-auto-columns: 0.85rem;
-  grid-auto-flow: column;
-  gap: 0.22rem;
-  overflow-x: auto;
-  margin-block: 0.6rem;
-  padding-bottom: 0.25rem;
-}
-.work-journal-heat-cell {
-  border-radius: 0.15rem;
-  background: var(--background-modifier-border);
-}
-.work-journal-level-1 { background: color-mix(in srgb, var(--interactive-accent) 35%, var(--background-primary)); }
-.work-journal-level-2 { background: color-mix(in srgb, var(--interactive-accent) 55%, var(--background-primary)); }
-.work-journal-level-3 { background: color-mix(in srgb, var(--interactive-accent) 75%, var(--background-primary)); }
-.work-journal-level-4 { background: var(--interactive-accent); }
+/* 热力图（GitHub 风格，跟随主题强调色） */
+.wj-heat { --wj-cell: 11px; --wj-gap: 3px; display: inline-block; max-width: 100%; overflow-x: auto; padding: 0.4rem 0; }
+.wj-heat-months, .wj-heat-grid { display: grid; grid-auto-flow: column; grid-auto-columns: var(--wj-cell); gap: var(--wj-gap); }
+.wj-heat-months { margin-left: calc(1.4rem + var(--wj-gap)); font-size: 0.7rem; color: var(--text-faint); height: 1rem; white-space: nowrap; }
+.wj-heat-body { display: flex; gap: var(--wj-gap); }
+.wj-heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--wj-cell)); gap: var(--wj-gap); width: 1.4rem; font-size: 0.65rem; line-height: var(--wj-cell); color: var(--text-faint); }
+.wj-heat-grid { grid-template-rows: repeat(7, var(--wj-cell)); }
+.wj-heat-cell { width: var(--wj-cell); height: var(--wj-cell); border-radius: 2px; display: inline-block; }
+.wj-heat-l0 { background: var(--background-modifier-border); }
+.wj-heat-l1 { background: color-mix(in srgb, var(--interactive-accent) 30%, var(--background-primary)); }
+.wj-heat-l2 { background: color-mix(in srgb, var(--interactive-accent) 55%, var(--background-primary)); }
+.wj-heat-l3 { background: color-mix(in srgb, var(--interactive-accent) 80%, var(--background-primary)); }
+.wj-heat-l4 { background: var(--interactive-accent); }
+.wj-heat-future { background: transparent; }
+.wj-heat-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 0.4rem; font-size: 0.75rem; color: var(--text-muted); }
+.wj-heat-legend { display: flex; align-items: center; gap: var(--wj-gap); }
 .work-journal td > p { margin-block: 0; }
 .work-journal details { margin-block: 0.4rem; }
