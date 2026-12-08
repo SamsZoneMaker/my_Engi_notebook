@@ -1,0 +1,260 @@
+{
+  "activity": {
+    "2026-07-27": [
+      "任务.md",
+      "assets/附件管理.md",
+      "90_System/笔记系统规范.md",
+      "90_System/Obsidian User Notes.md",
+      "90_System/笔记工作流.md",
+      "90_System/Templates/Template for weekly review.md",
+      "90_System/Templates/template for quick notes.md",
+      "90_System/Templates/Template for project notes.md",
+      "90_System/Templates/Template for MOC.md",
+      "90_System/Templates/Template for daily notes.md",
+      "Dashboard.md",
+      "99_Archive/socArch_training.md",
+      "99_Archive/SerDes_study_notes.md",
+      "99_Archive/Shell_basic.md",
+      "99_Archive/Python Study Notes.md",
+      "99_Archive/SerDes_fw_training.md",
+      "99_Archive/Inbox 原始记录/能力提升计划原始记录.md",
+      "99_Archive/Inbox 原始记录/PINMUX 原始记录.md",
+      "99_Archive/Inbox 原始记录/VSCode 内部资料原始记录.md",
+      "99_Archive/Inbox 原始记录/流程图规则原始记录.md",
+      "99_Archive/Obsidian 系统优化待办（阶段一至二）.md",
+      "99_Archive/C Programme.md",
+      "99_Archive/Dragon 日志模块重构草稿/Claude 初稿.md",
+      "99_Archive/2025 年目标.md",
+      "99_Archive/Arch&SerDes.md",
+      "80_Periodic/Daily/2026-07-27.md",
+      "80_Periodic/Daily/2025-10-22.md",
+      "80_Periodic/Weekly/2025-W43.md",
+      "70_Resources/嵌入式与系统学习资源.md",
+      "70_Resources/Makefile/陈皓 Makefile 教程.md",
+      "70_Resources/Makefile/Makefile Tutorial - 内部资料.md",
+      "43_Hardware/MOC - Hardware.md",
+      "43_Hardware/PINMUX - 引脚复用.md",
+      "52_Development_Tools/流程图绘制规范.md",
+      "52_Development_Tools/Git - 日常操作.md",
+      "52_Development_Tools/MOC - Development Tools.md",
+      "52_Development_Tools/Doxygen - 注释标签.md",
+      "60_Personal/未来半年能力提升计划.md",
+      "51_Build_Systems/MOC - Build Systems.md",
+      "51_Build_Systems/Kbuild - fixdep 依赖优化.md",
+      "51_Build_Systems/Makefile - 核心语法与实践.md",
+      "50_Toolchain/链接脚本 - 语法与案例.md",
+      "50_Toolchain/链接脚本 - 核心概念.md",
+      "50_Toolchain/ELF 文件基础.md",
+      "50_Toolchain/MOC - Toolchain.md",
+      "42_SerDes/SerDes - 并行与串行数据传输.md",
+      "42_SerDes/SerDes - 芯片架构与工作原理.md",
+      "42_SerDes/MOC - SerDes.md",
+      "42_SerDes/SerDes - 均衡器与信号完整性.md",
+      "40_Embedded_Systems/MOC - Embedded Systems.md",
+      "33_Operating_Systems/Linux - 进程管理.md",
+      "33_Operating_Systems/MOC - Operating Systems.md",
+      "33_Operating_Systems/Linux - 文件 IO.md",
+      "41_PCIe/MOC - PCIe.md",
+      "32_Computer_Architecture/MOC - Computer Architecture.md",
+      "32_Computer_Architecture/栈与堆.md",
+      "31_RISC-V/MOC - RISC-V.md",
+      "30_Computer_Systems/MOC - Computer Systems.md",
+      "23_Shell/Shell - 脚本常见问题.md",
+      "23_Shell/Shell - 脚本编程基础.md",
+      "23_Shell/MOC - Shell.md",
+      "23_Shell/Shell - 启动参数与健壮性.md",
+      "20_Programming/MOC - Programming.md",
+      "21_C/MOC - C.md",
+      "21_C/C++ - 章节练习.md",
+      "21_C/C 标准库 - stdio.h.md",
+      "21_C/C 标准库 - string.h.md",
+      "21_C/C 标准库 - time.h.md",
+      "21_C/C 标准库 - stdlib.h.md",
+      "21_C/C 标准库 - math.h.md",
+      "21_C/C - 运算符、sizeof 与 const.md",
+      "21_C/C Primer Plus - 学习速记.md",
+      "21_C/C - 数组.md",
+      "21_C/C - 数据类型与变量.md",
+      "21_C/C - 状态机设计模式.md",
+      "21_C/C - 控制流.md",
+      "21_C/C - 指针.md",
+      "21_C/C - 字符串.md",
+      "21_C/C - 指针补充.md",
+      "21_C/C - 函数.md",
+      "22_Python/Python - 类与面向对象.md",
+      "22_Python/Python - 数据类型.md",
+      "22_Python/Python - 控制流.md",
+      "22_Python/Python - 异常处理.md",
+      "22_Python/Python - 字典.md",
+      "22_Python/Python - 多线程.md",
+      "22_Python/Python - 基本结构.md",
+      "22_Python/Python - 列表与元组.md",
+      "22_Python/Python - 函数.md",
+      "22_Python/MOC - Python.md",
+      "10_Projects/Songshan/误码仪设计.md",
+      "10_Projects/Songshan/温度监控（连接误码仪版本）.md",
+      "10_Projects/Songshan/均衡器状态机代码阅读.md",
+      "10_Projects/Songshan/wAPI 学习笔记.md",
+      "10_Projects/Songshan/wAPI Examples 开发记录.md",
+      "10_Projects/Songshan/Songshan 项目主页.md",
+      "10_Projects/Songshan/SoC 固件评审记录.md",
+      "10_Projects/Songshan/MPRO 学习笔记.md",
+      "10_Projects/Songshan/bflash_test 代码学习记录.md",
+      "10_Projects/Dragon/日志模块重构设计方案.md",
+      "10_Projects/Dragon/Dragon 项目主页.md",
+      "10_Projects/Dragon/Dragon 构建脚本解析.md"
+    ],
+    "2026-07-29": [
+      "任务.md",
+      "41_PCIe/PCIe_Introduction.md"
+    ],
+    "2026-12-08": [
+      "90_System/工作流·使用说明.md",
+      "26_Tech/硅光芯片.md",
+      "10_Projects/Taishan·AVB QA 工作台.md",
+      "90_System/Dashboard·旧版备份·2026-12-08T08-50-12-922Z.md",
+      "Dashboard.md",
+      "80_Periodic/工作日志/2026-12-08·工作日志.md",
+      "80_Periodic/工作汇报/2026-12-07·周报.md",
+      "10_Projects/Taishan/SourceCode/capi/ww_driver_rt_c.md",
+      "10_Projects/Taishan/SourceCode/capi.md"
+    ],
+    "2026-11-20": [
+      "90_System/Templates/Template for notes.md",
+      "52_Development_Tools/编译数据库.md"
+    ],
+    "2026-08-21": [
+      "99_Archive/Dragon 日志模块重构草稿/本地 AI 生成内容.md",
+      "10_Projects/Dragon/日志模块更新设计要求.md"
+    ],
+    "2026-12-07": [
+      "44_Digital_Design/Virtual Field.md",
+      "52_Development_Tools/CodeChecker·开发调试.md"
+    ],
+    "2026-07-28": [
+      "43_Hardware/MOC - Hardware.md",
+      "32_Computer_Architecture/栈与堆.md",
+      "31_RISC-V/MOC - RISC-V.md",
+      "31_RISC-V/RISCV - 中断机制.md",
+      "11_AndesTech/N25F 中断机制.md"
+    ],
+    "2026-08-19": [
+      "52_Development_Tools/VS Code - 使用指南.md"
+    ],
+    "2026-11-19": [
+      "52_Development_Tools/编译数据库.md",
+      "10_Projects/CICD/cicd - working framwork.md"
+    ],
+    "2026-11-17": [
+      "52_Development_Tools/Git - 操作example记录.md"
+    ],
+    "2026-12-01": [
+      "52_Development_Tools/CodeChecker·开发调试.md"
+    ],
+    "2026-11-16": [
+      "52_Development_Tools/CodeChecker·overview.md",
+      "50_Toolchain/CICD - 搭建与使用.md",
+      "21_C/C - 结构体.md"
+    ],
+    "2026-09-17": [
+      "40_Embedded_Systems/芯片架构 - 核心概念与分类.md"
+    ],
+    "2026-09-21": [
+      "40_Embedded_Systems/watchdog/01_看门狗原理.md",
+      "40_Embedded_Systems/watchdog/00_看门狗moc.md"
+    ],
+    "2026-10-19": [
+      "40_Embedded_Systems/watchdog/01_看门狗原理.md",
+      "40_Embedded_Systems/watchdog/00_看门狗moc.md",
+      "11_AndesTech/ATCWDT200_spec精读.md"
+    ],
+    "2026-07-31": [
+      "41_PCIe/PCIe_Introduction.md",
+      "41_PCIe/PCIe 前置内容.md"
+    ],
+    "2026-09-03": [
+      "41_PCIe/MOC - PCIe.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_3b_S11_全章整合.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_32_S2_DLLP初识.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_31_S1_数据链路层概述.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_30_S0_前置对齐.md"
+    ],
+    "2026-08-27": [
+      "41_PCIe/30_数据链路层/10_学习笔记/01_3b_S11_全章整合.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_3a_S10_数据完整性_接收端.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_39_S9_数据完整性_收DLLP.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_38_S8_数据完整性_发送端.md",
+      "00_Inbox/202608271709-spi异常处理.md"
+    ],
+    "2026-10-21": [
+      "41_PCIe/30_数据链路层/10_学习笔记/01_3a_S10_数据完整性_接收端.md"
+    ],
+    "2026-10-20": [
+      "41_PCIe/30_数据链路层/10_学习笔记/01_39_S9_数据完整性_收DLLP.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_38_S8_数据完整性_发送端.md"
+    ],
+    "2026-09-18": [
+      "41_PCIe/30_数据链路层/10_学习笔记/01_38_S8_专题_序号环与ACKD_SEQ复位.md",
+      "41_PCIe/30_数据链路层/01_3f_Gen5_DLL_MOC.md"
+    ],
+    "2026-09-02": [
+      "41_PCIe/30_数据链路层/10_学习笔记/01_37_S7_DLLP详解.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_35_S5_流控初始化.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_36_S6_ScaledFC.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_34_S4_数据链路特性交换.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_33_S3_DLCMSM.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_32_S2_DLLP初识.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_31_S1_数据链路层概述.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_30_S0_前置对齐.md"
+    ],
+    "2026-09-04": [
+      "41_PCIe/30_数据链路层/10_学习笔记/01_37_S7_DLLP详解.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_35_S5_流控初始化.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_36_S6_ScaledFC.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_34_S4_数据链路特性交换.md",
+      "41_PCIe/30_数据链路层/10_学习笔记/01_33_S3_DLCMSM.md"
+    ],
+    "2026-07-30": [
+      "41_PCIe/PCIe 前置内容.md"
+    ],
+    "2026-07-24": [
+      "41_PCIe/01_64_Flit模式_预习.md"
+    ],
+    "2026-08-25": [
+      "41_PCIe/01_64_Flit模式_预习.md"
+    ],
+    "2026-07-21": [
+      "31_RISC-V/RISCV - 中断机制.md"
+    ],
+    "2026-10-26": [
+      "20_Programming/markdown语法.md",
+      "10_Projects/Taishan/QA/上手学习/01_指南.md"
+    ],
+    "2026-08-31": [
+      "11_AndesTech/WDT200 看门狗.md",
+      "11_AndesTech/N25F 中断机制.md"
+    ],
+    "2026-08-14": [
+      "10_Projects/Songshan/Baikal 芯片简介.md"
+    ],
+    "2026-08-28": [
+      "10_Projects/Dragon/日志系统 Makefile 解析.md",
+      "10_Projects/Dragon/常用api接口.md"
+    ],
+    "2026-08-04": [
+      "10_Projects/Dragon/使能向量中断.md"
+    ],
+    "2026-10-10": [
+      "10_Projects/Dragon/使能向量中断.md"
+    ],
+    "2026-11-10": [
+      "00_Inbox/2026-11-10-1059.md"
+    ],
+    "2026-11-12": [
+      "00_Inbox/2026-11-10-1059.md"
+    ],
+    "2026-11-18": [
+      "00_Inbox/2026-11-18-1615.md"
+    ]
+  }
+}
