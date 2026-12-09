@@ -240,7 +240,7 @@
   border: 1px solid color-mix(in srgb, var(--color-orange, orange) 40%, transparent);
 }
 .wj .wj-remind-text { display: flex; flex-wrap: wrap; align-items: baseline; }
-.wj-notice-btn { margin-top: 0.5rem; }
+
 
 /* 阻塞 */
 .wj .wj-block-card { border-color: color-mix(in srgb, var(--text-error) 35%, var(--wj-border)); }
@@ -310,3 +310,38 @@ a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
 .wj .wj-note { align-items: baseline; }
 .wj .wj-note .wj-muted { flex: none; max-width: 45%; }
 .wj .wj-path { cursor: help; border-bottom: 1px dotted var(--text-faint); }
+
+/* 日历（Dashboard 右栏）：底色深浅 = 当天编辑的笔记数，右下小点 = 当天有工作记录 */
+.wj .wj-cal-head { justify-content: space-between; margin-bottom: 0.5rem; }
+.wj .wj-cal-nav { display: flex; gap: 0.25rem; }
+.wj .wj-cal-arrow { min-width: 1.8em; }
+.wj .wj-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.wj .wj-cal-weekday { text-align: center; font-size: 0.72em; color: var(--text-faint); padding-bottom: 2px; }
+.wj .wj-cal-cell {
+  position: relative; aspect-ratio: 1 / 1; max-height: 2.4rem; border-radius: 6px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 0.82em; font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+}
+.wj .wj-cal-cell.is-empty { cursor: default; }
+.wj .wj-cal-cell:not(.is-empty):hover { border-color: var(--interactive-accent); }
+.wj .wj-cal-l1 { background: color-mix(in srgb, var(--interactive-accent) 14%, transparent); }
+.wj .wj-cal-l2 { background: color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+.wj .wj-cal-l3 { background: color-mix(in srgb, var(--interactive-accent) 48%, transparent); }
+.wj .wj-cal-l4 { background: color-mix(in srgb, var(--interactive-accent) 68%, transparent); color: var(--text-on-accent); }
+.wj .wj-cal-cell.is-future { color: var(--text-faint); }
+.wj .wj-cal-cell.is-today .wj-cal-num { font-weight: 700; color: var(--text-accent); }
+.wj .wj-cal-l4.is-today .wj-cal-num { color: var(--text-on-accent); }
+.wj .wj-cal-cell.is-selected { border-color: var(--interactive-accent); box-shadow: 0 0 0 1px var(--interactive-accent); }
+.wj .wj-cal-log { position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--color-orange, orange); }
+.wj .wj-cal-log-inline { position: static; display: inline-block; margin-left: 0.6rem; }
+.wj .wj-cal-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.72em; color: var(--text-faint); margin-top: 0.4rem; }
+.wj .wj-cal-detail { border-top: 1px solid var(--wj-border); margin-top: 0.7rem; padding-top: 0.6rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.wj .wj-cal-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.wj .wj-cal-detail-date { font-weight: 600; }
+.wj .wj-cal-note { justify-content: flex-start; align-items: baseline; }
+.wj .wj-cal-note .wj-chip { flex: none; }
+.wj .wj-cal-note-link { flex: 1; min-width: 0; }
+
+/* 漏记提醒通知：整条可点 */
+.wj-notice-click { cursor: pointer; }
+.wj-notice-hint { margin-top: 0.3rem; font-weight: 600; }

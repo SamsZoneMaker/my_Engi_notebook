@@ -10,7 +10,7 @@ const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "rang
   "imageBaseName", "assetFolder", "imageExtension", "uniquePath", "parseTodo", "completeTodoLine", "relativeDay",
   "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
   "reportDraft", "sectionBody", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
-  "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown"];
+  "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown", "monthGrid", "mergeActivity", "dayNotes"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
 let passed = 0;
@@ -275,6 +275,25 @@ test("长路径 / 长 URL 显示缩短", () => {
   assert.equal(lib.shortenPathsMarkdown("见 " + win), '见 <span class="wj-path" title="' + win + '">…\\Andes_N25F_PLIC_中断深度学习笔记.md</span>');
   const url = "https://jira.example.com/browse/AVB-12?focusedCommentId=1234567890";
   assert.equal(lib.shortenPathsMarkdown("见 " + url), "见 " + url); // URL 留给链接渲染
+});
+
+test("日历月视图与当天笔记", () => {
+  const dec = lib.monthGrid(2026, 11); // 2026-12-01 是周二
+  assert.equal(dec.length, 5);
+  assert.deepEqual(dec[0], [null, "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"]);
+  assert.deepEqual(dec[4], ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", null, null, null]);
+  assert.equal(lib.monthGrid(2026, 1).flat().filter(Boolean).length, 28); // 2026-02
+  const { byDay, firstSeen } = lib.mergeActivity([
+    { "2026-12-08": ["a.md", "b.md"], "2026-12-09": ["a.md"] },
+    { "2026-12-07": ["b.md"], "2026-12-09": ["c.md", "a.md"] },
+  ]);
+  assert.deepEqual([...byDay.get("2026-12-09")], ["a.md", "c.md"]);
+  assert.equal(firstSeen.get("b.md"), "2026-12-07");
+  const notes = lib.dayNotes("2026-12-09", [...byDay.get("2026-12-09")], ["n.md"], firstSeen);
+  assert.deepEqual(notes, [{ path: "c.md", kind: "新增" }, { path: "n.md", kind: "新增" }, { path: "a.md", kind: "编辑" }]);
+  // 有 created 属性时以它为准：c.md 早就建了，今天只是编辑
+  const withCreated = lib.dayNotes("2026-12-09", ["c.md"], [], firstSeen, new Map([["c.md", "2026-10-01"]]));
+  assert.deepEqual(withCreated, [{ path: "c.md", kind: "编辑" }]);
 });
 
 console.log((process.exitCode ? "有失败；" : "全部通过；") + passed + " 组测试通过");

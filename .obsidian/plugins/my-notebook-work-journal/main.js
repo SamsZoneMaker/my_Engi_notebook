@@ -162,6 +162,47 @@ function recentFromActivity(maps, limit, keep) {
   return out;
 }
 
+// 日历月视图：周一开头，每格是 YYYY-MM-DD 或 null（月外补位），按周分行
+function monthGrid(year, month) {
+  const first = new Date(year, month, 1, 12);
+  const days = new Date(year, month + 1, 0, 12).getDate();
+  const cells = Array((first.getDay() + 6) % 7).fill(null);
+  for (let d = 1; d <= days; d++) cells.push(dateKey(new Date(year, month, d, 12)));
+  while (cells.length % 7) cells.push(null);
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}
+
+// 合并多台设备的 activity：每天的笔记集合 + 每篇笔记最早出现的日期
+function mergeActivity(maps) {
+  const byDay = new Map();
+  const firstSeen = new Map();
+  for (const map of maps) {
+    for (const [day, list] of Object.entries(map || {})) {
+      if (!byDay.has(day)) byDay.set(day, new Set());
+      for (const path of list) {
+        byDay.get(day).add(path);
+        if (!firstSeen.has(path) || firstSeen.get(path) > day) firstSeen.set(path, day);
+      }
+    }
+  }
+  return { byDay, firstSeen };
+}
+
+// 某一天的笔记：created 属性等于当天 → 新增；没有 created 属性时看它最早出现在 activity 的日期；其余编辑。新增排前
+function dayNotes(day, edited, createdOn, firstSeen, createdOf = new Map()) {
+  const out = new Map();
+  for (const path of createdOn) out.set(path, "新增");
+  for (const path of edited) {
+    if (out.has(path)) continue;
+    const born = createdOf.has(path) ? createdOf.get(path) : firstSeen.get(path);
+    out.set(path, born === day ? "新增" : "编辑");
+  }
+  return [...out].map(([path, kind]) => ({ path, kind }))
+    .sort((a, b) => (a.kind === "新增" ? 0 : 1) - (b.kind === "新增" ? 0 : 1) || a.path.localeCompare(b.path, "zh-CN"));
+}
+
 // 报告「汇报稿」草稿：每个任务压成几行
 function reportDraft(groups) {
   const clean = row => plainMarkdown(row.text).replace(/[。；;，,.\s]+$/u, "");
@@ -1096,12 +1137,15 @@ class WorkJournal extends Plugin {
     this.refresh();
     const missing = await this.missingToday();
     if (!missing.length) return;
+    // 整条通知可点：点任意位置打开「记一条」（Obsidian 点通知本身会关闭它）
     const fragment = createFragment(f => {
       f.createDiv({ text: "今天还没记：" + missing.map(t => t.name).join("、") });
-      const b = f.createEl("button", { text: "记一条", cls: "mod-cta wj-notice-btn" });
-      b.addEventListener("click", () => new EntryModal(this, missing[0].path).open());
+      f.createDiv({ cls: "wj-notice-hint", text: "点这里现在记 →" });
     });
-    new Notice(fragment, 60 * 1000);
+    const notice = new Notice(fragment, 60 * 1000);
+    const el = notice.noticeEl || notice.messageEl;
+    el?.addClass?.("wj-notice-click");
+    el?.addEventListener?.("click", () => new EntryModal(this, missing[0].path).open());
   }
 
   // ------------------------------------------------------------ 看板拖动改状态后补 end
@@ -1586,7 +1630,7 @@ class WorkJournal extends Plugin {
   }
 
   async draw(root, settings, from, component, state, rerender) {
-    if (settings.view === "dashboard") return this.drawDashboard(root, from, component);
+    if (settings.view === "dashboard") return this.drawDashboard(root, from, component, state);
     if (settings.view === "task") return this.drawTask(root, from, component);
     if (settings.view === "overview") return this.drawOverview(root, from, component, state, rerender);
     if (settings.view === "report") return this.drawReport(root, settings, from, component);
@@ -1660,7 +1704,7 @@ class WorkJournal extends Plugin {
 
   // ------------------------------------------------------------ Dashboard
 
-  async drawDashboard(root, from, component) {
+  async drawDashboard(root, from, component, state = {}) {
     const now = new Date();
     const todayKey = dateKey(now);
     const tasks = this.tasks();
@@ -1707,7 +1751,7 @@ class WorkJournal extends Plugin {
           if (i) text.createSpan({ text: "、" });
           this.link(text, t.path, t.name, from);
         });
-        this.button(bar, "记一条", () => new EntryModal(this, missing[0].path).open(), "mod-cta");
+        this.button(bar, "现在记", () => new EntryModal(this, missing[0].path).open(), "mod-cta");
       }
     }
 
@@ -1785,6 +1829,7 @@ class WorkJournal extends Plugin {
     this.link(todoCard.createDiv({ cls: "wj-card-foot" }), TODO_LIST, "任务清单 →", from, "wj-muted-link");
 
     const side = cols.createDiv({ cls: "wj-side" });
+    await this.drawCalendar(this.card(side, null, "wj-cal-card"), from, state);
     const blockCard = this.card(side, "未解决阻塞", blockers.length ? "wj-block-card" : "");
     if (!blockers.length) blockCard.createDiv({ cls: "wj-muted", text: "没有未解决的阻塞 ✓" });
     for (const row of [...blockers].sort((a, b) => a.day.localeCompare(b.day)).slice(0, 6)) await this.blockerRow(blockCard, row, from, component, todayKey);
@@ -1821,6 +1866,108 @@ class WorkJournal extends Plugin {
 
     const heat = this.card(root, "笔记编辑热力图", "wj-heat-card");
     this.drawHeatmap(heat);
+  }
+
+  // ------------------------------------------------------------ 日历：每天编辑 / 新增了哪些笔记
+
+  createdIndex() {
+    const index = new Map();
+    const of = new Map();
+    index.of = of;
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      if (this.calendarSkip(file.path)) continue;
+      const value = this.app.metadataCache.getFileCache(file)?.frontmatter?.created;
+      const day = value ? String(value).slice(0, 10) : "";
+      if (!dayFrom(day)) continue;
+      of.set(file.path, day);
+      if (!index.has(day)) index.set(day, []);
+      index.get(day).push(file.path);
+    }
+    return index;
+  }
+
+  calendarSkip(path) {
+    return path.startsWith(DAILY + "/") || path.startsWith("90_System/Templates/") || path === DASHBOARD || path === OVERVIEW;
+  }
+
+  async drawCalendar(card, from, state) {
+    const todayKey = today();
+    state.calMonth ??= todayKey.slice(0, 7);
+    state.calDay ??= todayKey;
+    const redraw = () => this.drawCalendar(card, from, state);
+    const [y, m] = state.calMonth.split("-").map(Number);
+    const weeks = monthGrid(y, m - 1);
+    const monthDays = weeks.flat().filter(Boolean);
+
+    const { byDay, firstSeen } = mergeActivity([this.activity, this.otherActivity]);
+    const created = this.createdIndex();
+    const exists = path => this.app.vault.getAbstractFileByPath(path) instanceof TFile;
+    const notesFor = day => dayNotes(
+      day,
+      [...(byDay.get(day) || [])].filter(p => !this.calendarSkip(p) && exists(p)),
+      created.get(day) || [],
+      firstSeen,
+      created.of,
+    );
+    const rangeStart = [monthDays[0], state.calDay].sort()[0];
+    const rangeEnd = [monthDays.at(-1), state.calDay].sort()[1];
+    const logCount = new Map();
+    for (const row of await this.entries(rangeStart, rangeEnd)) logCount.set(row.day, (logCount.get(row.day) || 0) + 1);
+
+    card.empty();
+    const head = card.createDiv({ cls: "wj-card-title wj-cal-head" });
+    head.createSpan({ cls: "wj-cal-title", text: y + " 年 " + m + " 月" });
+    const nav = head.createDiv({ cls: "wj-cal-nav" });
+    const shift = n => { state.calMonth = dateKey(new Date(y, m - 1 + n, 1, 12)).slice(0, 7); return redraw(); };
+    this.button(nav, "‹", () => shift(-1), "wj-btn-small wj-cal-arrow").setAttr("aria-label", "上个月");
+    this.button(nav, "今天", () => { state.calMonth = todayKey.slice(0, 7); state.calDay = todayKey; return redraw(); }, "wj-btn-small");
+    this.button(nav, "›", () => shift(1), "wj-btn-small wj-cal-arrow").setAttr("aria-label", "下个月");
+
+    const grid = card.createDiv({ cls: "wj-cal-grid" });
+    for (const w of ["一", "二", "三", "四", "五", "六", "日"]) grid.createDiv({ cls: "wj-cal-weekday", text: w });
+    const level = n => (n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
+    for (const day of weeks.flat()) {
+      if (!day) { grid.createDiv({ cls: "wj-cal-cell is-empty" }); continue; }
+      const count = notesFor(day).length;
+      const logs = logCount.get(day) || 0;
+      const classes = ["wj-cal-cell", "wj-cal-l" + level(count)];
+      if (day === todayKey) classes.push("is-today");
+      if (day === state.calDay) classes.push("is-selected");
+      if (day > todayKey) classes.push("is-future");
+      const cell = grid.createDiv({ cls: classes.join(" "), attr: { role: "button", tabindex: "0", title: day + "：" + count + " 篇笔记" + (logs ? "，" + logs + " 条工作记录" : "") } });
+      cell.createSpan({ cls: "wj-cal-num", text: String(Number(day.slice(8))) });
+      if (logs) cell.createSpan({ cls: "wj-cal-log" });
+      const pick = () => { state.calDay = day; this.run(redraw); };
+      cell.addEventListener("click", pick);
+      cell.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pick(); } });
+    }
+    const legend = card.createDiv({ cls: "wj-cal-legend" });
+    legend.createSpan({ text: "底色越深编辑越多" });
+    legend.createSpan({ cls: "wj-cal-log wj-cal-log-inline" });
+    legend.createSpan({ text: "有工作记录" });
+
+    // 选中那天的详情
+    const day = state.calDay;
+    const detail = card.createDiv({ cls: "wj-cal-detail" });
+    const d = dayFrom(day);
+    const top = detail.createDiv({ cls: "wj-cal-detail-head" });
+    top.createSpan({ cls: "wj-cal-detail-date", text: (day === todayKey ? "今天 · " : "") + (d.getMonth() + 1) + "月" + d.getDate() + "日 周" + WEEKDAYS[d.getDay()] });
+    const logs = logCount.get(day) || 0;
+    const daily = this.app.vault.getAbstractFileByPath(DAILY + "/" + day + ".md");
+    const meta = top.createSpan({ cls: "wj-muted" });
+    meta.setText("工作记录 " + logs + " 条 ");
+    if (daily instanceof TFile) this.link(meta, daily.path, "当天日志 →", from, "wj-muted-link");
+    const notes = notesFor(day);
+    if (!notes.length) detail.createDiv({ cls: "wj-muted", text: "这一天没有新增或编辑笔记。" });
+    const list = detail.createDiv({ cls: "wj-note-list" });
+    for (const note of notes.slice(0, 12)) {
+      const row = list.createDiv({ cls: "wj-note wj-cal-note" });
+      this.chip(row, note.kind, note.kind === "新增" ? "wj-chip-ok" : "");
+      this.link(row, note.path, noteTitle(note.path), from, "wj-cal-note-link");
+      const folder = note.path.split("/").slice(0, -1).join("/");
+      row.createSpan({ cls: "wj-muted", text: shortPath(folder), attr: folder.length > 40 ? { title: folder } : {} });
+    }
+    if (notes.length > 12) detail.createDiv({ cls: "wj-muted", text: "还有 " + (notes.length - 12) + " 篇" });
   }
 
   async blockerRow(parent, row, from, component, todayKey) {
