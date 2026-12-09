@@ -29,9 +29,9 @@ project: Songshan
 
 #### Sequences/
 
-一个代码块，既包含Python的脚本代码，也包含原生汇编代码（raw assembly code）
+一个代码块，既包含 Python 的脚本代码，也包含原生汇编代码（raw assembly code）
 
-​      **Python代码**：用于描述算法、逻辑控制和数据处理，具有更高的抽象性，便于开发和维护。
+​      **Python 代码**：用于描述算法、逻辑控制和数据处理，具有更高的抽象性，便于开发和维护。
 
 ​      **汇编代码**：用于实现与硬件直接交互的功能，例如控制寄存器、设置硬件状态，或者执行精确时间控制的操作。
 
@@ -98,7 +98,7 @@ Python 代码和汇编代码通过一个特定的编译器被转换为 **Hex 文
 
 ##### User
 
-运行代码之后会生成 `out_dir` 文件夹，里面包含`rate_out.csv` 和 `delay.csv`表格，这些表格可用于debug。
+运行代码之后会生成 `out_dir` 文件夹，里面包含`rate_out.csv` 和 `delay.csv`表格，这些表格可用于 debug。
 
 #### complier/
 

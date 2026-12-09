@@ -5,13 +5,13 @@ tags:
   - topic/programming/python
 ---
 > [!abstract] 摘要
-> 本笔记详细介绍Python中的多线程编程,包括threading模块的使用、线程同步机制和线程队列的实现方法。
+> 本笔记详细介绍 Python 中的多线程编程,包括 threading 模块的使用、线程同步机制和线程队列的实现方法。
 
 ## 🎯 Target
 - [ ] 理解多线程的概念和优势
-- [ ] 掌握threading模块的基本使用
+- [ ] 掌握 threading 模块的基本使用
 - [ ] 熟练使用线程同步机制(锁)
-- [ ] 学会使用Queue实现线程间通信
+- [ ] 学会使用 Queue 实现线程间通信
 - [ ] 了解多线程的最佳实践
 
 ## 📝 Core
@@ -30,10 +30,10 @@ tags:
 - **进程**: 每个独立的进程有一个程序运行的入口、顺序执行序列和程序的出口
 - **线程**: 线程不能够独立执行,必须依存在应用程序中,由应用程序提供多个线程执行控制
 
-### Threading库
+### Threading 库
 
 #### 标准库
-Python通过两个标准库支持线程:
+Python 通过两个标准库支持线程:
 - `_thread`: 提供了低级别的、原始的线程以及一个简单的锁
 - `threading`: 建立在`_thread`模块之上,提供了更高级、更易用的线程管理接口(推荐使用)
 
@@ -57,7 +57,7 @@ thread.setName()    # 设置线程名
 
 ### 创建线程
 
-#### 方法1: 使用函数创建线程
+#### 方法 1: 使用函数创建线程
 
 ```python
 import threading
@@ -97,7 +97,7 @@ print("All threads completed!")
 4. 调用线程对象的`start()`方法启动线程
 5. (可选)调用线程对象的`join()`方法等待线程执行完毕
 
-#### 方法2: 继承Thread类创建线程
+#### 方法 2: 继承 Thread 类创建线程
 
 ```python
 import threading
@@ -159,7 +159,7 @@ print("Exiting Main Thread")
 - **锁定(Locked)**: 资源被占用
 - **未锁定(Unlocked)**: 资源空闲
 
-#### 使用Lock实现同步
+#### 使用 Lock 实现同步
 ```python
 import threading
 import time
@@ -211,10 +211,10 @@ print("Exiting Main Thread")
 ```
 
 #### 锁的工作原理
-1. 线程A要访问共享数据时,先获得锁定(`acquire()`)
-2. 如果线程B也要访问,但锁已被线程A占用,线程B就会阻塞等待
-3. 线程A访问完毕后释放锁(`release()`)
-4. 线程B获得锁,继续执行
+1. 线程 A 要访问共享数据时,先获得锁定(`acquire()`)
+2. 如果线程 B 也要访问,但锁已被线程 A 占用,线程 B 就会阻塞等待
+3. 线程 A 访问完毕后释放锁(`release()`)
+4. 线程 B 获得锁,继续执行
 
 > [!tip] 上下文管理器
 > 推荐使用`with`语句自动管理锁:
@@ -227,12 +227,12 @@ print("Exiting Main Thread")
 ### 线程队列(Queue)
 
 #### 概念
-Queue模块提供了线程安全的队列,可以实现线程间的安全数据传递。常见的队列类型:
-- **FIFO队列**: 先进先出
-- **LIFO队列**: 后进先出(栈)
+Queue 模块提供了线程安全的队列,可以实现线程间的安全数据传递。常见的队列类型:
+- **FIFO 队列**: 先进先出
+- **LIFO 队列**: 后进先出(栈)
 - **优先级队列**: 按优先级排序
 
-#### Queue常用方法
+#### Queue 常用方法
 ```python
 import queue
 
@@ -251,7 +251,7 @@ work_queue.task_done()          # 向队列发送任务完成信号
 work_queue.join()               # 等待队列为空
 ```
 
-#### 使用Queue的示例
+#### 使用 Queue 的示例
 ```python
 import queue
 import threading
@@ -400,9 +400,9 @@ print("All tasks completed!")
 ### 注意事项和最佳实践
 
 > [!warning] 重要提示
-> - **避免使用`-i`标志**: 不要使用需要交互式输入的git命令(如`git rebase -i`或`git add -i`)
-> - **GIL限制**: Python的全局解释器锁(GIL)意味着同一时刻只有一个线程在执行Python字节码,因此多线程不适合CPU密集型任务
-> - **适用场景**: 多线程适合I/O密集型任务(网络请求、文件读写等)
+> - **避免使用`-i`标志**: 不要使用需要交互式输入的 git 命令(如`git rebase -i`或`git add -i`)
+> - **GIL 限制**: Python 的全局解释器锁(GIL)意味着同一时刻只有一个线程在执行 Python 字节码,因此多线程不适合 CPU 密集型任务
+> - **适用场景**: 多线程适合 I/O 密集型任务(网络请求、文件读写等)
 > - **资源竞争**: 始终使用锁来保护共享资源
 > - **死锁风险**: 注意避免死锁(两个线程互相等待对方释放锁)
 
@@ -411,18 +411,18 @@ print("All tasks completed!")
 > 2. **使用`join()`等待线程完成**: 确保主程序不会过早退出
 > 3. **使用`Queue`进行线程间通信**: 比使用共享变量更安全
 > 4. **为线程命名**: 便于调试和日志记录
-> 5. **CPU密集型任务使用多进程**: 使用`multiprocessing`模块代替
+> 5. **CPU 密集型任务使用多进程**: 使用`multiprocessing`模块代替
 
 ---
 ## 🤔 Q&A
 
 ### Q1: 什么时候使用多线程,什么时候使用多进程?
 **A**:
-- **多线程**: I/O密集型任务(网络请求、文件读写),因为GIL在I/O操作时会释放
-- **多进程**: CPU密集型任务(大量计算),可以真正利用多核CPU
+- **多线程**: I/O 密集型任务(网络请求、文件读写),因为 GIL 在 I/O 操作时会释放
+- **多进程**: CPU 密集型任务(大量计算),可以真正利用多核 CPU
 
-### Q2: 为什么Python有GIL还要使用多线程?
-**A**: 虽然GIL限制了CPU密集型任务的并行,但对于I/O密集型任务,当一个线程在等待I/O时,其他线程仍可以运行,因此多线程仍然有效。
+### Q2: 为什么 Python 有 GIL 还要使用多线程?
+**A**: 虽然 GIL 限制了 CPU 密集型任务的并行,但对于 I/O 密集型任务,当一个线程在等待 I/O 时,其他线程仍可以运行,因此多线程仍然有效。
 
 ### Q3: 什么是死锁,如何避免?
 **A**: 死锁是指两个或多个线程互相等待对方释放资源。避免方法:
@@ -440,8 +440,8 @@ print("All tasks completed!")
 - [ ] 对比多线程和多进程的性能差异
 
 ## 📚 Reference
-* Python官方文档 - threading
-* Python官方文档 - queue
+* Python 官方文档 - threading
+* Python 官方文档 - queue
 * Threading in Python: The Complete Guide
 
 ## 🕸️ Relation

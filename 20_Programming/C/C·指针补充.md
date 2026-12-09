@@ -11,11 +11,7 @@ tags:
 - [ ] Target 1
 - [ ] Target 2
 
-
-
 ## 📝 Core
-
-
 
 ---
 ## 🤔 Q&A
@@ -23,11 +19,8 @@ tags:
 ### Q1: 
 **A**:
 
-
 ## 🚀 Tasks
 
-
 ## 📚 Reference
-
 
 ## 🕸️ Relation

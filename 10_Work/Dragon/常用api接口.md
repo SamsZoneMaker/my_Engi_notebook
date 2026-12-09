@@ -4,12 +4,12 @@ project: Dragon
 created: 2026-08-28
 ---
 > [!abstract] 核心结论
-> 这个文档用于记录 Dragon_fw中常用到的通用与模块内用的api接口，方便速查
+> 这个文档用于记录 Dragon_fw 中常用到的通用与模块内用的 api 接口，方便速查
 
 ## 通用接口 api
 
 ### WW_CSR_RD
-该api用于读取指定地址处的32位 CSR
+该 api 用于读取指定地址处的 32 位 CSR
 ```C
 #define WW_CSR_RD  sys_read32(addr)
 #define sys_read32(addr)  (*((volatile const uint32_t *)(ADDR)(addr)))
@@ -20,7 +20,7 @@ created: 2026-08-28
 
 2. `*` 从 `addr` 解引用一次
 
-3. 读取 addr 地址上的32位数据
+3. 读取 addr 地址上的 32 位数据
 
 上述过程等价代码
 ```c
@@ -51,19 +51,19 @@ uint32_t value =
 ^WWCSRWR
 
 ### WW_CSR_WR
-写入整个32位寄存器，用法类似
+写入整个 32 位寄存器，用法类似
 ```c
 WW_CSR_WR(REG_ADDR, 0x12345678u);
 ```
 
 ### WW_CSR_BITS_SET
-用于将掩码对应位置 置1，用法
+用于将掩码对应位置 置 1，用法
 ```c
 WW_CSR_BITS_SET(REG_ADDR, 0x00000005u);
 ```
 
 ### WW_CSR_BITS_CLR
-用于将掩码对应位置 置0，用法
+用于将掩码对应位置 置 0，用法
 ```c
 WW_CSR_BITS_CLR(REG_ADDR, 0x00000004u);
 ```
@@ -81,7 +81,7 @@ WW_CSR_FIELD_WR(REG_ADDR, MODE_MASK, MODE_OFFSET, 0x5u);
 ```
 参数含义：
 - `addr`：寄存器地址
-- `mask`：字段在整个32位寄存器中的位置掩码
+- `mask`：字段在整个 32 位寄存器中的位置掩码
 - `offset`：字段最低位距离 bit0 的位数
 - `data`：要写入字段的原始值，无需提前左移
 
@@ -143,9 +143,9 @@ WW_CSR_FIELD_WR(REG_ADDR, 0x00000F00u, 8u, 0xAu);
 
 | 宏                                         | 用法                                         | 作用             |
 | ----------------------------------------- | ------------------------------------------ | -------------- |
-| `WW_CSR_RD(addr)`                         | `value = WW_CSR_RD(addr);`                 | 读取整个32位寄存器     |
-| `WW_CSR_WR(addr, data)`                   | `WW_CSR_WR(addr, data);`                   | 写入整个32位寄存器     |
-| `WW_CSR_BITS_SET(addr, mask)`             | `WW_CSR_BITS_SET(addr, BIT(3));`           | 将掩码对应位置1       |
-| `WW_CSR_BITS_CLR(addr, mask)`             | `WW_CSR_BITS_CLR(addr, BIT(3));`           | 将掩码对应位清0       |
+| `WW_CSR_RD(addr)`                         | `value = WW_CSR_RD(addr);`                 | 读取整个 32 位寄存器     |
+| `WW_CSR_WR(addr, data)`                   | `WW_CSR_WR(addr, data);`                   | 写入整个 32 位寄存器     |
+| `WW_CSR_BITS_SET(addr, mask)`             | `WW_CSR_BITS_SET(addr, BIT(3));`           | 将掩码对应位置 1       |
+| `WW_CSR_BITS_CLR(addr, mask)`             | `WW_CSR_BITS_CLR(addr, BIT(3));`           | 将掩码对应位清 0       |
 | `WW_CSR_FIELD_RD(addr, mask, ofst)`       | `value = WW_CSR_FIELD_RD(addr, 0xF00, 8);` | 读取指定字段并右移到最低位  |
 | `WW_CSR_FIELD_WR(addr, mask, ofst, data)` | `WW_CSR_FIELD_WR(addr, 0xF00, 8, 5);`      | 修改指定字段，其他位保持不变 |

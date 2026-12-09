@@ -7,7 +7,7 @@ aliases:
 tags:
   - topic/programming/shell
 ---
-本文档汇总Shell脚本编写中的常见问题和解答，涵盖变量、参数、命令执行、错误处理等核心主题。
+本文档汇总 Shell 脚本编写中的常见问题和解答，涵盖变量、参数、命令执行、错误处理等核心主题。
 
 ## 目录
 
@@ -26,18 +26,18 @@ tags:
 
 **回答**：
 
-Shell中的**特殊变量**用于访问脚本和命令行参数：
+Shell 中的**特殊变量**用于访问脚本和命令行参数：
 
 | 变量 | 含义 | 示例 |
 |------|------|------|
-| `$0` | 当前执行的脚本或Shell的名称 | `./build.sh` 或 `/path/to/script.sh` |
-| `$1` | 第1个命令行参数 | `./script.sh arg1` → `$1` = `arg1` |
-| `$2` | 第2个命令行参数 | `./script.sh arg1 arg2` → `$2` = `arg2` |
+| `$0` | 当前执行的脚本或 Shell 的名称 | `./build.sh` 或 `/path/to/script.sh` |
+| `$1` | 第 1 个命令行参数 | `./script.sh arg1` → `$1` = `arg1` |
+| `$2` | 第 2 个命令行参数 | `./script.sh arg1 arg2` → `$2` = `arg2` |
 | `$#` | 参数个数（不包括 `$0`） | `./script.sh a b c` → `$#` = 3 |
 | `$@` | 所有参数列表（每个参数独立） | `"$@"` 保留各参数的空格 |
 | `$*` | 所有参数作为单个字符串 | `"$*"` 将所有参数合并 |
-| `$?` | 上一个命令的退出状态码 | 0表示成功，非0表示失败 |
-| `$$` | 当前Shell的进程ID (PID) | 用于生成临时文件名 |
+| `$?` | 上一个命令的退出状态码 | 0 表示成功，非 0 表示失败 |
+| `$$` | 当前 Shell 的进程 ID (PID) | 用于生成临时文件名 |
 
 #### `$0` 的值取决于脚本的调用方式
 
@@ -57,7 +57,7 @@ $ bash build.sh
 # $0 = "build.sh"
 ```
 
-#### `$0` 的特殊情况：交互式Shell
+#### `$0` 的特殊情况：交互式 Shell
 
 ```bash
 if [ "$0" = "-bash" ]; then
@@ -66,9 +66,9 @@ fi
 ```
 
 **原因**：
-- 当通过SSH登录服务器时，Shell的启动会带一个 `-` 前缀
+- 当通过 SSH 登录服务器时，Shell 的启动会带一个 `-` 前缀
 - 此时 `$0` 的值是 `-bash`（而不是脚本名称）
-- 这表示当前是一个**登录Shell（Login Shell）**
+- 这表示当前是一个**登录 Shell（Login Shell）**
 
 #### 示例：脚本参数访问
 
@@ -159,8 +159,8 @@ $ ./test.sh "hello world" "foo bar"
 
 | 执行方式 | 是否创建子进程 | 变量作用域 | `$0` 的值 | 用途 |
 |---------|--------------|-----------|----------|------|
-| `./script.sh` | **是**（创建新的子Shell） | 脚本中的变量不影响父Shell | 脚本名称 | 执行独立任务 |
-| `source script.sh`<br>或 `. script.sh` | **否**（在当前Shell执行） | 脚本中的变量会影响当前Shell | 当前Shell名称（如 `-bash`） | 加载环境配置 |
+| `./script.sh` | **是**（创建新的子 Shell） | 脚本中的变量不影响父 Shell | 脚本名称 | 执行独立任务 |
+| `source script.sh`<br>或 `. script.sh` | **否**（在当前 Shell 执行） | 脚本中的变量会影响当前 Shell | 当前 Shell 名称（如 `-bash`） | 加载环境配置 |
 
 #### 示例：对比两种方式
 
@@ -171,7 +171,7 @@ MY_VAR="Hello"
 echo "脚本内: MY_VAR = $MY_VAR"
 ```
 
-**方式1：直接执行（创建子Shell）**
+**方式 1：直接执行（创建子 Shell）**
 ```bash
 $ ./set_var.sh
 脚本内: MY_VAR = Hello
@@ -180,7 +180,7 @@ $ echo $MY_VAR
 # 输出为空（变量在子Shell中，不影响父Shell）
 ```
 
-**方式2：source 加载（当前Shell执行）**
+**方式 2：source 加载（当前 Shell 执行）**
 ```bash
 $ source set_var.sh
 脚本内: MY_VAR = Hello
@@ -210,7 +210,7 @@ Hello
 
 **回答**：
 
-`set -e` 是一个**非常重要的Shell命令**，用于增强脚本的健壮性。
+`set -e` 是一个**非常重要的 Shell 命令**，用于增强脚本的健壮性。
 
 #### 功能
 
@@ -218,7 +218,7 @@ Hello
 
 #### 默认行为（不使用 `set -e`）
 
-在默认情况下，如果脚本中的某条命令执行失败，Shell会**忽略错误并继续执行**下一条命令。这可能导致非常危险的后果。
+在默认情况下，如果脚本中的某条命令执行失败，Shell 会**忽略错误并继续执行**下一条命令。这可能导致非常危险的后果。
 
 **示例：没有 `set -e` 的危险**
 
@@ -284,7 +284,7 @@ trap 'echo "Error on line $LINENO"' ERR
 
 有时需要允许某些命令失败而不退出脚本：
 
-**方法1：使用 `||` 提供备选方案**
+**方法 1：使用 `||` 提供备选方案**
 
 ```bash
 #!/bin/bash
@@ -294,7 +294,7 @@ set -e
 grep "pattern" file.txt || echo "Pattern not found"
 ```
 
-**方法2：临时关闭 `set -e`**
+**方法 2：临时关闭 `set -e`**
 
 ```bash
 #!/bin/bash
@@ -305,7 +305,7 @@ command_that_may_fail
 set -e  # 重新开启错误退出
 ```
 
-**方法3：捕获退出码**
+**方法 3：捕获退出码**
 
 ```bash
 #!/bin/bash
@@ -326,7 +326,7 @@ fi
 使用 **`$?`** 变量，它保存上一个命令的退出状态码：
 
 - **0**：成功
-- **非0**：失败（不同的错误码代表不同的错误）
+- **非 0**：失败（不同的错误码代表不同的错误）
 
 #### 示例
 
@@ -362,10 +362,10 @@ fi
 |-------|------|
 | 0 | 成功 |
 | 1 | 一般性错误 |
-| 2 | Shell内置命令误用 |
+| 2 | Shell 内置命令误用 |
 | 126 | 命令无法执行（权限问题） |
 | 127 | 命令未找到 |
-| 128 + N | 信号N导致的终止（如 130 = Ctrl+C） |
+| 128 + N | 信号 N 导致的终止（如 130 = Ctrl+C） |
 | 255 | 退出码超出范围 |
 
 ---
@@ -448,7 +448,7 @@ echo "$L_PREFIX"  # 输出: [build]-
 这是**调用函数并传递参数**的语法。
 
 - `f_determine_dir`：函数名
-- `$0`：传递给函数的第1个参数（脚本名称）
+- `$0`：传递给函数的第 1 个参数（脚本名称）
 
 #### 函数定义和调用
 
@@ -580,7 +580,7 @@ MAX_COUNT=200  # 错误: readonly variable
 
 ### 5. 函数返回值
 
-Shell函数只能返回退出码（0-255），使用 `echo` 输出结果：
+Shell 函数只能返回退出码（0-255），使用 `echo` 输出结果：
 
 ```bash
 #!/bin/bash
@@ -624,16 +624,16 @@ echo "脚本结束"
 
 ## 相关资源
 
-- [[MOC·Shell]] - Shell编程知识体系
-- [[Shell·脚本编程基础]] - Shell基础语法和结构
+- [[MOC·Shell]] - Shell 编程知识体系
+- [[Shell·脚本编程基础]] - Shell 基础语法和结构
 - [[Makefile·核心语法与实践]] - 构建脚本最佳实践
-- [[Linux·进程管理]] - 进程和Shell交互、fork/exec
-- [[VS Code·使用指南]] - Shell脚本调试配置
+- [[Linux·进程管理]] - 进程和 Shell 交互、fork/exec
+- [[VS Code·使用指南]] - Shell 脚本调试配置
 
 ## 参考链接
 
 - [Bash Reference Manual](https://www.gnu.org/software/bash/manual/)
-- [ShellCheck](https://www.shellcheck.net/)：Shell脚本静态分析工具
+- [ShellCheck](https://www.shellcheck.net/)：Shell 脚本静态分析工具
 - [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html)
 
 ---

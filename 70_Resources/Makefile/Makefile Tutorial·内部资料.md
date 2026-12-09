@@ -16,7 +16,7 @@ Reference:
 
 Makefiles 用于帮助决定一个大型程序的哪些部分需要重新编译。在大多数情况下，需要编译的只是 C 或 C++ 文件。其他语言通常有它们自己的一套与 Make 用途类似的工具。Make 的用途并不局限于编程，当你需要根据哪些文件发生了变更来运行一系列指令时也可以使用它。
 
-### 为什么要用Makefile？
+### 为什么要用 Makefile？
 
 - **自动化编译构建**：避免每次手动输入编译命令，简单维护项目。
 - **固化命令，减少错误**：每次构建都用同一套严谨命令。
@@ -26,9 +26,7 @@ Makefiles 用于帮助决定一个大型程序的哪些部分需要重新编译�
 - **多任务与灵活扩展**：不仅能编译，还能扩展成执行测试、部署等任务。
 - **跨平台与标准**：在主流 Unix/Linux/macOS/Windows 平台均有广泛支持和应用。
 
-
-
-### Makefile编译的内容
+### Makefile 编译的内容
 
 Makefile 文件用于描述整个工程的自动化构建规则。主要内容包括：
 
@@ -37,8 +35,6 @@ Makefile 文件用于描述整个工程的自动化构建规则。主要内容�
 - 描述如何最终生成所需的可执行文件。
 
 通过 Makefile，可以实现一条命令（通常为 make）自动完成所有这些过程，从而极大提高工程管理与编译的效率。
-
-
 
 当使用 make 工具进行编译时，工程中以下几种文件在执行 make 时将会被编译（重新编译）：
 
@@ -49,8 +45,6 @@ Makefile 文件用于描述整个工程的自动化构建规则。主要内容�
 后两种情况是 make 只将修改过的 C 源文件重新编译生成.o 文件，对于没有修改的文件不进 行任何工作。重新编译过程中，任何一个源文件的修改将产生新的对应的.o 文件，新的.o 文件将和以前的已经存在、此次没有重新编译的.o 文件重新连接生成最后的可执行程序。
 
 规则包含了目标和依赖的关系以及更新目标所要求的命令。
-
-
 
 #### makefile 的常见组成
 
@@ -65,9 +59,9 @@ targets: prerequisites
 | ------------------------ | --------------------------- | --------------- |
 | 目标(Targets)            | 要生成的文件或操作名称      | main.o, clean   |
 | 依赖项(Prerequisites)    | 生成目标所需的文件/其他目标 | main.c, utils.h |
-| 命令(Recipes / Commands) | 生成目标的Shell命令         | gcc -c main.c   |
+| 命令(Recipes / Commands) | 生成目标的 Shell 命令         | gcc -c main.c   |
 
-一个Makefile会包含的元素
+一个 Makefile 会包含的元素
 
 - **目标（Target）** ：通常为要生成的文件或任务名。
 - **依赖（Prerequisite）** ：目标所依赖的文件或其他目标。
@@ -78,13 +72,11 @@ targets: prerequisites
 - **条件判断、包含指令**：提升灵活性和可维护性。
 -  [隐含规则](# Makefile 隐式（含）规则)
 
+### Make 如何工作
 
+默认的情况下，make 会执行 Makefile 中的第一个规则，此规则也称之为“最终目标”。当不加任何参数执行 Makefile 的时候，就会执行该目标中的规则。
 
-### Make如何工作
-
-默认的情况下，make会执行Makefile中的第一个规则，此规则也称之为“最终目标”。当不加任何参数执行Makefile的时候，就会执行该目标中的规则。
-
-在Shell中输入 `make` 指令之后，make会自动读取该目录下的Makefile文件，并自动处理第一个目标里的规则。例如：
+在 Shell 中输入 `make` 指令之后，make 会自动读取该目录下的 Makefile 文件，并自动处理第一个目标里的规则。例如：
 
 ```makefile
 # ============================ Example 1 ==============================  
@@ -107,31 +99,23 @@ alpha beta gamma: common.c
 # 配方用到了自动变量$@，$@会被替换为当前目标名
 ```
 
-
-
 对于目标文件的更新，通常有几种情况：
 
 1. 目标文件不存在，则执行规则创建目标；
 2. 目标文件已存在，但是依赖的文件有更新，则根据规则重新链接生成
 3. 目标文件已存在，依赖文件无更新，无变动
 
+Makefile 的命名通常为“makefile”、“Makefile”、“GNUmakefile”（不推荐）。下达`make`指令的时候会自动查找工作目录下的上述三种命名的文件。如果 makefile 文件的命名不是这三个任何一个时，需要通过 make 的`-f`或者`--file` 选项来指定 make 读取的 makefile 文件。也可以通过 多个“`-f`”或者“`--file`”选项来指定多个需要读取的 makefile 文件，多个 makefile 文件将会被 按照指定的顺序进行连接并被 make 解析执行。当通过`-f`或者`--file`指定 make 读取 makefile 的文件时，make 就不再自动查找这三个标准命名的 makefile 文件。
 
-
-Makefile的命名通常为“makefile”、“Makefile”、“GNUmakefile”（不推荐）。下达`make`指令的时候会自动查找工作目录下的上述三种命名的文件。如果makefile 文件的命名不是这三个任何一个时，需要通过 make 的`-f`或者`--file` 选项来指定 make 读取的 makefile 文件。也可以通过 多个“`-f`”或者“`--file`”选项来指定多个需要读取的makefile 文件，多个 makefile 文件将会被 按照指定的顺序进行连接并被 make 解析执行。当通过`-f`或者`--file`指定 make 读取 makefile 的文件时，make 就不再自动查找这三个标准命名的 makefile 文件。
-
-
-
-make命令执行后有三个退出码：
+make 命令执行后有三个退出码：
 
 * 0 —— 表示成功执行。
-* 1 —— 如果make运行时出现任何错误，其返回1。
-* 2 —— 如果你使用了make的“`-q`”选项，并且make使得一些目标不需要更新，那么返回2。
+* 1 —— 如果 make 运行时出现任何错误，其返回 1。
+* 2 —— 如果你使用了 make 的“`-q`”选项，并且 make 使得一些目标不需要更新，那么返回 2。
 
+### makefile 的执行过程
 
-
-### makefile的执行过程
-
-阶段一：读取所有的makefile文件、以及内联的所有变量、明确规则和隐式规则，并建立所有目标和依赖之间的依赖关系结构链表。 
+阶段一：读取所有的 makefile 文件、以及内联的所有变量、明确规则和隐式规则，并建立所有目标和依赖之间的依赖关系结构链表。 
 
 阶段二：根据第一阶段已经建立的依赖关系结构链表决定哪些目标需要更新，并使用对应的规则来重建这些目标。
 
@@ -152,10 +136,6 @@ make命令执行后有三个退出码：
 - 只重编变化的源文件及其依赖。
 - 任何头文件若变动，会影响所有包含它的源文件。
 
-
-
-
-
 ## 2. Makefile 的规则
 
 命令是 shell 语句，默认 shell 为 `/bin/sh`。
@@ -167,7 +147,7 @@ foo.o : foo.c defs.h
 	cc -c -g foo.c 
 ```
 
-这是一个经典的makefile例子，生成的目标是 `foo.o`，依赖的文件是 `foo.c defs.h`，源文件 `foo.c`，`-c` `-g` 分别表示“只编译成目标文件，不进行链接” 和 “在目标文件里加入调试信息”。
+这是一个经典的 makefile 例子，生成的目标是 `foo.o`，依赖的文件是 `foo.c defs.h`，源文件 `foo.c`，`-c` `-g` 分别表示“只编译成目标文件，不进行链接” 和 “在目标文件里加入调试信息”。
 
 因此通常规则的样式为：
 
@@ -183,43 +163,35 @@ targets : prerequisites ; command
     ...
 ```
 
-- targets是文件名，以空格分开，可以使用[通配符](# 通配符)。一般来说，我们的目标基本上是一个文件，但也有可能是多个文件。
-- command是命令行，如果其不与“target: prerequisites”在一行，那么，必须以[Tab键]开头，如果在同一行，那么可以用分号做为分隔。
-- prerequisites也就是目标所依赖的文件（或依赖目标）。如果其中的某个文件要比目标文件要新，那么，目标就被认为是“过时的”，被认为是需要重生成的。
-- 如果命令太长，你可以使用反斜框（`\`）作为换行符。make对一行上有多少个字符没有限制。规则告诉make两件事，文件的依赖关系和如何成成目标文件。
-- 一般来说，make会以UNIX的标准Shell，也就是`/bin/sh`来执行命令。也可以修改变量，改成不同的shell
-
-
+- targets 是文件名，以空格分开，可以使用[通配符](# 通配符)。一般来说，我们的目标基本上是一个文件，但也有可能是多个文件。
+- command 是命令行，如果其不与“target: prerequisites”在一行，那么，必须以[Tab 键]开头，如果在同一行，那么可以用分号做为分隔。
+- prerequisites 也就是目标所依赖的文件（或依赖目标）。如果其中的某个文件要比目标文件要新，那么，目标就被认为是“过时的”，被认为是需要重生成的。
+- 如果命令太长，你可以使用反斜框（`\`）作为换行符。make 对一行上有多少个字符没有限制。规则告诉 make 两件事，文件的依赖关系和如何成成目标文件。
+- 一般来说，make 会以 UNIX 的标准 Shell，也就是`/bin/sh`来执行命令。也可以修改变量，改成不同的 shell
 
 ### 通配符
 
-和bash shell类似，makefile中是可以使用通配符的，支持 `*`，`?`和`[...]` 这三个通配符，分别用于匹配任意长度的任意字符、匹配任意单个字符、匹配括号内任一单个字符
+和 bash shell 类似，makefile 中是可以使用通配符的，支持 `*`，`?`和`[...]` 这三个通配符，分别用于匹配任意长度的任意字符、匹配任意单个字符、匹配括号内任一单个字符
 
 - `*.c` 可以匹配 `a.c`, `b.c`等
 - `a?.c` 可以匹配 `ab.c`, `ac.c`
 - `a[12].c` 匹配 `a1.c`, `a2.c`
 
-
-
-makefile有一个专属的通配符 “`%`”，用于匹配目标和依赖里对应的变量部分。
-
-
+makefile 有一个专属的通配符 “`%`”，用于匹配目标和依赖里对应的变量部分。
 
 #### **wildcard()**
 
-当尝试用通配符给变量赋值的时候，<font color='RedOrange'>`objects = *.o`</font> ，但此时 $objects 就是 *.o，而非所有.o文件，因此如果我们想让通配符在变量赋值时就展开，要使用 `wildcard`函数：`objects := $(wildcard *.o)`，此时就把所有的.o文件赋给了objects变量。
-
-
+当尝试用通配符给变量赋值的时候，<font color='RedOrange'>`objects = *.o`</font> ，但此时 $objects 就是 *.o，而非所有.o文件，因此如果我们想让通配符在变量赋值时就展开，要使用 `wildcard`函数：`objects := $(wildcard *.o)`，此时就把所有的.o 文件赋给了 objects 变量。
 
 ### 伪目标
 
-经常可以看到用 `make clean` （当存在clean目标）来清楚编译的结果，而实际上 `clean` 是一个伪目标，不同于直接用目标作为目标名。在这里，并不生成 “clean”这个文件。
+经常可以看到用 `make clean` （当存在 clean 目标）来清楚编译的结果，而实际上 `clean` 是一个伪目标，不同于直接用目标作为目标名。在这里，并不生成 “clean”这个文件。
 
-“伪目标”并不是一个文件，只是一个标签，由于“伪目标”不是文件，所以make无法生成它的依赖关系和决定它是否要执行。我们只有通过显示地指明这个“目标”才能让其生效。当然，“伪目标”的取名不能和文件名重名，不然其就失去了“伪目标”的意义了。所以通常要用 `.PHONY : clean` 来规避该风险。除此之外还有一些其他的[内建特殊目标名](# 内建的特殊目标名)
+“伪目标”并不是一个文件，只是一个标签，由于“伪目标”不是文件，所以 make 无法生成它的依赖关系和决定它是否要执行。我们只有通过显示地指明这个“目标”才能让其生效。当然，“伪目标”的取名不能和文件名重名，不然其就失去了“伪目标”的意义了。所以通常要用 `.PHONY : clean` 来规避该风险。除此之外还有一些其他的[内建特殊目标名](# 内建的特殊目标名)
 
 只要有这个声明，不管是否有“clean”文件，要运行“clean”这个目标，只有“`make clean`”。
 
-常用 all 伪目标把所有需要makefile执行的步骤涵盖，例如
+常用 all 伪目标把所有需要 makefile 执行的步骤涵盖，例如
 
 ```makefile
 .PHONY : all
@@ -247,13 +219,11 @@ prog3 : prog3.o sort.o utils.o
 
 > [!IMPORTANT]
 >
-> 对于 `clean` 的目标在 GUN make文档中定义不能将其作为Makefile的第一个目标，因为Makefile的初衷是创建更新程序，如果只是为了clean，编写一个shell脚本也可以实现同样的功能。
-
-
+> 对于 `clean` 的目标在 GUN make 文档中定义不能将其作为 Makefile 的第一个目标，因为 Makefile 的初衷是创建更新程序，如果只是为了 clean，编写一个 shell 脚本也可以实现同样的功能。
 
 ### 多目标
 
-Makefile的规则中的目标可以不止一个，也支持多目标，有可能我们的多个目标同时依赖于一个文件，并且其生成的命令大体类似。于是我们就能把其合并起来。但是，多个目标的生成规则的执行命令是同一个，可能会引起不必要的麻烦，使用[自动变量](# 自动变量)`$@`，这个变量表示着目前规则中所有的目标的集合。例如：
+Makefile 的规则中的目标可以不止一个，也支持多目标，有可能我们的多个目标同时依赖于一个文件，并且其生成的命令大体类似。于是我们就能把其合并起来。但是，多个目标的生成规则的执行命令是同一个，可能会引起不必要的麻烦，使用[自动变量](# 自动变量)`$@`，这个变量表示着目前规则中所有的目标的集合。例如：
 
 ```makefile
 bigoutput littleoutput : text.g
@@ -266,8 +236,6 @@ bigoutput : text.g
 littleoutput : text.g
 	generate text.g -little > littleoutput
 ```
-
-
 
 ### 静态模式
 
@@ -322,13 +290,11 @@ $(objs): %.o : %.c
 
 此外，静态模式常与函数结合使用 [静态模式规则与过滤器](# 静态模式规则与过滤器)
 
-
-
 ### 自动生成依赖
 
-在大型C/C++项目中，每个 `.c` 源文件常常会 `#include` 若干头文件（如 `.h`），而这些头文件在更新后需要让对应的 `.o` 文件重新编译。如果手动为每个 `.o` 写出所有相关 `.h` 文件的依赖关系（如 `main.o: main.c defs.h`），不仅容易出错，还很难维护。
+在大型 C/C++项目中，每个 `.c` 源文件常常会 `#include` 若干头文件（如 `.h`），而这些头文件在更新后需要让对应的 `.o` 文件重新编译。如果手动为每个 `.o` 写出所有相关 `.h` 文件的依赖关系（如 `main.o: main.c defs.h`），不仅容易出错，还很难维护。
 
-**使用场景**：如果一个编译规则：`main.o : main.c defs.h config.h`，只要任何一个被修改，就要重新生成 `main.o`，如果需要增删头文件，makefile里就要手动更新。
+**使用场景**：如果一个编译规则：`main.o : main.c defs.h config.h`，只要任何一个被修改，就要重新生成 `main.o`，如果需要增删头文件，makefile 里就要手动更新。
 
 **“自动生成依赖性”** 就是让编译器帮你自动找出每个源文件实际依赖的头文件，并以规则形式输出，从而让 Makefile 自动感知哪些 `.o` 文件要重新编译，无需人工维护依赖列表。
 
@@ -362,19 +328,15 @@ main.o: main.c defs.h config.h
 
 也可以用 `-MD` 让 gcc 自动写出 xxx.d 文件，makefile 里 `include` 一下这些 .d 文件就能自动管理所有头文件依赖
 
-
-
 ## 3. Makefile 的命令
 
-每条规则中的命令和操作系统Shell的命令行是一致的。make会一按顺序一条一条的执行命令，每条命令的开头必须以[Tab]键开头，除非，命令是紧跟在依赖规则后面的分号后的。在命令行之间中的空格或是空行会被忽略，但是如果该空格或空行是以Tab键开头的，那么make会认为其是一个空命令。
+每条规则中的命令和操作系统 Shell 的命令行是一致的。make 会一按顺序一条一条的执行命令，每条命令的开头必须以[Tab]键开头，除非，命令是紧跟在依赖规则后面的分号后的。在命令行之间中的空格或是空行会被忽略，但是如果该空格或空行是以 Tab 键开头的，那么 make 会认为其是一个空命令。
 
-在UNIX下可能会使用不同的Shell，但是make的命令默认是被“/bin/sh”——UNIX的标准Shell解释执行的。除非你特别指定一个其它的Shell。
-
-
+在 UNIX 下可能会使用不同的 Shell，但是 make 的命令默认是被“/bin/sh”——UNIX 的标准 Shell 解释执行的。除非你特别指定一个其它的 Shell。
 
 ### 显示命令
 
-通常，make会把其要执行的命令行在命令执行前输出到屏幕上。当我们用“@”字符在命令行前，则不会输出在命令行中，例如：
+通常，make 会把其要执行的命令行在命令执行前输出到屏幕上。当我们用“@”字符在命令行前，则不会输出在命令行中，例如：
 
 ```makefile
 echo Compiling xxx module
@@ -389,17 +351,15 @@ rm -rf $(TARGET_FILE)
 
 > [!NOTE]
 >
-> 如果make执行时，带入make参数 `-n` 或 `--just-print`，那么其只是显示命令，但不会执行命令，这个功能很有利于我们调试我们的Makefile，看看我们书写的命令是执行起来是什么样子的或是什么顺序的。
+> 如果 make 执行时，带入 make 参数 `-n` 或 `--just-print`，那么其只是显示命令，但不会执行命令，这个功能很有利于我们调试我们的 Makefile，看看我们书写的命令是执行起来是什么样子的或是什么顺序的。
 >
-> 而make参数`-s`或`--slient`则是全面禁止命令的显示。
+> 而 make 参数`-s`或`--slient`则是全面禁止命令的显示。
 >
-> 其他有关 makefile的参数总结 请参考 [附录1：Makefile 参数总结](# 附录1：Makefile 参数总结)
-
-
+> 其他有关 makefile 的参数总结 请参考 [附录 1：Makefile 参数总结](# 附录1：Makefile 参数总结)
 
 ### 命令执行及出错
 
-make的规则是一条一条的执行命令，如果我们希望的是下一条指令在上一条指令基础上执行，可以使用同一行加`；` 的方式：
+make 的规则是一条一条的执行命令，如果我们希望的是下一条指令在上一条指令基础上执行，可以使用同一行加`；` 的方式：
 
 ```makefile
 exec:
@@ -412,20 +372,16 @@ exec:
 	cd /home/hchen；pwd
 ```
 
-
-
-每当命令运行完后，make会检测每个命令的返回码，如果命令返回成功，那么make会执行下一条命令，当规则中所有的命令成功返回后，这个规则就算是成功完成了。如果一个规则中的某个命令出错了（命令退出码非零），那么make就会终止执行当前规则，这将有可能终止所有规则的执行。但是我们可以选择忽略该错误，继续执行后续命令：
+每当命令运行完后，make 会检测每个命令的返回码，如果命令返回成功，那么 make 会执行下一条命令，当规则中所有的命令成功返回后，这个规则就算是成功完成了。如果一个规则中的某个命令出错了（命令退出码非零），那么 make 就会终止执行当前规则，这将有可能终止所有规则的执行。但是我们可以选择忽略该错误，继续执行后续命令：
 
 ```makefile
 targets：
 	-rm file1
 ```
 
-
-
 ### 自定义命令包
 
-可以理解为makefile中的函数定义，用 `define` ... `endef` 语句把这些命令封装成一个“命令变量”（命令包）！
+可以理解为 makefile 中的函数定义，用 `define` ... `endef` 语句把这些命令封装成一个“命令变量”（命令包）！
 
 **基本格式**
 
@@ -464,9 +420,7 @@ foo.c: foo.y
 * `$^` ：代表规则的“所有依赖”（如 `foo.y`）
 * `$<` ：代表规则的“第一个依赖”（如 `foo.y`）
 
-
-
-## 4. Makefile中的变量
+## 4. Makefile 中的变量
 
 ### 定义
 
@@ -489,12 +443,10 @@ OBJ = main.o util.o foo.o
 
 变量名：
 
-* Makefile变量为大小写敏感
+* Makefile 变量为大小写敏感
 * 常用大写表示系统级/重要变量，小写或驼峰为自定义变量
 * 避免与 Make 或 Shell 关键字重名，如 `SHELL`、`PATH` 等
 * Makefile 默认变量是全局可见
-
-
 
 ### 引用
 
@@ -504,8 +456,6 @@ OBJ = main.o util.o foo.o
 all : $(OBJ)
 	$(CC) $(CFLAGS) -o myapp $(OBJ)
 ```
-
-
 
 ### 变量操作
 
@@ -557,11 +507,9 @@ all : $(OBJ)
   objects := $(objects) another.o
   ```
 
-
-
 ### override 指示符
 
-`override`用于强制覆盖命令行或环境变量传入的值，确保Makefile中的定义生效。用法：
+`override`用于强制覆盖命令行或环境变量传入的值，确保 Makefile 中的定义生效。用法：
 
 ```makefile
 override <variable> = <value>
@@ -571,8 +519,6 @@ override <variable> += <more text>
 # 示例
 override CFLAGS = -g  # 强制将 CFLAGS 设置为 -g
 ```
-
-
 
 ### 局部变量
 
@@ -589,13 +535,11 @@ prog.o : prog.c
     $(CC) $(CFLAGS) prog.c
 ```
 
-
-
 ### 常见的变量以及赋值
 
 1. **CFLAGS**
 
-   用于指定C编译器的选项。这些选项控制编译器的行为，比如生成调试信息、优化代码或启用警告。
+   用于指定 C 编译器的选项。这些选项控制编译器的行为，比如生成调试信息、优化代码或启用警告。
 
    [常见用法](# gcc编译器选项)：
 
@@ -635,8 +579,6 @@ prog.o : prog.c
 
    指定路径，通常与上述变量联合使用
 
-
-
 示例：
 
 ```makefile
@@ -659,19 +601,15 @@ clean:
     rm -f $(OBJECTS) $(LIB_NAME)  # 清理
 ```
 
-
-
-
-
 ## 5. Makefile 中的条件判断
 
-Makefile中的条件判断类似于编程语言中的`if`语句，允许根据特定条件执行不同的定义或命令。它们在以下场景中尤为重要：
+Makefile 中的条件判断类似于编程语言中的`if`语句，允许根据特定条件执行不同的定义或命令。它们在以下场景中尤为重要：
 
 * 根据调试模式调整编译参数。
 * 根据操作系统执行不同命令。
 * 检查变量是否存在或值是否匹配。
 
-Makefile支持的条件指令包括基础指令：`ifdef`、`ifndef`、`ifeq`、`ifneq`，以及GNU make中才有的 `if`。
+Makefile 支持的条件指令包括基础指令：`ifdef`、`ifndef`、`ifeq`、`ifneq`，以及 GNU make 中才有的 `if`。
 
 1. `ifdef` 和 `ifndef`
    - `ifdef VARIABLE`：如果变量`VARIABLE`已定义，则执行后续内容。
@@ -682,8 +620,6 @@ Makefile支持的条件指令包括基础指令：`ifdef`、`ifndef`、`ifeq`、
    - 必须注意，此函数空格敏感，括号内不要加多余的空格
 3. `if`
    - 据条件表达式的结果（真或假）执行内容。
-
-
 
 ### 示例
 
@@ -699,15 +635,11 @@ program: main.o
     $(CC) $(CFLAGS) -o program main.o
 ```
 
-
-
-
-
 ## 6. Makefile 函数
 
-Makefile中的函数是一种强大的工具，它们能够帮助我们处理文本、文件名、条件判断等各种任务，大大增强了Makefile的灵活性和功能性。函数使得我们能够在构建过程中进行复杂的变量转换、文件操作和逻辑判断。函数在Makefile中扮演着类似编程语言中子程序的角色，但语法和使用方式有所不同。
+Makefile 中的函数是一种强大的工具，它们能够帮助我们处理文本、文件名、条件判断等各种任务，大大增强了 Makefile 的灵活性和功能性。函数使得我们能够在构建过程中进行复杂的变量转换、文件操作和逻辑判断。函数在 Makefile 中扮演着类似编程语言中子程序的角色，但语法和使用方式有所不同。
 
-与大多数编程语言不同，Makefile中的函数调用通常使用以下格式：
+与大多数编程语言不同，Makefile 中的函数调用通常使用以下格式：
 
 ```makefile
 $(function_name parameter1,parameter2,...)
@@ -721,11 +653,9 @@ ${function_name parameter1,parameter2,...}
 # 注意变量是立即扩展(:=)还是延迟扩展(=)
 ```
 
-
-
 ### 分类
 
-为了便于理解，可以将Makefile中的函数分为以下几类：
+为了便于理解，可以将 Makefile 中的函数分为以下几类：
 
 - [字符串操作函数](字符串操作函数)
 
@@ -734,8 +664,6 @@ ${function_name parameter1,parameter2,...}
 - [列表操作函数](# 列表操作函数)
 
 - [控制函数](# 控制函数)
-
-  
 
 #### 字符串操作函数
 
@@ -809,8 +737,6 @@ ${function_name parameter1,parameter2,...}
   # 结果：NON_C_SRCS = baz.s ugh.h
   ```
 
-
-
 #### 文件名操作函数
 
 - `dir` - 提取目录部分
@@ -861,8 +787,6 @@ ${function_name parameter1,parameter2,...}
   # 结果：BASENAMES = main helper
   ```
 
-  
-
 #### 列表操作函数
 
 - `word` - 取特定位置的单词
@@ -901,10 +825,6 @@ ${function_name parameter1,parameter2,...}
   # 结果：SORTED = helper.c main.c utils.c
   ```
 
-
-
-
-
 #### 控制函数
 
 - `foreach` - 循环处理
@@ -938,11 +858,11 @@ ${function_name parameter1,parameter2,...}
       $(foreach dir,$(dirs_to_create),$(call create_dir,$(dir)))
   ```
 
-- `shell` - 执行shell命令
+- `shell` - 执行 shell 命令
 
   语法：`$(shell command)`
 
-  功能：执行shell命令，并返回命令的输出。
+  功能：执行 shell 命令，并返回命令的输出。
 
   ```makefile
   # 获取当前日期作为版本号
@@ -951,17 +871,11 @@ ${function_name parameter1,parameter2,...}
   SRC_COUNT = $(shell ls -1 *.c | wc -l)
   ```
 
-
-
-
-
 ## 7. Makefile 隐式（含）规则
 
 隐式规则（隐含规则）是 make 工具中一种非常强大的功能，它允许我们在不显式编写某些规则的情况下，让 make 自动为我们推导出如何构建目标的方法。这些规则是"隐含的"、"约定俗成的"，即使我们在 Makefile 中没有明确写出，make 也会按照这些预设的规则来执行相应的命令。
 
 简单来说，隐含规则就像是一种"默认约定"，它让我们能够编写更加简洁的 Makefile，避免重复编写一些常见的构建规则，从而提高编写效率和可维护性。
-
-
 
 ### 隐含规则的优势
 
@@ -969,8 +883,6 @@ ${function_name parameter1,parameter2,...}
 2. **提高可读性**：减少冗余代码，使 Makefile 更加简洁
 3. **遵循惯例**：利用已有的开发习惯，降低学习门槛
 4. **自动推导依赖**：make 能够根据目标文件自动找到合适的源文件
-
-
 
 ### 隐含规则的工作原理
 
@@ -981,8 +893,6 @@ ${function_name parameter1,parameter2,...}
 3. 根据目标文件名推导可能的源文件（如从 `file.o` 推导出 `file.c`）
 4. 检查推导出的源文件是否存在
 5. 如果源文件存在，应用相应的隐含规则来构建目标
-
-
 
 ### 示例
 
@@ -1015,11 +925,9 @@ clean:
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 ```
 
-
-
 ### 自定义隐含变量
 
-在Makefile中，也可以利用make的 `-R` 或 `--no–builtin-variables` 参数来取消你所定义的变量对隐含规则的作用。例如，编译C程序的隐含规则的命令是 `$(CC) –c $(CFLAGS) $(CPPFLAGS)` 。Make默认的编译命令是 `cc` ，如果你把变量 `$(CC)` 重定义成 `gcc` ，把变量 `$(CFLAGS)` 重定义成 `-g` ，那么，隐含规则中的命令全部会以 `gcc –c -g $(CPPFLAGS)` 的样子来执行了。
+在 Makefile 中，也可以利用 make 的 `-R` 或 `--no–builtin-variables` 参数来取消你所定义的变量对隐含规则的作用。例如，编译 C 程序的隐含规则的命令是 `$(CC) –c $(CFLAGS) $(CPPFLAGS)` 。Make 默认的编译命令是 `cc` ，如果你把变量 `$(CC)` 重定义成 `gcc` ，把变量 `$(CFLAGS)` 重定义成 `-g` ，那么，隐含规则中的命令全部会以 `gcc –c -g $(CPPFLAGS)` 的样子来执行了。
 
 我们可以把隐含规则中使用的变量分成两种：一种是命令相关的，如 `CC` ；一种是参数相的关，如 `CFLAGS` 。下面是所有隐含规则中会用到的变量：
 
@@ -1027,46 +935,44 @@ clean:
 
 * `AR` : 函数库打包程序。默认命令是 `ar`
 * `AS` : 汇编语言编译程序。默认命令是 `as`
-* `CC` : C语言编译程序。默认命令是 `cc`
+* `CC` : C 语言编译程序。默认命令是 `cc`
 * `CXX` : C++语言编译程序。默认命令是 `g++`
-* `CO` : 从 RCS文件中扩展文件程序。默认命令是 `co`
-* `CPP` : C程序的预处理器（输出是标准输出设备）。默认命令是 `$(CC) –E`
+* `CO` : 从 RCS 文件中扩展文件程序。默认命令是 `co`
+* `CPP` : C 程序的预处理器（输出是标准输出设备）。默认命令是 `$(CC) –E`
 * `FC` : Fortran 和 Ratfor 的编译器和预处理程序。默认命令是 `f77`
-* `GET` : 从SCCS文件中扩展文件的程序。默认命令是 `get`
-* `LEX` : Lex方法分析器程序（针对于C或Ratfor）。默认命令是 `lex`
-* `PC` : Pascal语言编译程序。默认命令是 `pc`
-* `YACC` : Yacc文法分析器（针对于C程序）。默认命令是 `yacc`
-* `YACCR` : Yacc文法分析器（针对于Ratfor程序）。默认命令是 `yacc –r`
-* `MAKEINFO` : 转换Texinfo源文件（.texi）到Info文件程序。默认命令是 `makeinfo`
-* `TEX` : 从TeX源文件创建TeX DVI文件的程序。默认命令是 `tex`
-* `TEXI2DVI` : 从Texinfo源文件创建军TeX DVI 文件的程序。默认命令是 `texi2dvi`
-* `WEAVE` : 转换Web到TeX的程序。默认命令是 `weave`
-* `CWEAVE` : 转换C Web 到 TeX的程序。默认命令是 `cweave`
-* `TANGLE` : 转换Web到Pascal语言的程序。默认命令是 `tangle`
-* `CTANGLE` : 转换C Web 到 C。默认命令是 `ctangle`
+* `GET` : 从 SCCS 文件中扩展文件的程序。默认命令是 `get`
+* `LEX` : Lex 方法分析器程序（针对于 C 或 Ratfor）。默认命令是 `lex`
+* `PC` : Pascal 语言编译程序。默认命令是 `pc`
+* `YACC` : Yacc 文法分析器（针对于 C 程序）。默认命令是 `yacc`
+* `YACCR` : Yacc 文法分析器（针对于 Ratfor 程序）。默认命令是 `yacc –r`
+* `MAKEINFO` : 转换 Texinfo 源文件（.texi）到 Info 文件程序。默认命令是 `makeinfo`
+* `TEX` : 从 TeX 源文件创建 TeX DVI 文件的程序。默认命令是 `tex`
+* `TEXI2DVI` : 从 Texinfo 源文件创建军 TeX DVI 文件的程序。默认命令是 `texi2dvi`
+* `WEAVE` : 转换 Web 到 TeX 的程序。默认命令是 `weave`
+* `CWEAVE` : 转换 C Web 到 TeX 的程序。默认命令是 `cweave`
+* `TANGLE` : 转换 Web 到 Pascal 语言的程序。默认命令是 `tangle`
+* `CTANGLE` : 转换 C Web 到 C。默认命令是 `ctangle`
 * `RM` : 删除文件命令。默认命令是 `rm –f`
 
 ### 关于命令参数的变量
 
 下面的这些变量都是相关上面的命令的参数。如果没有指明其默认值，那么其默认值都是空。
 
-* `ARFLAGS` : 函数库打包程序AR命令的参数。默认值是 `rv`
+* `ARFLAGS` : 函数库打包程序 AR 命令的参数。默认值是 `rv`
 * `ASFLAGS` : 汇编语言编译器参数。（当明显地调用 `.s` 或 `.S` 文件时）
-* `CFLAGS` : C语言编译器参数。
+* `CFLAGS` : C 语言编译器参数。
 * `CXXFLAGS` : C++语言编译器参数。
-* `COFLAGS` : RCS命令参数。
-* `CPPFLAGS` : C预处理器参数。（ C 和 Fortran 编译器也会用到）。
-* `FFLAGS` : Fortran语言编译器参数。
+* `COFLAGS` : RCS 命令参数。
+* `CPPFLAGS` : C 预处理器参数。（ C 和 Fortran 编译器也会用到）。
+* `FFLAGS` : Fortran 语言编译器参数。
 * `GFLAGS` : SCCS “get”程序参数。
 * `LDFLAGS` : 链接器参数。（如： `ld` ）
-* `LFLAGS` : Lex文法分析器参数。
-* `PFLAGS` : Pascal语言编译器参数。
-* `RFLAGS` : Ratfor 程序的Fortran 编译器参数。
-* `YFLAGS` : Yacc文法分析器参数。
+* `LFLAGS` : Lex 文法分析器参数。
+* `PFLAGS` : Pascal 语言编译器参数。
+* `RFLAGS` : Ratfor 程序的 Fortran 编译器参数。
+* `YFLAGS` : Yacc 文法分析器参数。
 
-
-
-### 分类1：后缀规则
+### 分类 1：后缀规则
 
 历史上，隐式规则主要通过“**后缀规则 (Suffix Rules)** ”来定义。后缀规则基于文件的扩展名。
 
@@ -1087,13 +993,11 @@ clean:
   .SUFFIXES: .o .c .cc
   ```
 
-make有一个默认的后缀列表，包含了很多常用后缀。
+make 有一个默认的后缀列表，包含了很多常用后缀。
 
 然而，后缀规则有一些限制，例如它不能很好地处理没有后缀的文件，或者文件名中包含目录路径的情况。
 
-
-
-### 分类2：模式规则
+### 分类 2：模式规则
 
 因此，现代的 `make` 更推荐使用“**模式规则 (Pattern Rules)** ”，它更加灵活和强大。
 
@@ -1103,8 +1007,6 @@ make有一个默认的后缀列表，包含了很多常用后缀。
   * 例如，目标 `main.o` 会匹配这个模式，`%` 匹配 `main`，于是它依赖于 `main.c`。
 
 **大部分 `make` 的内建隐式规则现在都是用模式规则定义的。** 模式规则比后缀规则更通用，也更容易理解。虽然后缀规则仍然被支持以保证向后兼容性，但在编写新的 Makefile 时，如果需要自定义隐式规则，优先考虑模式规则。
-
-
 
 ### 隐式规则的控制方法
 
@@ -1147,52 +1049,44 @@ make有一个默认的后缀列表，包含了很多常用后缀。
    * `parser.c` -> `parser.o` (隐式规则)
      `make` 通常会自动删除这些由它自己生成的中间文件 (如 `parser.c`)，除非这些文件本身也是其他规则的目标或依赖。
 
+## 8. Makefile 的一些特殊使用方法
 
-
-
-
-## 8. Makefile的一些特殊使用方法
-
-### 包含其他makefile文件
+### 包含其他 makefile 文件
 
 1. **include**
 
-   Makefile中包含其他文件的关键字是 `include`，使用方法：`include FILENAMES`，这里的 `FILENAMES` 是shell支持的文件名并且也可以使用通配符。
+   Makefile 中包含其他文件的关键字是 `include`，使用方法：`include FILENAMES`，这里的 `FILENAMES` 是 shell 支持的文件名并且也可以使用通配符。
 
    > [!NOTE]
    >
-   > include行不能用[Tab] 开始
+   > include 行不能用[Tab] 开始
 
 2.  **变量 `$MAKEFILES`**
 
-   可以在当前的环境定义一个环境变量 `$MAKEFILES`，make执行的时候会先读入此变量，变量可以涵盖多个Makefile文件（用空格隔开）。
+   可以在当前的环境定义一个环境变量 `$MAKEFILES`，make 执行的时候会先读入此变量，变量可以涵盖多个 Makefile 文件（用空格隔开）。
 
    但是需要注意：
 
-   - 用该方法引入的Makefile不会被当做make的“最终目标”，如果在工作目录下不存在可被找到的Makefile，则会报错；
-   - 环境变量方法的使用即便有错误，make也不会提示，程序也会继续运行；
-   - 该方法在make 执行的时候会先被读取，然后才会执行Makefile文件里的内容；而 `include` 的方法是可以随时打断程序运行转到要读取的Makefile。
+   - 用该方法引入的 Makefile 不会被当做 make 的“最终目标”，如果在工作目录下不存在可被找到的 Makefile，则会报错；
+   - 环境变量方法的使用即便有错误，make 也不会提示，程序也会继续运行；
+   - 该方法在 make 执行的时候会先被读取，然后才会执行 Makefile 文件里的内容；而 `include` 的方法是可以随时打断程序运行转到要读取的 Makefile。
 
-每个执行的Makefile会被追加到环境变量 `$MAKEFILE_LIST` 中，想知道在执行了哪些Makefile可以打印该变量。
-
-
+每个执行的 Makefile 会被追加到环境变量 `$MAKEFILE_LIST` 中，想知道在执行了哪些 Makefile 可以打印该变量。
 
 **特殊使用场景**
 
 **Makefile** 不允许为同一目标定义多条带有命令的普通规则，否则会报错；但可以多次为目标补充依赖，依赖会被合并。如果需要在一个 Makefile 中复用另一个 Makefile 定义的变量与规则，应使用 `include` 指令包含该文件。`::`（双冒号规则）允许为同一目标编写多条互立的规则，每条规则的命令都会被执行
 
-
-
 ### 文件的搜寻
 
-在一些大的工程中，有大量的源文件，我们通常的做法是把这许多的源文件分类，并存放在不同的目录中。所以，当make需要去找寻文件的依赖关系时，一般有两种方法：
+在一些大的工程中，有大量的源文件，我们通常的做法是把这许多的源文件分类，并存放在不同的目录中。所以，当 make 需要去找寻文件的依赖关系时，一般有两种方法：
 
 1. 设定路径
-2. 给一个路径给make，让make去寻找需要的依赖文件
+2. 给一个路径给 make，让 make 去寻找需要的依赖文件
 
-Makefile文件中的特殊变量`VPATH` 是用来实现方法2的，如果没有指明这个变量，make只会在当前的目录中去找寻依赖文件和目标文件。如果定义了这个变量，那么，make就会在当前目录找不到的情况下，到所指定的目录中去找寻文件了。例如： `VPATH = src:../headers`
+Makefile 文件中的特殊变量`VPATH` 是用来实现方法 2 的，如果没有指明这个变量，make 只会在当前的目录中去找寻依赖文件和目标文件。如果定义了这个变量，那么，make 就会在当前目录找不到的情况下，到所指定的目录中去找寻文件了。例如： `VPATH = src:../headers`
 
-此外除了设置VPATH变量，还可以使用 `vpath` 关键字，
+此外除了设置 VPATH 变量，还可以使用 `vpath` 关键字，
 
 ```makefile
 # example
@@ -1215,11 +1109,9 @@ Makefile文件中的特殊变量`VPATH` 是用来实现方法2的，如果没有
    vpath %.c bar
 ```
 
+### 嵌套执行 make
 
-
-### 嵌套执行make
-
-在一些大的工程中，我们会把我们不同模块或是不同功能的源文件放在不同的目录中，我们可以在每个目录中都书写一个该目录的Makefile，这有利于让我们的Makefile变得更加地简洁，而不至于把所有的东西全部写在一个Makefile中，这样会很难维护我们的Makefile，这个技术对于我们模块编译和分段编译有着非常大的好处。
+在一些大的工程中，我们会把我们不同模块或是不同功能的源文件放在不同的目录中，我们可以在每个目录中都书写一个该目录的 Makefile，这有利于让我们的 Makefile 变得更加地简洁，而不至于把所有的东西全部写在一个 Makefile 中，这样会很难维护我们的 Makefile，这个技术对于我们模块编译和分段编译有着非常大的好处。
 
 **Example**：
 
@@ -1235,7 +1127,7 @@ Makefile文件中的特殊变量`VPATH` 是用来实现方法2的，如果没有
    ├── ...
    ```
 
-2. 在最上层Makefile 调用子目录的 make
+2. 在最上层 Makefile 调用子目录的 make
 
    ```makefile
    subsystem:
@@ -1271,8 +1163,6 @@ Makefile文件中的特殊变量`VPATH` 是用来实现方法2的，如果没有
 
    如果一个变量在下级 Makefile 里已经被定义，上级用 `export` 传下来的同名变量不会覆盖它，除非使用 `make -e`，`make -e` 表示“环境变量优先”。
 
-
-
 ### 静态模式规则与过滤器
 
 ```makefile
@@ -1294,10 +1184,6 @@ clean:
     rm -f $(src_files)
 ```
 
-
-
-
-
 ## 常见问题及补充
 
 ### 补充
@@ -1317,8 +1203,6 @@ clean:
 * **.EXPORT_ALL_VARIABLES**：自动传递所有变量到子 make 进程。
 * **.NOTPARALLEL**：禁止当前 makefile 的目标并行构建。
 
-
-
 #### 自动变量 
 
 Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/manual/html_node/Automatic-Variables.html)）
@@ -1331,7 +1215,7 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
 * `$+` : 这个变量很像 `$^` ，也是所有依赖目标的集合。只是它不去除重复的依赖目标。
 * `$*` : 这个变量表示目标模式中 `%` 及其之前的部分。如果目标是 `dir/a.foo.b` ，并且目标的模式是 `a.%.b` ，那么， `$*` 的值就是 `dir/foo` 。
 
-这几个自动化变量还可以取得文件的目录名或是在当前目录下的符合模式的文件名，只需要搭配上 `D` 或 `F` 字样。这是GNU make中老版本的特性，在新版本中，我们使用函数 `dir` 或 `notdir` 就可以做到了。例如：
+这几个自动化变量还可以取得文件的目录名或是在当前目录下的符合模式的文件名，只需要搭配上 `D` 或 `F` 字样。这是 GNU make 中老版本的特性，在新版本中，我们使用函数 `dir` 或 `notdir` 就可以做到了。例如：
 
 * `$(@D)`
 
@@ -1341,13 +1225,9 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
 
   表示 `$@` 的文件部分，如果 `$@` 值是 `dir/foo.o` ，那么 `$(@F)` 就是 `foo.o` ， `$(@F)` 相当于函数 `$(notdir $@)` 。
 
-
-
-
-
 ### 常见问题
 
-1. 一个较长行可以使用反斜线（\）分解为多行，这样做可以使Makefile清晰、容易阅读。
+1. 一个较长行可以使用反斜线（\）分解为多行，这样做可以使 Makefile 清晰、容易阅读。
 
    > [!NOTE]
    >
@@ -1355,27 +1235,19 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
 
 2. 命令行的 [Tab]
 
-   命令行必需以[Tab]键开 始，以和Makefile其他行区别。就是说所有的命令行必需以[Tab] 字符开始，但并不是所有的以 [Tab]键出现行都是命令行。但make程序会把出现在第一条规则之后的所有的以[Tab]字符开始的行都作为命令行来处理。
+   命令行必需以[Tab]键开 始，以和 Makefile 其他行区别。就是说所有的命令行必需以[Tab] 字符开始，但并不是所有的以 [Tab]键出现行都是命令行。但 make 程序会把出现在第一条规则之后的所有的以[Tab]字符开始的行都作为命令行来处理。
 
 3. 书写规则建议的方式是：单目标，多依赖。就是说尽量要做到一个规则中只存在一个目标文件， 可有多个依赖文件。尽量避免多目标，单依赖的方式。这样后期维护也会非常方便，而且 Makefile 会更清晰、明了。
 
-4. Makefile中可以使用 `-` 放在指令的开头，表示可以忽略该操作的错误，让make可以继续执行
+4. Makefile 中可以使用 `-` 放在指令的开头，表示可以忽略该操作的错误，让 make 可以继续执行
 
 5. 使用 `ifeq` `ifdef`后忘记`endif`
 
 6. 
 
+## 附录 1：Makefile 参数总结
 
-
-
-
-
-
-
-
-## 附录1：Makefile 参数总结
-
-参数之间可以根据不同需求组合使用，例如：`make -n -p`查看规则但不执行，或`make -C ~/project -j4`在指定目录下使用4个并行任务编译。
+参数之间可以根据不同需求组合使用，例如：`make -n -p`查看规则但不执行，或`make -C ~/project -j4`在指定目录下使用 4 个并行任务编译。
 
 ### 检查规则参数
 
@@ -1387,46 +1259,44 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
 ### 基本功能
 
 * `-B`/`--always-make` - 强制重新编译所有目标
-* `-C <dir>`/`--directory=<dir>` - 指定读取makefile的目录
-* `-f <file>`/`--file=<file>`/`--makefile=<file>` - 指定执行的makefile文件
+* `-C <dir>`/`--directory=<dir>` - 指定读取 makefile 的目录
+* `-f <file>`/`--file=<file>`/`--makefile=<file>` - 指定执行的 makefile 文件
 * `-j [<jobsnum>]`/`--jobs[=<jobsnum>]` - 指定同时运行的命令数量
 * `-k`/`--keep-going` - 出错后继续执行其他非依赖任务
 
 ### 输出控制
 
-* `--debug[=<options>]` - 输出调试信息，选项包括a(全部)、b(基本)、v(详细)、i(隐含规则)等
+* `--debug[=<options>]` - 输出调试信息，选项包括 a(全部)、b(基本)、v(详细)、i(隐含规则)等
 * `-d` - 等同于`--debug=a`
-* `-p`/`--print-data-base` - 输出makefile所有数据，包括规则和变量
+* `-p`/`--print-data-base` - 输出 makefile 所有数据，包括规则和变量
 * `-s`/`--silent`/`--quiet` - 不显示命令执行时的输出
-* `-v`/`--version` - 显示make版本信息
-* `-w`/`--print-directory` - 显示执行目录信息，适合跟踪嵌套make调用
+* `-v`/`--version` - 显示 make 版本信息
+* `-w`/`--print-directory` - 显示执行目录信息，适合跟踪嵌套 make 调用
 
 ### 规则控制
 
-* `-e`/`--environment-overrides` - 环境变量优先于makefile中的变量
+* `-e`/`--environment-overrides` - 环境变量优先于 makefile 中的变量
 * `-i`/`--ignore-errors` - 忽略所有执行错误
-* `-I <dir>`/`--include-dir=<dir>` - 指定被包含makefile的搜索目录
+* `-I <dir>`/`--include-dir=<dir>` - 指定被包含 makefile 的搜索目录
 * `-r`/`--no-builtin-rules` - 禁用内置隐含规则
 * `-R`/`--no-builtin-variables` - 禁用内置变量
 * `--warn-undefined-variables` - 对未定义变量发出警告
 
+## 附录 2：隐示规则
 
-
-## 附录2：隐示规则
-
-1. 编译C程序的隐含规则。
+1. 编译 C 程序的隐含规则。
 
    `<n>.o` 的目标的依赖目标会自动推导为 `<n>.c` ，并且其生成命令是 `$(CC) –c $(CPPFLAGS) $(CFLAGS)`
 
-2. 编译C++程序的隐含规则。
+2. 编译 C++程序的隐含规则。
 
-   `<n>.o` 的目标的依赖目标会自动推导为 `<n>.cc` 或 `<n>.cpp` 或是 `<n>.C` ，并且其生成命令是 `$(CXX) –c $(CPPFLAGS) $(CXXFLAGS)` 。（建议使用 `.cc` 或 `.cpp` 作为C++源文件的后缀，而不是 `.C` ）
+   `<n>.o` 的目标的依赖目标会自动推导为 `<n>.cc` 或 `<n>.cpp` 或是 `<n>.C` ，并且其生成命令是 `$(CXX) –c $(CPPFLAGS) $(CXXFLAGS)` 。（建议使用 `.cc` 或 `.cpp` 作为 C++源文件的后缀，而不是 `.C` ）
 
-3. 编译Pascal程序的隐含规则。
+3. 编译 Pascal 程序的隐含规则。
 
    `<n>.o` 的目标的依赖目标会自动推导为 `<n>.p` ，并且其生成命令是 `$(PC) –c $(PFLAGS)` 。
 
-4. 编译Fortran/Ratfor程序的隐含规则。
+4. 编译 Fortran/Ratfor 程序的隐含规则。
 
    `<n>.o` 的目标的依赖目标会自动推导为 `<n>.r` 或 `<n>.F` 或 `<n>.f` ，并且其生成命令是:
 
@@ -1434,24 +1304,24 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
    * `.F` `$(FC) –c $(FFLAGS) $(CPPFLAGS)`
    * `.r` `$(FC) –c $(FFLAGS) $(RFLAGS)`
 
-5. 预处理Fortran/Ratfor程序的隐含规则。
+5. 预处理 Fortran/Ratfor 程序的隐含规则。
 
-   `<n>.f` 的目标的依赖目标会自动推导为 `<n>.r` 或 `<n>.F` 。这个规则只是转换Ratfor 或有预处理的Fortran程序到一个标准的Fortran程序。其使用的命令是：
+   `<n>.f` 的目标的依赖目标会自动推导为 `<n>.r` 或 `<n>.F` 。这个规则只是转换 Ratfor 或有预处理的 Fortran 程序到一个标准的 Fortran 程序。其使用的命令是：
 
    * `.F` `$(FC) –F $(CPPFLAGS) $(FFLAGS)`
    * `.r` `$(FC) –F $(FFLAGS) $(RFLAGS)`
 
-6. 编译Modula-2程序的隐含规则。
+6. 编译 Modula-2 程序的隐含规则。
 
    `<n>.sym` 的目标的依赖目标会自动推导为 `<n>.def` ，并且其生成命令是： `$(M2C) $(M2FLAGS) $(DEFFLAGS)` 。 `<n>.o` 的目标的依赖目标会自动推导为 `<n>.mod` ，并且其生成命令是： `$(M2C) $(M2FLAGS) $(MODFLAGS)` 。
 
 7. 汇编和汇编预处理的隐含规则。
 
-   `<n>.o` 的目标的依赖目标会自动推导为 `<n>.s` ，默认使用编译器 `as` ，并且其生成命令是： `$ (AS) $(ASFLAGS)` 。 `<n>.s` 的目标的依赖目标会自动推导为 `<n>.S` ，默认使用C预编译器 `cpp` ，并且其生成命令是： `$(CPP) $(CPPFLAGS)` 。
+   `<n>.o` 的目标的依赖目标会自动推导为 `<n>.s` ，默认使用编译器 `as` ，并且其生成命令是： `$ (AS) $(ASFLAGS)` 。 `<n>.s` 的目标的依赖目标会自动推导为 `<n>.S` ，默认使用 C 预编译器 `cpp` ，并且其生成命令是： `$(CPP) $(CPPFLAGS)` 。
 
-8. 链接Object文件的隐含规则。
+8. 链接 Object 文件的隐含规则。
 
-   `<n>` 目标依赖于 `<n>.o` ，通过运行C的编译器来运行链接程序生成（一般是 `ld` ），其生成命令是： `$(CC) $(LDFLAGS) <n>.o $(LOADLIBES) $(LDLIBS)` 。这个规则对于只有一个源文件的工程有效，同时也对多个Object文件（由不同的源文件生成）的也有效。例如如下规则:
+   `<n>` 目标依赖于 `<n>.o` ，通过运行 C 的编译器来运行链接程序生成（一般是 `ld` ），其生成命令是： `$(CC) $(LDFLAGS) <n>.o $(LOADLIBES) $(LDLIBS)` 。这个规则对于只有一个源文件的工程有效，同时也对多个 Object 文件（由不同的源文件生成）的也有效。例如如下规则:
 
    ```
    x : y.o z.o
@@ -1469,27 +1339,25 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
    rm -f z.o
    ```
 
-   如果没有一个源文件（如上例中的x.c）和你的目标名字（如上例中的x）相关联，那么，你最好写出自己的生成规则，不然，隐含规则会报错的。
+   如果没有一个源文件（如上例中的 x.c）和你的目标名字（如上例中的 x）相关联，那么，你最好写出自己的生成规则，不然，隐含规则会报错的。
 
-9. Yacc C程序时的隐含规则。
+9. Yacc C 程序时的隐含规则。
 
-   `<n>.c` 的依赖文件被自动推导为 `n.y` （Yacc生成的文件），其生成命令是： `$(YACC) $(YFALGS)` 。（“Yacc”是一个语法分析器，关于其细节请查看相关资料）
+   `<n>.c` 的依赖文件被自动推导为 `n.y` （Yacc 生成的文件），其生成命令是： `$(YACC) $(YFALGS)` 。（“Yacc”是一个语法分析器，关于其细节请查看相关资料）
 
-10. Lex C程序时的隐含规则。
+10. Lex C 程序时的隐含规则。
 
-    `<n>.c` 的依赖文件被自动推导为 `n.l` （Lex生成的文件），其生成命令是： `$(LEX) $(LFALGS)` 。（关于“Lex”的细节请查看相关资料）
+    `<n>.c` 的依赖文件被自动推导为 `n.l` （Lex 生成的文件），其生成命令是： `$(LEX) $(LFALGS)` 。（关于“Lex”的细节请查看相关资料）
 
-11. Lex Ratfor程序时的隐含规则。
+11. Lex Ratfor 程序时的隐含规则。
 
-    `<n>.r` 的依赖文件被自动推导为 `n.l` （Lex生成的文件），其生成命令是： `$(LEX) $(LFALGS)` 。
+    `<n>.r` 的依赖文件被自动推导为 `n.l` （Lex 生成的文件），其生成命令是： `$(LEX) $(LFALGS)` 。
 
-12. 从C程序、Yacc文件或Lex文件创建Lint库的隐含规则。
+12. 从 C 程序、Yacc 文件或 Lex 文件创建 Lint 库的隐含规则。
 
-    `<n>.ln` （lint生成的文件）的依赖文件被自动推导为 `n.c` ，其生成命令是： `$(LINT) $(LINTFALGS) $(CPPFLAGS) -i` 。对于 `<n>.y` 和 `<n>.l` 也是同样的规则。
+    `<n>.ln` （lint 生成的文件）的依赖文件被自动推导为 `n.c` ，其生成命令是： `$(LINT) $(LINTFALGS) $(CPPFLAGS) -i` 。对于 `<n>.y` 和 `<n>.l` 也是同样的规则。
 
-
-
-## 附录3：gcc编译器选项
+## 附录 3：gcc 编译器选项
 
 ### 1. 编译控制与输出类型
 
@@ -1519,7 +1387,7 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
   * **示例**：`gcc -Wall -Werror main.c`
 * `-pedantic`
   * **作用**：发出标准 ISO C/C++ 禁止的所有警告，并拒绝使用了禁止的扩展的程序。
-* `-w`(小写w):
+* `-w`(小写 w):
   * **作用**：禁止所有警告信息。**不推荐**在正常开发中使用。
 
 ### 3. 调试选项
@@ -1601,9 +1469,7 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
 * `-v`
   * **作用**：显示编译器执行的详细步骤，包括调用的子程序和版本信息。
 
-
-
-## 附录4：函数补充
+## 附录 4：函数补充
 
 ### 1. 字符串操作函数
 
@@ -1640,14 +1506,14 @@ Source:（[Automatic Variables (GNU make)](https://www.gnu.org/software/make/man
 
 除了之前提到的`error`，还有：
 
-- `$(warning text...)` - 输出警告信息，但不会中断make的执行过程
+- `$(warning text...)` - 输出警告信息，但不会中断 make 的执行过程
 
 * `$(info text...)` - 输出信息
-* `$(eval text)` - 在运行时评估文本作为makefile片段
+* `$(eval text)` - 在运行时评估文本作为 makefile 片段
 
-### 7. 原生shell命令
+### 7. 原生 shell 命令
 
-* `$(shell command)` - 执行shell命令并返回输出
+* `$(shell command)` - 执行 shell 命令并返回输出
 
 ### 8. 值函数
 

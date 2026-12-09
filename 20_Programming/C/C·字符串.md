@@ -5,11 +5,11 @@ tags:
   - topic/programming/c
 ---
 > [!abstract] 摘要
-> 本笔记深入介绍C语言字符串处理,包括字符串的本质、string.h标准库函数、字符串常见操作、内存安全问题以及高效的字符串处理技巧。
+> 本笔记深入介绍 C 语言字符串处理,包括字符串的本质、string.h 标准库函数、字符串常见操作、内存安全问题以及高效的字符串处理技巧。
 
 ## 🎯 Target
 - [ ] 深入理解字符串的本质和内存布局
-- [ ] 熟练掌握string.h库函数的使用
+- [ ] 熟练掌握 string.h 库函数的使用
 - [ ] 了解字符串常见的安全问题
 - [ ] 掌握字符串的高级操作技巧
 - [ ] 能够实现自定义字符串处理函数
@@ -18,15 +18,15 @@ tags:
 
 ### 字符串的本质
 
-#### 什么是C字符串?
+#### 什么是 C 字符串?
 
-**C字符串** 是以空字符`'\0'`(ASCII码0)结尾的字符数组。
+**C 字符串** 是以空字符`'\0'`(ASCII 码 0)结尾的字符数组。
 
 **关键特性:**
 - ✅ 字符数组
 - ✅ 以`'\0'`结尾
 - ✅ `'\0'`不计入字符串长度
-- ✅ 不是独立的数据类型(不像C++的string类)
+- ✅ 不是独立的数据类型(不像 C++的 string 类)
 
 ```c
 char str[] = "Hello";
@@ -37,14 +37,14 @@ char str[] = "Hello";
 
 #### 字符串的定义方式
 
-**方式1: 字符数组初始化**
+**方式 1: 字符数组初始化**
 ```c
 char str1[] = "Hello";  // 推荐: 自动计算大小
 char str2[10] = "Hello";  // 指定大小
 char str3[] = {'H', 'e', 'l', 'l', 'o', '\0'};  // 逐字符初始化
 ```
 
-**方式2: 字符指针**
+**方式 2: 字符指针**
 ```c
 char *str4 = "Hello";  // 指向字符串字面量
 const char *str5 = "Hello";  // 推荐: 使用const
@@ -152,7 +152,7 @@ line[strcspn(line, "\n")] = '\0';
 printf("你输入了: %s\n", line);
 ```
 
-**fgets的特点:**
+**fgets 的特点:**
 - ✅ 可以读取空格
 - ✅ 指定最大长度,安全
 - ✅ 保留换行符(可能需要手动去除)
@@ -184,7 +184,7 @@ int main() {
 }
 ```
 
-### string.h标准库函数
+### string.h 标准库函数
 
 #### 字符串长度 - strlen
 
@@ -223,7 +223,7 @@ strcpy(dest, src);
 printf("%s\n", dest);  // Hello
 ```
 
-**问题:** 不检查dest大小,可能溢出
+**问题:** 不检查 dest 大小,可能溢出
 
 **strncpy - 更安全**
 ```c
@@ -308,7 +308,7 @@ if (str1 == str3) {  // ❌ 错误! 比较的是地址
 }
 ```
 
-**strncmp - 比较前n个字符**
+**strncmp - 比较前 n 个字符**
 ```c
 int strncmp(const char *str1, const char *str2, size_t n);
 ```
@@ -382,7 +382,7 @@ char *strtok(char *str, const char *delim);
 
 **特点:**
 - 会修改原字符串(将分隔符替换为'\0')
-- 第一次调用传入字符串,后续传入NULL
+- 第一次调用传入字符串,后续传入 NULL
 - 线程不安全
 
 **示例:**
@@ -413,7 +413,7 @@ while (word != NULL) {
 // 输出: [This] [is] [a] [test]
 ```
 
-> [!warning] strtok的问题
+> [!warning] strtok 的问题
 > - 修改原字符串
 > - 不可重入(线程不安全)
 > - 替代方案: `strtok_r`(POSIX) 或自己实现
@@ -455,7 +455,7 @@ if (copy != NULL) {
 
 #### 1. 字符串反转
 
-**方法1: 使用临时变量**
+**方法 1: 使用临时变量**
 ```c
 void reverse_string(char *str) {
     int len = strlen(str);
@@ -474,7 +474,7 @@ int main() {
 }
 ```
 
-**方法2: 使用指针**
+**方法 2: 使用指针**
 ```c
 void reverse_string_ptr(char *str) {
     char *start = str;
@@ -751,7 +751,7 @@ str[0] = 'h';  // ✅ 合法
 
 ## 🤔 Q&A
 
-### Q1: strlen和sizeof有什么区别?
+### Q1: strlen 和 sizeof 有什么区别?
 **A**:
 - `strlen`: 运行时计算字符串长度(到'\0'),不包括'\0'
 - `sizeof`: 编译时确定数组/类型大小(字节数),包括'\0'
@@ -778,7 +778,7 @@ if (strcmp(str1, str2) == 0) {  // ✅ 正确
 ```
 
 ### Q3: 如何安全地复制字符串?
-**A**: 使用strncpy并确保末尾有'\0':
+**A**: 使用 strncpy 并确保末尾有'\0':
 ```c
 char dest[10];
 strncpy(dest, src, sizeof(dest) - 1);
@@ -803,20 +803,20 @@ void safe_strcat(char *dest, const char *src, size_t dest_size) {
 ```
 
 ## 🚀 Tasks
-- [ ] 实现一个函数检查字符串是否包含另一个字符串(不使用strstr)
+- [ ] 实现一个函数检查字符串是否包含另一个字符串(不使用 strstr)
 - [ ] 编写程序统计字符串中单词的数量
 - [ ] 实现一个函数将字符串中的连续空格压缩为一个
 - [ ] 编写程序实现简单的字符串加密(Caesar cipher)
-- [ ] 实现自己的strlen、strcpy、strcmp函数
+- [ ] 实现自己的 strlen、strcpy、strcmp 函数
 
 ## 📚 Reference
-* C Primer Plus (第6版) - Stephen Prata
-* C程序设计语言 (第2版) - Brian W. Kernighan, Dennis M. Ritchie
-* C和指针 - Kenneth A. Reek
+* C Primer Plus (第 6 版) - Stephen Prata
+* C 程序设计语言 (第 2 版) - Brian W. Kernighan, Dennis M. Ritchie
+* C 和指针 - Kenneth A. Reek
 * Secure Coding in C and C++ - Robert C. Seacord
 
 ## 🕸️ Relation
-* [[MOC·C]] - C语言知识体系
+* [[MOC·C]] - C 语言知识体系
 * [[C·数组]] - 字符串是特殊的字符数组
 * [[C·指针]] - 字符串与指针密切相关
 * [[C·结构体]] - 字符串常作为结构体成员

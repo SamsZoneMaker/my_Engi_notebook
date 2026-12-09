@@ -341,7 +341,7 @@ function taskContent({ name, project, start, due, goal }) {
     "cssclasses:\n  - wj-wide\n" +
     "---\n" +
     "> [!abstract] 目标\n> " + (goal || "") + "\n\n" +
-    "## 待办\n\n- [ ] #task \n\n" +
+    "## 待办\n\n<!-- 每行一件事：- [ ] 做什么 #task 📅 日期；里程碑再加 #milestone -->\n\n" +
     "## 工作台\n\n```work-journal\n{\"view\":\"task\"}\n```\n";
 }
 

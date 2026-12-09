@@ -5,13 +5,13 @@ tags:
   - topic/programming/c
 ---
 > [!abstract] 摘要
-> 本笔记深入介绍C语言结构体的定义、使用、内存布局、嵌套、位域、联合体以及链表等数据结构的实现,帮助你掌握复杂数据类型的设计。
+> 本笔记深入介绍 C 语言结构体的定义、使用、内存布局、嵌套、位域、联合体以及链表等数据结构的实现,帮助你掌握复杂数据类型的设计。
 
 ## 🎯 Target
 - [ ] 理解结构体的定义和使用
 - [ ] 掌握结构体的内存布局和对齐规则
 - [ ] 了解结构体指针和动态分配
-- [ ] 掌握typedef和结构体的结合使用
+- [ ] 掌握 typedef 和结构体的结合使用
 - [ ] 理解联合体(union)和位域(bit field)
 - [ ] 能够使用结构体实现链表等数据结构
 
@@ -101,18 +101,18 @@ struct Point p1;  // 声明一个Point类型的变量
 
 **初始化:**
 
-**方式1: 按顺序初始化**
+**方式 1: 按顺序初始化**
 ```c
 struct Point p1 = {10, 20};
 ```
 
-**方式2: 指定成员初始化(C99)**
+**方式 2: 指定成员初始化(C99)**
 ```c
 struct Point p2 = {.x = 10, .y = 20};
 struct Point p3 = {.y = 20, .x = 10};  // 顺序可以不同
 ```
 
-**方式3: 部分初始化**
+**方式 3: 部分初始化**
 ```c
 struct Student s1 = {"Alice", 1001};  // 后面的成员为0/NULL
 struct Student s2 = {.name = "Bob"};  // 其他成员为0/NULL
@@ -169,11 +169,11 @@ int main() {
 }
 ```
 
-### typedef简化结构体定义
+### typedef 简化结构体定义
 
 #### 基本用法
 
-**方式1: 分步定义**
+**方式 1: 分步定义**
 ```c
 struct Point {
     int x;
@@ -186,7 +186,7 @@ typedef struct Point Point;  // 创建别名
 Point p1 = {10, 20};  // 无需写struct
 ```
 
-**方式2: 同时定义(推荐)**
+**方式 2: 同时定义(推荐)**
 ```c
 typedef struct {
     int x;
@@ -197,7 +197,7 @@ typedef struct {
 Point p1 = {10, 20};
 ```
 
-**方式3: 命名结构体+typedef**
+**方式 3: 命名结构体+typedef**
 ```c
 typedef struct Point {
     int x;
@@ -249,13 +249,13 @@ int main() {
 
 #### 访问成员
 
-**方式1: 使用箭头运算符(->)**
+**方式 1: 使用箭头运算符(->)**
 ```c
 ptr->x = 30;  // 推荐
 ptr->y = 40;
 ```
 
-**方式2: 解引用后使用点运算符**
+**方式 2: 解引用后使用点运算符**
 ```c
 (*ptr).x = 30;  // 等价,但不推荐
 (*ptr).y = 40;
@@ -330,11 +330,11 @@ int main() {
 ```
 
 **特点:**
-- 只传递指针(4或8字节)
+- 只传递指针(4 或 8 字节)
 - 可以修改原结构体
 - 效率高
 
-#### const保护
+#### const 保护
 
 ```c
 void print_point(const Point *p) {
@@ -351,7 +351,7 @@ int main() {
 
 #### 返回结构体
 
-**方式1: 返回值**
+**方式 1: 返回值**
 ```c
 Point create_point(int x, int y) {
     Point p = {x, y};
@@ -365,7 +365,7 @@ int main() {
 }
 ```
 
-**方式2: 返回指针(动态分配)**
+**方式 2: 返回指针(动态分配)**
 ```c
 Point* create_point_dynamic(int x, int y) {
     Point *p = (Point*)malloc(sizeof(Point));
@@ -816,12 +816,12 @@ int main() {
 
 ### Q2: 什么时候传值,什么时候传指针?
 **A**:
-- **传值**: 小结构体(≤16字节)、需要副本、不修改原结构体
+- **传值**: 小结构体(≤16 字节)、需要副本、不修改原结构体
 - **传指针**: 大结构体、需要修改原结构体、性能优先
 
-### Q3: typedef有什么好处?
+### Q3: typedef 有什么好处?
 **A**:
-- 简化类型名(不用写struct)
+- 简化类型名(不用写 struct)
 - 提高代码可读性
 - 易于修改类型定义
 
@@ -835,7 +835,7 @@ typedef struct Node {
 } Node;
 ```
 
-### Q5: union和struct有什么区别?
+### Q5: union 和 struct 有什么区别?
 **A**:
 - **struct**: 每个成员有独立内存,大小=所有成员之和(+填充)
 - **union**: 所有成员共享内存,大小=最大成员的大小
@@ -848,13 +848,13 @@ typedef struct Node {
 - [ ] 使用结构体实现一个简单的学生管理系统
 
 ## 📚 Reference
-* C Primer Plus (第6版) - Stephen Prata
-* C程序设计语言 (第2版) - Brian W. Kernighan, Dennis M. Ritchie
-* C和指针 - Kenneth A. Reek
-* 数据结构(C语言版) - 严蔚敏
+* C Primer Plus (第 6 版) - Stephen Prata
+* C 程序设计语言 (第 2 版) - Brian W. Kernighan, Dennis M. Ritchie
+* C 和指针 - Kenneth A. Reek
+* 数据结构(C 语言版) - 严蔚敏
 
 ## 🕸️ Relation
-* [[MOC·C]] - C语言知识体系
+* [[MOC·C]] - C 语言知识体系
 * [[C·数组]] - 结构体数组
 * [[C·指针]] - 结构体指针、链表
 * [[C·字符串]] - 结构体中的字符串成员

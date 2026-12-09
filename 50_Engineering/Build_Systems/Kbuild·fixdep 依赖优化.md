@@ -25,7 +25,7 @@ subdir- += basic kconfig
 
 它的全称是 **Fix Dependencies（修复依赖关系）**，它是解决大型 C 语言工程（尤其是带 Kconfig 菜单的工程，如 Linux 内核）“牵一发而动全身”式灾难性重编译的终极武器。
 
-### 1. 痛点：GCC 依赖生成的局限性
+## 1. 痛点：GCC 依赖生成的局限性
 
 在 C 语言编译中，我们通常会让 GCC 帮我们自动生成头文件依赖（利用 `-MD` 或 `-MMD` 参数），生成一个 `.d` 文件。这样，如果你修改了 `a.h`，包含了 `a.h` 的 `main.c` 就会重新编译。
 
@@ -33,7 +33,7 @@ subdir- += basic kconfig
 
 几乎所有的 `.c` 文件都会（直接或间接地）包含这个 `autoconf.h`。 **灾难来了：** 假设你只是进 `make menuconfig` 把“某个按键的消抖时间”改了一下，`autoconf.h` 整个文件就被更新了。GCC 一看，所有 `.c` 文件都依赖了 `autoconf.h`，于是**整个工程几千个文件全部重新编译**。这显然是无法接受的。
 
-### 2. 破局：Kbuild 的“拆分配置”设计
+## 2. 破局：Kbuild 的“拆分配置”设计
 
 为了解决这个问题，Kbuild 系统采用了一个非常巧妙的设计： 当生成 `autoconf.h` 的同时，它会在 `include/config/` 目录下生成成百上千个**空的头文件**，每个头文件对应一个宏。 比如：
 
@@ -41,8 +41,7 @@ subdir- += basic kconfig
     
 - 启用了 `CONFIG_WIFI`，就生成一个空的 `include/config/wifi.h`
     
-
-### 3. `fixdep` 的高光时刻
+## 3. `fixdep` 的高光时刻
 
 既然有了这些空的头文件，Kbuild 还需要一个工具把它们和 `.c` 文件联系起来。这就是 `fixdep` 的工作：
 

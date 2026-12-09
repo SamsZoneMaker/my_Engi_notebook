@@ -1,10 +1,10 @@
 ---
 type: knowledge
 created: 2026-08-26
-updated: 2026-08-27
 tags:
   - topic/pcie
   - topic/pcie/gen5
+updated: 2026-08-27
 ---
 > [!abstract] 对应 Spec
 > **Gen5 §3.2 + §3.2.1 Data Link Control and Management State Machine** — spec p.210–213 = [[gen5_chap3.pdf#page=2|gen5_chap3.pdf p.2–5]]
@@ -18,7 +18,7 @@ tags:
 
 ![[01_33_S3_一次开机.canvas]]
 
-# 1. 先纠正我自己的一个先入为主
+## 1. 先纠正我自己的一个先入为主
 
 我一开始以为 DLCMSM 是三个状态（Inactive / Init / Active）。**错了。**
 
@@ -37,7 +37,7 @@ tags:
 
 ---
 
-# 2. 状态机全景
+## 2. 状态机全景
 
 ```mermaid
 stateDiagram-v2
@@ -51,7 +51,7 @@ stateDiagram-v2
     DL_Active --> DL_Inactive: LinkUp=0<br/>（可能触发 Surprise Down）
 ```
 
-## 2.1 四个状态一句话
+### 2.1 四个状态一句话
 
 | 状态                 | spec 原文定义                                                                                             | 我的白话                 |
 | ------------------ | ----------------------------------------------------------------------------------------------------- | -------------------- |
@@ -60,7 +60,7 @@ stateDiagram-v2
 | **DL_Init**        | Physical Layer reporting Link is operational, initialize Flow Control for the default Virtual Channel | 线通了，**在给 VC0 初始化流控** |
 | **DL_Active**      | Normal operation mode                                                                                 | **正常干活**             |
 
-## 2.2 两个状态输出 ^dlup-timing
+### 2.2 两个状态输出 ^dlup-timing
 
 DLCMSM 只对外输出**两个**信号，给事务层和数据链路层其余部分看：
 
@@ -99,11 +99,11 @@ DLCMSM 只对外输出**两个**信号，给事务层和数据链路层其余部
 
 ---
 
-# 3. 逐状态细读
+## 3. 逐状态细读
 
-## 3.1 DL_Inactive —— 复位后的起点 ^dlcm-inactive
+### 3.1 DL_Inactive —— 复位后的起点 ^dlcm-inactive
 
-### 什么时候进来
+#### 什么时候进来
 
 > Initial state following PCI Express **hot, warm, or cold reset**（见 §6.6）
 
@@ -121,7 +121,7 @@ DLCMSM 只对外输出**两个**信号，给事务层和数据链路层其余部
 > 一个 Endpoint 里某个 Function 被 FLR 了，链路照常工作，DLCMSM 一动不动。
 > 这个区分很重要，是驱动开发和调试时的常见困惑点。
 
-### 进入时做什么（一次性动作）^retry-buffer-flush
+#### 进入时做什么（一次性动作）^retry-buffer-flush
 
 | 动作 | 为什么 |
 |---|---|
@@ -139,7 +139,7 @@ DLCMSM 只对外输出**两个**信号，给事务层和数据链路层其余部
 > 对比 S8 会讲的另一条：`REPLAY_NUM` 溢出触发重训练时，Retry Buffer **不清空**。
 > 两条合起来：**重训练是修链路、不丢数据；只有 LinkUp 真的掉了才丢。**
 
-### 停留期间做什么（持续动作）
+#### 停留期间做什么（持续动作）
 
 | 动作 | 后果 |
 |---|---|
@@ -165,7 +165,7 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 >
 > 这解释了为什么后面 `DL_Active → DL_Inactive` 的 Surprise Down 错误只针对 **Downstream Port**。
 
-### 什么时候出去
+#### 什么时候出去
 
 这里 spec 写得比较绕，因为要处理「支持/不支持 Feature Exchange」两种情况。我整理成表：
 
@@ -201,10 +201,9 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 
 ---
 
+### 3.2 DL_Feature —— 通报特性（可选状态）^dlcm-feature
 
-## 3.2 DL_Feature —— 通报特性（可选状态）^dlcm-feature
-
-### 停留期间
+#### 停留期间
 
 | 动作 |
 |---|
@@ -231,7 +230,7 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 > 两端的进度**不一定同步**。对方可能已经完成初始化进了 DL_Active、开始发 TLP，而我这边还在 DL_Feature 或 FC_INIT1。
 > S5 会讲一个配套设计：**「收到任意 TLP」本身就是 FI2 的一条置位路径**——对方都发 TLP 了，说明它早完成了。
 
-### 什么时候出去
+#### 什么时候出去
 
 | 条件 | 去哪 |
 |---|---|
@@ -248,9 +247,9 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 
 ---
 
-## 3.3 DL_Init —— 初始化 VC0 的流控 ^dlcm-init
+### 3.3 DL_Init —— 初始化 VC0 的流控 ^dlcm-init
 
-### 停留期间
+#### 停留期间
 
 | 动作 |
 |---|
@@ -269,7 +268,7 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 > ```
 > 这一点我第一遍读的时候完全没意识到，把 FC_INIT1/2 当成了 DLCMSM 的状态。
 
-### 什么时候出去
+#### 什么时候出去
 
 | 条件 | 去哪 |
 |---|---|
@@ -286,9 +285,9 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 
 ---
 
-## 3.4 DL_Active —— 正常工作 ^dlcm-active
+### 3.4 DL_Active —— 正常工作 ^dlcm-active
 
-### 停留期间
+#### 停留期间
 
 | 动作 |
 |---|
@@ -298,7 +297,7 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 
 一句话：**这一章其余所有内容（§3.5 的 DLLP 收发、§3.6 的 Ack/Nak/重传）都是在 `DL_Active` 里跑的。**
 
-### 什么时候出去
+#### 什么时候出去
 
 只有一个条件：**`Physical LinkUp == 0b`** → `DL_Inactive`
 
@@ -306,9 +305,9 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 
 ---
 
-# 4. Surprise Down：DL_Active → DL_Inactive 的错误判定 ^sd-blocking-rule
+## 4. Surprise Down：DL_Active → DL_Inactive 的错误判定 ^sd-blocking-rule
 
-## 4.1 基本规则
+### 4.1 基本规则
 
 > **Downstream Ports** that are **Surprise Down Error Reporting Capable**（see §7.5.3.6）must treat this transition from `DL_Active` to `DL_Inactive` as a **Surprise Down error**, except in the following cases where this error detection is blocked
 
@@ -326,7 +325,7 @@ spec 对 `DL_Down` 的后果给了一个注解，信息量很大：
 > 在 **Slot Capabilities** 寄存器里（§7.5.3.6）。**不是所有 Downstream Port 都必须支持**这个错误上报。
 > 支持的才按下面的规则来。
 
-## 4.2 六种「不算错误」的情况（错误屏蔽）
+### 4.2 六种「不算错误」的情况（错误屏蔽）
 
 spec 列了 6 种情况，**掉线是预期内的，不能报错**。我整理成表：
 
@@ -345,7 +344,7 @@ spec 列了 6 种情况，**掉线是预期内的，不能报错**。我整理�
 >
 > 这就是 "Surprise"（意外）这个词的精确含义。
 
-### 情况 4 的两条附注（容易漏）^pme-turnoff-notes
+#### 情况 4 的两条附注（容易漏）^pme-turnoff-notes
 
 spec 在 PME_Turn_Off 这一条下面挂了两个 Note：
 
@@ -361,7 +360,7 @@ spec 在 PME_Turn_Off 这一条下面挂了两个 Note：
 > [!note] 第二条用的是「may be detected」
 > 是「**可能**」，不是「必须」。这给了实现自由：握手失败时报不报 Surprise Down 都合规。
 
-## 4.3 屏蔽的持续时间
+### 4.3 屏蔽的持续时间
 
 spec 又补了一条容易忽略的规则：
 
@@ -391,7 +390,7 @@ spec 还补了两句收尾：
 
 ---
 
-# 5. Implementation Note：物理层节流 ^phy-throttling
+## 5. Implementation Note：物理层节流 ^phy-throttling
 
 §3.2 末尾有一个很短的实现注记，但值得记：
 
@@ -417,7 +416,7 @@ spec 还补了两句收尾：
 
 ---
 
-# 6. 一句话串起整章 ^dependency-chain
+## 6. 一句话串起整章 ^dependency-chain
 
 ```
 Physical LinkUp=1b
@@ -438,12 +437,12 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 
 ---
 
-# 7. spec 规则逐条对照表
+## 7. spec 规则逐条对照表
 
 > [!note] 用法
 > 白话讲的是「为什么」，这张表保证「**一条不漏**」。讲解前对着过一遍。
 
-## 7.1 §3.2 总述
+### 7.1 §3.2 总述
 
 | # | spec 规则 | 本文位置 |
 |---|---|---|
@@ -452,7 +451,7 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 | 3 | 两个状态输出的定义：DL_Down / DL_Up | §2.2 |
 | 4 | Figure 3-2 | §1 |
 
-## 7.2 §3.2.1 DL_Inactive
+### 7.2 §3.2.1 DL_Inactive
 
 | # | spec 规则 | 本文位置 |
 |---|---|---|
@@ -467,7 +466,7 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 | 13 | 退出到 DL_Feature：支持 ∧ Enable=1 ∧ 软件未禁用 ∧ LinkUp=1 | §3.1 |
 | 14 | 退出到 DL_Init：(不支持 ∧ 未禁用 ∧ LinkUp=1) ∨ (支持 ∧ Enable=0 ∧ 未禁用 ∧ LinkUp=1) | §3.1 |
 
-## 7.3 §3.2.1 DL_Feature
+### 7.3 §3.2.1 DL_Feature
 
 | # | spec 规则 | 本文位置 |
 |---|---|---|
@@ -478,7 +477,7 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 | 19 | 退出到 DL_Init：判定对端不支持 ∧ LinkUp 仍=1 | §3.2 |
 | 20 | 终止交换并退出到 DL_Inactive：LinkUp=0 | §3.2 |
 
-## 7.4 §3.2.1 DL_Init
+### 7.4 §3.2.1 DL_Init
 
 | # | spec 规则 | 本文位置 |
 |---|---|---|
@@ -488,7 +487,7 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 | 24 | 退出到 DL_Active：流控初始化成功完成 ∧ LinkUp 仍=1 | §3.3 |
 | 25 | 终止初始化并退出到 DL_Inactive：LinkUp=0 | §3.3 |
 
-## 7.5 §3.2.1 DL_Active
+### 7.5 §3.2.1 DL_Active
 
 | # | spec 规则 | 本文位置 |
 |---|---|---|
@@ -510,7 +509,7 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 | 41 | Note：退出 DL_Active 只是屏蔽条件所预期的那次转移 | §4.3 |
 | 42 | **若实现了**，Surprise Down 是与检测 Port 关联的 reported error（§6.2） | §4.3 |
 
-## 7.6 Implementation Note
+### 7.6 Implementation Note
 
 | # | spec 内容 | 本文位置 |
 |---|---|---|
@@ -518,7 +517,7 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 
 ---
 
-# 8. 自检
+## 8. 自检
 
 - [ ] Gen5 的 DLCMSM 有几个状态？哪个是可选的？为什么是可选的？
 - [ ] `DL_Up` 最早在什么时候被置起来？是进 `DL_Active` 的时候吗？spec 对 DL_Up 的定义原文是什么？
@@ -532,11 +531,11 @@ DL_Active ───→ 开始收发 TLP，用 Ack/Nak 保证可靠   （§3.5 / 
 
 ---
 
-## 相关笔记 Relation
+### 相关笔记 Relation
 - 上一站 → [[01_32_S2_DLLP初识]]
 - 下一站 → [[01_34_S4_数据链路特性交换]]
 - 嵌套的子状态机 → [[01_35_S5_流控初始化]]
 - 本章导航 → [[01_3f_Gen5_DLL_MOC]]
 
-## 来源 Reference
+### 来源 Reference
 - Gen5 spec §3.2 / §3.2.1，p.210–213 → [[gen5_chap3.pdf#page=2|PDF p.2–5]]

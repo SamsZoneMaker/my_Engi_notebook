@@ -16,22 +16,22 @@ tags:
 
 ---
 
-## 为什么需要PINMUX？
+## 为什么需要 PINMUX？
 
 ### 芯片集成度的挑战
 
-现代芯片（如微控制器MCU、片上系统SoC）内部集成了大量功能模块：
+现代芯片（如微控制器 MCU、片上系统 SoC）内部集成了大量功能模块：
 
 | 功能模块                                                   | 用途                     |
 | ------------------------------------------------------ | ---------------------- |
-| **GPIO** (General Purpose I/O)                         | 通用输入输出 - 控制LED、读取按键    |
+| **GPIO** (General Purpose I/O)                         | 通用输入输出 - 控制 LED、读取按键    |
 | **UART** (Universal Asynchronous Receiver/Transmitter) | 串行通信 - 与电脑或其他设备通信      |
-| **I2C** (Inter-Integrated Circuit)                     | 两线式串行总线 - 连接传感器、OLED屏幕 |
-| **SPI** (Serial Peripheral Interface)                  | 高速串行总线 - 连接Flash存储、SD卡 |
-| **PWM** (Pulse Width Modulation)                       | 脉宽调制 - 控制电机转速、调节LED亮度  |
+| **I2C** (Inter-Integrated Circuit)                     | 两线式串行总线 - 连接传感器、OLED 屏幕 |
+| **SPI** (Serial Peripheral Interface)                  | 高速串行总线 - 连接 Flash 存储、SD 卡 |
+| **PWM** (Pulse Width Modulation)                       | 脉宽调制 - 控制电机转速、调节 LED 亮度  |
 | **ADC** (Analog-to-Digital Converter)                  | 模数转换器 - 读取模拟传感器值       |
 | **CAN**                                                | 控制器局域网 - 汽车电子通信        |
-| **I2S**                                                | 音频数据传输 - 音频codec       |
+| **I2S**                                                | 音频数据传输 - 音频 codec       |
 | **USB**                                                | 通用串行总线 - 设备连接          |
 | **Ethernet**                                           | 以太网接口 - 网络连接           |
 | **JTAG/SWD**                                           | 调试接口 - 程序下载和调试         |
@@ -39,17 +39,17 @@ tags:
 ### 物理限制
 
 **问题**：
-- 假设一个芯片有100个引脚
-- 但内部功能模块需要200+个引脚才能全部引出
+- 假设一个芯片有 100 个引脚
+- 但内部功能模块需要 200+个引脚才能全部引出
 - **物理上不可能为每个功能分配独立的引脚**
 
 **解决方案**：
-- 通过**PINMUX引脚复用技术**，让一个物理引脚可以配置为多种功能之一
+- 通过**PINMUX 引脚复用技术**，让一个物理引脚可以配置为多种功能之一
 - 用户根据实际需求选择需要的功能
 
 ---
 
-## PINMUX工作原理
+## PINMUX 工作原理
 
 ### 基本概念
 
@@ -71,11 +71,11 @@ tags:
 PINMUX_CONFIG[PA0] = FUNCTION_UART0_TX;
 ```
 
-### 典型PINMUX配置流程
+### 典型 PINMUX 配置流程
 
 1. **查阅芯片数据手册**：确定引脚支持的所有复用功能
-2. **根据需求选择功能**：例如需要UART通信，选择UART功能
-3. **配置PINMUX寄存器**：通过软件设置引脚功能
+2. **根据需求选择功能**：例如需要 UART 通信，选择 UART 功能
+3. **配置 PINMUX 寄存器**：通过软件设置引脚功能
 4. **配置外设参数**：设置波特率、数据位等外设相关参数
 5. **启用外设**：使能对应的功能模块
 
@@ -83,19 +83,19 @@ PINMUX_CONFIG[PA0] = FUNCTION_UART0_TX;
 
 ## 实际示例
 
-### 示例1：STM32F4 的GPIOA Pin 9
+### 示例 1：STM32F4 的 GPIOA Pin 9
 
-STM32F4系列芯片的 PA9 引脚可以复用为以下功能：
+STM32F4 系列芯片的 PA9 引脚可以复用为以下功能：
 
 | 功能选择 | 功能名称 | 描述 |
 |---------|---------|------|
 | **AF0** | GPIO | 通用输入/输出 |
-| **AF1** | TIM1_CH2 | 定时器1通道2 |
-| **AF7** | USART1_TX | 串口1发送引脚 |
-| **AF8** | I2C3_SMBA | I2C3总线管理 |
-| **AF12** | OTG_FS_VBUS | USB OTG VBUS检测 |
+| **AF1** | TIM1_CH2 | 定时器 1 通道 2 |
+| **AF7** | USART1_TX | 串口 1 发送引脚 |
+| **AF8** | I2C3_SMBA | I2C3 总线管理 |
+| **AF12** | OTG_FS_VBUS | USB OTG VBUS 检测 |
 
-**配置代码**（将PA9配置为USART1_TX）：
+**配置代码**（将 PA9 配置为 USART1_TX）：
 
 ```c
 #include "stm32f4xx.h"
@@ -126,11 +126,11 @@ void configure_pa9_as_uart_tx(void) {
 
 ---
 
-### 示例2：Linux设备树中的PINMUX配置
+### 示例 2：Linux 设备树中的 PINMUX 配置
 
-在Linux系统中，PINMUX通常通过**设备树（Device Tree）** 配置。
+在 Linux 系统中，PINMUX 通常通过**设备树（Device Tree）** 配置。
 
-**示例：Raspberry Pi GPIO复用配置**
+**示例：Raspberry Pi GPIO 复用配置**
 
 ```dts
 &gpio {
@@ -169,7 +169,7 @@ void configure_pa9_as_uart_tx(void) {
 
 ---
 
-### 示例3：RISC-V芯片 SiFive FE310
+### 示例 3：RISC-V 芯片 SiFive FE310
 
 **引脚配置寄存器**：
 
@@ -196,7 +196,7 @@ void configure_gpio17_as_gpio(void) {
 
 ---
 
-## PINMUX配置注意事项
+## PINMUX 配置注意事项
 
 ### 1. 引脚功能冲突
 
@@ -217,8 +217,8 @@ configure_pin(PA9, I2C_SDA);  // I2C数据线
 ### 2. 上电默认状态
 
 大多数芯片在**上电复位后**，引脚默认配置为：
-- **GPIO输入模式**（高阻态）
-- 部分引脚可能有默认复用功能（如调试接口JTAG/SWD）
+- **GPIO 输入模式**（高阻态）
+- 部分引脚可能有默认复用功能（如调试接口 JTAG/SWD）
 
 **最佳实践**：
 - 在初始化代码中明确配置所有使用的引脚
@@ -226,16 +226,16 @@ configure_pin(PA9, I2C_SDA);  // I2C数据线
 
 ### 3. 电气特性配置
 
-配置PINMUX后，还需配置引脚的**电气特性**：
+配置 PINMUX 后，还需配置引脚的**电气特性**：
 
 | 参数 | 选项 | 说明 |
 |------|------|------|
-| **输出类型** | 推挽 (Push-Pull) / 开漏 (Open-Drain) | 推挽用于普通输出，开漏用于I2C等总线 |
-| **输出速度** | 低速 / 中速 / 高速 / 超高速 | 影响信号完整性和EMI |
+| **输出类型** | 推挽 (Push-Pull) / 开漏 (Open-Drain) | 推挽用于普通输出，开漏用于 I2C 等总线 |
+| **输出速度** | 低速 / 中速 / 高速 / 超高速 | 影响信号完整性和 EMI |
 | **上拉/下拉** | 上拉 / 下拉 / 浮空 | 确定输入悬空时的默认电平 |
 | **施密特触发** | 使能 / 禁用 | 提高抗干扰能力 |
 
-**示例：I2C需要开漏输出 + 外部上拉电阻**
+**示例：I2C 需要开漏输出 + 外部上拉电阻**
 
 ```c
 // 配置 PB6 为 I2C1_SCL (开漏输出)
@@ -247,11 +247,11 @@ GPIOB->PUPDR |= (1U << (6 * 2));    // 内部上拉（或使用外部上拉电�
 
 ### 4. 调试接口占用
 
-许多芯片的**JTAG/SWD调试接口**会占用部分GPIO引脚。
+许多芯片的**JTAG/SWD 调试接口**会占用部分 GPIO 引脚。
 
 **常见情况**：
 - STM32F4：PA13 (SWDIO), PA14 (SWCLK)
-- ESP32：GPIO12, GPIO13, GPIO14, GPIO15（部分用于boot模式选择）
+- ESP32：GPIO12, GPIO13, GPIO14, GPIO15（部分用于 boot 模式选择）
 
 **风险**：
 - 如果禁用调试接口，可能无法再次烧录程序（需要芯片擦除）
@@ -262,16 +262,16 @@ GPIOB->PUPDR |= (1U << (6 * 2));    // 内部上拉（或使用外部上拉电�
 
 ---
 
-## PINMUX配置工具
+## PINMUX 配置工具
 
 ### 1. 图形化配置工具
 
 | 工具 | 适用芯片 | 功能 |
 |------|---------|------|
-| **STM32CubeMX** | STM32系列 | 可视化配置PINMUX、时钟、外设，自动生成初始化代码 |
-| **MCUXpresso Config Tools** | NXP i.MX, LPC系列 | 图形化引脚配置 |
-| **Microchip MPLAB Harmony** | PIC32, SAM系列 | 全栈配置工具 |
-| **Espressif IDF** | ESP32系列 | 命令行 + menuconfig配置 |
+| **STM32CubeMX** | STM32 系列 | 可视化配置 PINMUX、时钟、外设，自动生成初始化代码 |
+| **MCUXpresso Config Tools** | NXP i.MX, LPC 系列 | 图形化引脚配置 |
+| **Microchip MPLAB Harmony** | PIC32, SAM 系列 | 全栈配置工具 |
+| **Espressif IDF** | ESP32 系列 | 命令行 + menuconfig 配置 |
 
 **STM32CubeMX 截图示例**：
 
@@ -293,7 +293,7 @@ GPIOB->PUPDR |= (1U << (6 * 2));    // 内部上拉（或使用外部上拉电�
 
 ### 2. 设备树（Device Tree）
 
-Linux系统中使用**设备树（DTS/DTSI文件）** 描述硬件配置。
+Linux 系统中使用**设备树（DTS/DTSI 文件）** 描述硬件配置。
 
 **查看当前引脚配置**：
 
@@ -307,7 +307,7 @@ $ cat /sys/kernel/debug/pinctrl/pinctrl-maps
 
 ### 3. 寄存器直接配置
 
-对于裸机开发，通过读写寄存器配置PINMUX：
+对于裸机开发，通过读写寄存器配置 PINMUX：
 
 ```c
 // 通用配置函数
@@ -322,7 +322,7 @@ void pinmux_config(uint8_t pin, uint8_t function) {
 
 ---
 
-## PINMUX与GPIO的关系
+## PINMUX 与 GPIO 的关系
 
 ### 区别
 
@@ -334,8 +334,8 @@ void pinmux_config(uint8_t pin, uint8_t function) {
 
 ### 配置顺序
 
-1. **PINMUX配置**：选择引脚功能（GPIO或其他外设）
-2. **GPIO/外设配置**：如果选择了GPIO，配置输入/输出方向；如果选择了外设，配置外设参数
+1. **PINMUX 配置**：选择引脚功能（GPIO 或其他外设）
+2. **GPIO/外设配置**：如果选择了 GPIO，配置输入/输出方向；如果选择了外设，配置外设参数
 
 **示例**：
 
@@ -356,9 +356,9 @@ gpio_set(PA5, HIGH);
 
 ### 1. 多功能开发板
 
-开发板（如Arduino、Raspberry Pi）通过PINMUX实现引脚的灵活配置。
+开发板（如 Arduino、Raspberry Pi）通过 PINMUX 实现引脚的灵活配置。
 
-**Arduino Uno引脚复用**：
+**Arduino Uno 引脚复用**：
 
 | 引脚 | 默认 | 复用功能 |
 |------|------|---------|
@@ -375,7 +375,7 @@ gpio_set(PA5, HIGH);
 
 **案例：智能温控器**
 
-| 功能 | 引脚 | PINMUX配置 |
+| 功能 | 引脚 | PINMUX 配置 |
 |------|------|----------|
 | 温度传感器 (I2C) | PA9, PA10 | I2C_SCL, I2C_SDA |
 | 显示屏 (SPI) | PB13-15 | SPI_SCK, SPI_MOSI, SPI_MISO |
@@ -387,7 +387,7 @@ gpio_set(PA5, HIGH);
 
 某些应用需要在运行时切换引脚功能。
 
-**示例：共享引脚的UART调试和产品功能**
+**示例：共享引脚的 UART 调试和产品功能**
 
 ```c
 // 启动阶段：使用UART调试
@@ -411,7 +411,7 @@ void runtime_init(void) {
 
 ### 1. 检查引脚配置
 
-**方法1：读取寄存器值**
+**方法 1：读取寄存器值**
 
 ```c
 void print_pin_config(uint8_t pin) {
@@ -422,7 +422,7 @@ void print_pin_config(uint8_t pin) {
 }
 ```
 
-**方法2：使用调试器查看寄存器**
+**方法 2：使用调试器查看寄存器**
 
 在调试器中查看 GPIO 和 PINMUX 相关寄存器。
 
@@ -432,7 +432,7 @@ void print_pin_config(uint8_t pin) {
 
 ### 3. 逐步排查
 
-1. 确认PINMUX配置正确
+1. 确认 PINMUX 配置正确
 2. 确认外设初始化完成
 3. 确认引脚电气特性配置（上拉/下拉、输出类型）
 4. 确认外设使能
@@ -441,7 +441,7 @@ void print_pin_config(uint8_t pin) {
 
 ## 相关资源
 
-- [[Linux·进程管理]]：Linux下的GPIO和PINMUX控制
+- [[Linux·进程管理]]：Linux 下的 GPIO 和 PINMUX 控制
 - [[C标准库·stdio.h]]：嵌入式调试输出
 - [[Makefile·核心语法与实践]]：嵌入式项目构建
 

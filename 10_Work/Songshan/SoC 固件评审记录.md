@@ -11,7 +11,7 @@ created: 2026-07-27
 
 ![[boot_rom_flow.png]]
 
-gpio要兼容intel的行业准则，efuse是自研的IP
+gpio 要兼容 intel 的行业准则，efuse 是自研的 IP
 
 ![[boot_rom_eeprom.png]]
 

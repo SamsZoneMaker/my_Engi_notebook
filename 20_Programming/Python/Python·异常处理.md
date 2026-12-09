@@ -5,12 +5,12 @@ tags:
   - topic/programming/python
 ---
 > [!abstract] 摘要
-> 本笔记详细介绍Python中的异常处理机制,包括try-except-else-finally语句的使用和常见异常类型的处理方法。
+> 本笔记详细介绍 Python 中的异常处理机制,包括 try-except-else-finally 语句的使用和常见异常类型的处理方法。
 
 ## 🎯 Target
 - [ ] 理解异常处理的重要性
-- [ ] 掌握try-except-else-finally的使用
-- [ ] 熟悉Python常见的异常类型
+- [ ] 掌握 try-except-else-finally 的使用
+- [ ] 熟悉 Python 常见的异常类型
 - [ ] 学会编写健壮的错误处理代码
 
 ## 📝 Core
@@ -38,7 +38,7 @@ finally:
 
 ### 各部分说明
 
-#### try块
+#### try 块
 用于放置可能会引发异常的代码块。如果代码块中没有异常,`except`部分将不会执行。
 
 ```python
@@ -48,7 +48,7 @@ except ZeroDivisionError:
     print("You can't divide by zero!")
 ```
 
-#### except块
+#### except 块
 用于捕获指定类型的异常,并执行相应的处理逻辑。如果`try`块中的代码发生了异常,程序会跳转到对应的`except`块。
 
 **捕获特定异常:**
@@ -71,7 +71,7 @@ except ZeroDivisionError:
     print("You can't divide by zero!")
 ```
 
-**使用as获取异常对象:**
+**使用 as 获取异常对象:**
 ```python
 try:
     result = 10 / 0
@@ -83,7 +83,7 @@ except ZeroDivisionError as e:
 > [!tip] 异常对象
 > **`as e`** 将捕获的异常对象赋值给变量`e`,以便在`except`块中使用它。可以查看异常信息或执行特定的处理。
 
-#### else块
+#### else 块
 可选部分。如果没有捕获到异常,`else`块中的代码会被执行。
 
 ```python
@@ -95,10 +95,10 @@ else:
     print(f"Result is {result}")  # 只在没有异常时执行
 ```
 
-> [!tip] else的作用
+> [!tip] else 的作用
 > 将可能出错的代码放在`try`块中,将依赖于`try`块成功执行的代码放在`else`块中。
 
-#### finally块
+#### finally 块
 可选部分,不管是否发生异常,`finally`中的代码都会执行。通常用于清理资源等操作,如关闭文件或数据库连接。
 
 ```python
@@ -114,7 +114,7 @@ finally:
     print("Cleanup completed.")
 ```
 
-### Python常见异常类型
+### Python 常见异常类型
 
 #### ZeroDivisionError
 除数为零的错误:
@@ -266,7 +266,7 @@ except TypeError as e:
     print(f"Type error: {e}")
 ```
 
-#### 2. 使用else块分离逻辑
+#### 2. 使用 else 块分离逻辑
 ```python
 try:
     data = fetch_data()
@@ -277,7 +277,7 @@ else:
     process_data(data)
 ```
 
-#### 3. 使用finally清理资源
+#### 3. 使用 finally 清理资源
 ```python
 resource = acquire_resource()
 try:
@@ -288,7 +288,7 @@ finally:
     release_resource(resource)  # 确保资源被释放
 ```
 
-#### 4. 使用with语句(推荐)
+#### 4. 使用 with 语句(推荐)
 ```python
 # 自动处理资源清理
 with open('file.txt', 'r') as file:
@@ -306,13 +306,13 @@ with open('file.txt', 'r') as file:
 - 网络请求(可能超时或失败)
 - 数据转换(可能失败)
 
-### Q2: try-except会影响性能吗?
-**A**: 如果没有异常发生,try-except的性能开销很小。但频繁抛出和捕获异常会影响性能,因此不应该用异常来控制正常的程序流程。
+### Q2: try-except 会影响性能吗?
+**A**: 如果没有异常发生,try-except 的性能开销很小。但频繁抛出和捕获异常会影响性能,因此不应该用异常来控制正常的程序流程。
 
-### Q3: 应该捕获Exception还是具体的异常?
+### Q3: 应该捕获 Exception 还是具体的异常?
 **A**: 应该捕获具体的异常。捕获`Exception`会隐藏程序的真实问题,使调试变得困难。只在确实需要捕获所有异常时才使用,并且要记录详细的错误信息。
 
-### Q4: else和finally有什么区别?
+### Q4: else 和 finally 有什么区别?
 **A**:
 - **else**: 只在没有异常发生时执行
 - **finally**: 无论是否发生异常都会执行,通常用于清理资源
@@ -320,13 +320,13 @@ with open('file.txt', 'r') as file:
 ## 🚀 Tasks
 - [ ] 为文件操作添加完善的异常处理
 - [ ] 编写一个健壮的用户输入验证函数
-- [ ] 练习使用try-except-else-finally的完整结构
-- [ ] 学习使用logging模块记录异常信息
+- [ ] 练习使用 try-except-else-finally 的完整结构
+- [ ] 学习使用 logging 模块记录异常信息
 
 ## 📚 Reference
-* Python Crash Course (Python编程:从入门到实践)
-* Python官方文档 - Errors and Exceptions
-* Python官方文档 - Built-in Exceptions
+* Python Crash Course (Python 编程:从入门到实践)
+* Python 官方文档 - Errors and Exceptions
+* Python 官方文档 - Built-in Exceptions
 
 ## 🕸️ Relation
 * 这篇笔记是[[MOC·Python|Python知识体系]]的重要部分

@@ -1,11 +1,13 @@
 ---
 type: moc
-status: active
+status: 已完成
 project: Dragon
 created: 2026-07-27
 ---
 > [!abstract] 项目入口
 > Dragon 项目的构建系统与日志模块设计资料。
+
+> [!success] 项目已结束（2025-08 ~ 2026-08，估算），不再接手。任务记录见 [[Dragon·固件开发]]。
 
 ## 当前重点
 
@@ -31,14 +33,4 @@ folder includes 10_Work/Dragon
 sort by priority
 sort by due
 hide tags
-```
-
-## 最近更新
-
-```dataview
-LIST
-FROM "10_Work/Dragon"
-WHERE file.name != this.file.name
-SORT file.mtime DESC
-LIMIT 8
 ```

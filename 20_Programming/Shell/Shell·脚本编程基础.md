@@ -5,43 +5,43 @@ tags:
   - topic/programming/shell
 ---
 > [!abstract] 摘要
-> 本笔记介绍Shell脚本编程的基础知识,包括变量、数组、运算符、控制流程和常用命令的使用方法。
+> 本笔记介绍 Shell 脚本编程的基础知识,包括变量、数组、运算符、控制流程和常用命令的使用方法。
 
 ## 🎯 Target
-- [ ] 理解Shell的基本概念和常见类型
-- [ ] 掌握Shell脚本的执行方式
+- [ ] 理解 Shell 的基本概念和常见类型
+- [ ] 掌握 Shell 脚本的执行方式
 - [ ] 熟练使用变量和数组
-- [ ] 掌握Shell的运算符和控制流程
-- [ ] 学会使用常用的Shell命令
+- [ ] 掌握 Shell 的运算符和控制流程
+- [ ] 学会使用常用的 Shell 命令
 
 ## 📝 Core
 
-### Shell基础概念
+### Shell 基础概念
 
-#### Shell的种类
-Linux的Shell种类众多,常见的有:
+#### Shell 的种类
+Linux 的 Shell 种类众多,常见的有:
 - **Bourne Shell** (`/usr/bin/sh`或`/bin/sh`)
 - **Bourne Again Shell** (`/bin/bash`) - 最常用
 - **C Shell** (`/usr/bin/csh`)
 - **K Shell** (`/usr/bin/ksh`)
 
 > [!tip] 实际使用
-> 在项目开发中,主要使用Bash。一般情况下,人们并不区分Bourne Shell和Bourne Again Shell,所以`#!/bin/sh`可以改为`#!/bin/bash`。
+> 在项目开发中,主要使用 Bash。一般情况下,人们并不区分 Bourne Shell 和 Bourne Again Shell,所以`#!/bin/sh`可以改为`#!/bin/bash`。
 
-**Shebang说明:**
+**Shebang 说明:**
 ```bash
 #!/bin/bash
 # 其中#!告诉系统其后路径所指定的程序即是解释此脚本文件的Shell程序
 ```
 
-#### Shell脚本的执行方式
+#### Shell 脚本的执行方式
 
 **主要有四种执行方式:**
 
-| 命令     | 是否需要子Shell | 是否需要执行权限 | 是否影响当前Shell | 使用场景                         |
+| 命令     | 是否需要子 Shell | 是否需要执行权限 | 是否影响当前 Shell | 使用场景                         |
 | -------- | --------------- | ---------------- | ----------------- | -------------------------------- |
 | `./`     | 是              | 是               | 否                | 独立运行脚本,不影响当前环境      |
-| `bash`   | 是              | 否               | 否                | 用Bash运行脚本,不影响当前环境    |
+| `bash`   | 是              | 否               | 否                | 用 Bash 运行脚本,不影响当前环境    |
 | `.`      | 否              | 否               | 是                | 加载脚本内容到当前环境           |
 | `source` | 否              | 否               | 是                | 与`.`一样,习惯问题               |
 
@@ -82,7 +82,7 @@ fi
 ```
 
 > [!important] 重要特性
-> 在Shell中,所有变量都默认以**字符串**形式存储,但根据使用上下文可以表现为整数或其他类型。
+> 在 Shell 中,所有变量都默认以**字符串**形式存储,但根据使用上下文可以表现为整数或其他类型。
 
 #### 只读变量和删除变量
 ```bash
@@ -248,7 +248,7 @@ str2="world"
 [ -s file ]  # 文件是否非空(大小>0)
 ```
 
-### echo命令
+### echo 命令
 
 ```bash
 # 显示普通字符串
@@ -270,7 +270,7 @@ echo -e "wisewavetech \c"
 
 ### 控制流程
 
-#### if-else语句
+#### if-else 语句
 ```bash
 # 使用[]作为判断语句
 if [ condition ]; then
@@ -291,7 +291,7 @@ else
 fi
 ```
 
-#### for循环
+#### for 循环
 ```bash
 # 方式1: 遍历列表
 for item in apple banana orange; do
@@ -310,7 +310,7 @@ for item in "${array[@]}"; do
 done
 ```
 
-#### while循环
+#### while 循环
 ```bash
 i=1
 while (( i <= 5 )); do
@@ -319,7 +319,7 @@ while (( i <= 5 )); do
 done
 ```
 
-#### case语句
+#### case 语句
 ```bash
 case $value in
     mode1)
@@ -371,7 +371,7 @@ fi
 
 ### 常用命令
 
-#### find命令
+#### find 命令
 **语法:** `find [路径] [匹配条件] [动作]`
 
 **常用参数:**
@@ -394,7 +394,7 @@ find /var/log -mtime +7
 find . -ctime -20
 ```
 
-#### dirname命令
+#### dirname 命令
 ```bash
 # 获取脚本所在目录
 script_dir=$(dirname "$0")
@@ -407,20 +407,20 @@ source "$(dirname "$0")/config.sh"
 ---
 ## 🤔 Q&A
 
-### Q1: 什么时候使用source,什么时候使用./执行脚本?
+### Q1: 什么时候使用 source,什么时候使用./执行脚本?
 **A**:
-- **source/`.`**: 用于加载环境变量、函数定义等,会影响当前Shell环境。常用场景:加载配置文件(如`source ~/.bashrc`)
-- **`./`/`bash`**: 用于独立运行脚本,不会影响当前Shell环境。适用于大多数脚本执行场景
+- **source/`.`**: 用于加载环境变量、函数定义等,会影响当前 Shell 环境。常用场景:加载配置文件(如`source ~/.bashrc`)
+- **`./`/`bash`**: 用于独立运行脚本,不会影响当前 Shell 环境。适用于大多数脚本执行场景
 
-### Q2: Shell变量为什么不需要声明类型?
-**A**: Shell中所有变量都默认以字符串形式存储,但会根据使用上下文自动转换。例如在`$((x + y))`中会被视为整数,在`[ "$x" = "abc" ]`中被视为字符串。
+### Q2: Shell 变量为什么不需要声明类型?
+**A**: Shell 中所有变量都默认以字符串形式存储,但会根据使用上下文自动转换。例如在`$((x + y))`中会被视为整数,在`[ "$x" = "abc" ]`中被视为字符串。
 
 ### Q3: []和(())有什么实际使用建议?
 **A**:
 - **[]**: 用于字符串比较、文件测试、混合类型判断
 - **(())**: 用于纯数学运算和整数比较,语法更简洁
 
-### Q4: 如何调试Shell脚本?
+### Q4: 如何调试 Shell 脚本?
 **A**:
 - 使用`bash -x script.sh`查看执行过程
 - 在脚本中添加`set -x`开启调试,`set +x`关闭调试
@@ -429,15 +429,15 @@ source "$(dirname "$0")/config.sh"
 ## 🚀 Tasks
 - [ ] 编写一个脚本,接收命令行参数并进行处理
 - [ ] 使用数组和循环处理多个文件
-- [ ] 实现一个菜单系统,使用case语句
-- [ ] 编写脚本进行文件备份,使用find命令
+- [ ] 实现一个菜单系统,使用 case 语句
+- [ ] 编写脚本进行文件备份,使用 find 命令
 
 ## 📚 Reference
-* [Shell教程 - 菜鸟教程](https://www.runoob.com/linux/linux-shell.html)
-* Linux Shell脚本攻略
+* [Shell 教程 - 菜鸟教程](https://www.runoob.com/linux/linux-shell.html)
+* Linux Shell 脚本攻略
 * Advanced Bash-Scripting Guide
 
 ## 🕸️ Relation
 * 这篇笔记是[[MOC·Shell|Shell知识体系]]的基础部分
 * [[MOC·Shell]] - Shell 是 Linux 系统管理和自动化的核心工具
-* [[MOC·Programming]] - Shell脚本编程也是编程的一部分
+* [[MOC·Programming]] - Shell 脚本编程也是编程的一部分

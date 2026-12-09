@@ -5,20 +5,20 @@ tags:
   - topic/programming/python
 ---
 > [!abstract] 摘要
-> 本笔记详细介绍Python中的控制流语句,包括for循环、if条件语句和while循环的使用方法和最佳实践。
+> 本笔记详细介绍 Python 中的控制流语句,包括 for 循环、if 条件语句和 while 循环的使用方法和最佳实践。
 
 ## 🎯 Target
-- [ ] 掌握for循环的使用和命名规范
-- [ ] 熟练运用if条件判断
-- [ ] 理解while循环及其控制语句
-- [ ] 学会在循环中使用break和continue
+- [ ] 掌握 for 循环的使用和命名规范
+- [ ] 熟练运用 if 条件判断
+- [ ] 理解 while 循环及其控制语句
+- [ ] 学会在循环中使用 break 和 continue
 
 ## 📝 Core
 
-### for循环
+### for 循环
 
 #### 基本用法
-for循环用于遍历可迭代对象(列表、元组、字符串、字典、集合、range等)中的每个元素。
+for 循环用于遍历可迭代对象(列表、元组、字符串、字典、集合、range 等)中的每个元素。
 
 ```python
 cats = ['persian', 'siamese', 'maine coon']
@@ -27,7 +27,7 @@ for cat in cats:
 ```
 
 #### 命名建议
-在for循环中,建议使用有意义的临时变量,有助于理解代码:
+在 for 循环中,建议使用有意义的临时变量,有助于理解代码:
 
 ```python
 for cat in cats:        # 单数形式的临时变量
@@ -36,7 +36,7 @@ for item in list_of_items:
 ```
 
 > [!tip] 可迭代对象
-> for循环中的对象可以是任何可以被迭代的对象:
+> for 循环中的对象可以是任何可以被迭代的对象:
 > - 列表(List)
 > - 元组(Tuple)
 > - 字符串(String)
@@ -47,8 +47,8 @@ for item in list_of_items:
 #### 缩进规则
 
 > [!warning] 重要
-> - 在Python中,for循环不使用大括号`{}`,以**相同的缩进**作为for循环内的内容
-> - 在Python中要极度注意缩进的使用,不建议随意缩进
+> - 在 Python 中,for 循环不使用大括号`{}`,以**相同的缩进**作为 for 循环内的内容
+> - 在 Python 中要极度注意缩进的使用,不建议随意缩进
 > - 缩进建议使用**四个空格**而非`tab`键
 
 ```python
@@ -58,10 +58,10 @@ for cat in cats:
 print("Loop finished!")           # 无缩进,不属于循环体
 ```
 
-### if条件语句
+### if 条件语句
 
 #### 基本概念
-if循环的底层逻辑是**条件测试**,根据测试结果的**True**和**False**来判断代码的执行方式。
+if 循环的底层逻辑是**条件测试**,根据测试结果的**True**和**False**来判断代码的执行方式。
 
 ```python
 age = 18
@@ -88,7 +88,7 @@ not condition              # 非运算
 ```
 
 #### 大小写敏感性
-因为Python是大小写敏感的语言,所以判断的时候需要区分大小写;如果判断时不看重或无法判断字符内的大小写情况,可以将所有变量变为全小写,再进行逻辑判断:
+因为 Python 是大小写敏感的语言,所以判断的时候需要区分大小写;如果判断时不看重或无法判断字符内的大小写情况,可以将所有变量变为全小写,再进行逻辑判断:
 
 ```python
 car = 'Audi'
@@ -110,7 +110,7 @@ if user not in banned_users:
     print(f"{user.title()}, you can post a response.")
 ```
 
-#### if-elif-else结构
+#### if-elif-else 结构
 ```python
 age = 12
 if age < 4:
@@ -125,8 +125,8 @@ else:
 print(f"Your admission cost is ${price}.")
 ```
 
-> [!tip] else子句是可选的
-> 可以省略`else`子句,只使用if-elif结构,这在某些情况下逻辑更清晰。
+> [!tip] else 子句是可选的
+> 可以省略`else`子句,只使用 if-elif 结构,这在某些情况下逻辑更清晰。
 
 #### 检查列表是否为空
 ```python
@@ -138,10 +138,10 @@ else:
     print("Are you sure you want a plain pizza?")
 ```
 
-### while循环
+### while 循环
 
 #### 基本用法
-while循环会在条件为True时持续执行代码块:
+while 循环会在条件为 True 时持续执行代码块:
 
 ```python
 current_number = 1
@@ -150,8 +150,8 @@ while current_number <= 5:
     current_number += 1
 ```
 
-#### break语句
-使用`break`退出循环,break可以退出任何Python中的循环,包括for和while循环:
+#### break 语句
+使用`break`退出循环,break 可以退出任何 Python 中的循环,包括 for 和 while 循环:
 
 ```python
 prompt = "\nPlease enter the name of a city you have visited:"
@@ -165,7 +165,7 @@ while True:
         print(f"I'd love to go to {city.title()}!")
 ```
 
-#### continue语句
+#### continue 语句
 用`continue`跳过当前迭代,继续下一次循环:
 
 ```python
@@ -177,8 +177,8 @@ while current_number < 10:
     print(current_number)  # 只打印奇数
 ```
 
-#### while循环处理列表和字典
-通过将while循环与列表和字典结合起来使用,可收集、存储并组织大量的输入,供以后查看和使用。
+#### while 循环处理列表和字典
+通过将 while 循环与列表和字典结合起来使用,可收集、存储并组织大量的输入,供以后查看和使用。
 
 ```python
 # 示例:将未确认的用户移动到已确认列表
@@ -243,7 +243,7 @@ print(evens)  # [2, 4, 6, 8]
 evens = [element for row in matrix for element in row if element % 2 == 0]
 ```
 
-#### for-else和while-else结构
+#### for-else 和 while-else 结构
 
 ```python
 # for-else: 循环正常结束时执行else
@@ -366,7 +366,7 @@ print(evens_from_matrix)  # [2, 4, 6, 8]
 
 ### 常见陷阱和错误
 
-#### 陷阱1: 无限循环
+#### 陷阱 1: 无限循环
 
 ```python
 # 错误示例:忘记更新循环条件
@@ -407,7 +407,7 @@ while x < 1.0:
     print(f"{x:.1f}")
 ```
 
-#### 陷阱2: 修改正在遍历的列表
+#### 陷阱 2: 修改正在遍历的列表
 
 ```python
 # 错误示例:在循环中删除元素
@@ -436,7 +436,7 @@ numbers = list(filter(lambda x: x % 2 != 0, numbers))
 print(numbers)  # [1, 3, 5]
 ```
 
-#### 陷阱3: range()的边界问题
+#### 陷阱 3: range()的边界问题
 
 ```python
 # 常见错误:认为range包含结束值
@@ -465,7 +465,7 @@ for i, num in enumerate(numbers):
     print(f"Index {i}: {num}")
 ```
 
-#### 陷阱4: 条件判断的逻辑错误
+#### 陷阱 4: 条件判断的逻辑错误
 
 ```python
 # 错误:使用and时应该用or
@@ -497,7 +497,7 @@ if x in (1, 2, 3):
     print("x is 1, 2, or 3")
 ```
 
-#### 陷阱5: 可变对象作为默认参数
+#### 陷阱 5: 可变对象作为默认参数
 
 ```python
 # 虽然这不是控制流问题,但经常在循环中暴露
@@ -527,7 +527,7 @@ print(add_to_list_correct(3))  # [3]
 
 ### 最佳实践建议
 
-#### 实践1: 优先使用for循环而非while循环
+#### 实践 1: 优先使用 for 循环而非 while 循环
 
 ```python
 # 不推荐:使用while实现计数
@@ -557,7 +557,7 @@ while True:
         break
 ```
 
-#### 实践2: 使用enumerate代替range(len())
+#### 实践 2: 使用 enumerate 代替 range(len())
 
 ```python
 items = ['apple', 'banana', 'orange']
@@ -575,7 +575,7 @@ for i, item in enumerate(items, start=1):
     print(f"{i}. {item}")
 ```
 
-#### 实践3: 避免深层嵌套
+#### 实践 3: 避免深层嵌套
 
 ```python
 # 不推荐:深层嵌套
@@ -613,7 +613,7 @@ def process_data_best(data):
         print(item)
 ```
 
-#### 实践4: 合理使用break和continue
+#### 实践 4: 合理使用 break 和 continue
 
 ```python
 # break:立即退出循环
@@ -658,7 +658,7 @@ def process_numbers(numbers):
             print(num)
 ```
 
-#### 实践5: 使用生成器优化内存
+#### 实践 5: 使用生成器优化内存
 
 ```python
 # 列表推导式:一次性创建整个列表
@@ -689,7 +689,7 @@ print()  # 输出: 0 1 1 2 3 5 8 13 21 34
 
 ### 实战项目示例
 
-#### 项目1: 猜数字游戏
+#### 项目 1: 猜数字游戏
 
 ```python
 import random
@@ -748,7 +748,7 @@ def guessing_game():
 # guessing_game()
 ```
 
-#### 项目2: 简单ATM系统
+#### 项目 2: 简单 ATM 系统
 
 ```python
 def atm_system():
@@ -914,28 +914,28 @@ def atm_system():
 
 > [!tip] 实战项目使用提示
 > - 这些项目展示了控制流在实际程序中的应用
-> - 包含了if-elif-else、while循环、break/continue等控制流语句
+> - 包含了 if-elif-else、while 循环、break/continue 等控制流语句
 > - 可以运行这些程序来体验完整功能
 > - 建议在理解后尝试扩展功能,如添加交易历史、利息计算等
 
 ---
 ## 🤔 Q&A
 
-### Q1: for循环和while循环有什么区别,如何选择?
+### Q1: for 循环和 while 循环有什么区别,如何选择?
 **A**:
-- **for循环**: 用于已知迭代次数或需要遍历序列的情况。更Pythonic,推荐优先使用。
-- **while循环**: 用于不确定迭代次数,需要根据条件动态判断的情况,如用户交互、等待某个事件发生等。
+- **for 循环**: 用于已知迭代次数或需要遍历序列的情况。更 Pythonic,推荐优先使用。
+- **while 循环**: 用于不确定迭代次数,需要根据条件动态判断的情况,如用户交互、等待某个事件发生等。
 
-### Q2: break和continue的区别是什么?
+### Q2: break 和 continue 的区别是什么?
 **A**:
 - **break**: 完全终止循环,跳出循环体
 - **continue**: 跳过本次迭代的剩余代码,直接进入下一次迭代
 
-### Q3: 为什么Python使用缩进而不是大括号?
-**A**: Python使用缩进来表示代码块是其设计哲学的一部分,目的是强制代码具有良好的可读性。这使得Python代码看起来更整洁,但要求开发者必须保持一致的缩进风格。
+### Q3: 为什么 Python 使用缩进而不是大括号?
+**A**: Python 使用缩进来表示代码块是其设计哲学的一部分,目的是强制代码具有良好的可读性。这使得 Python 代码看起来更整洁,但要求开发者必须保持一致的缩进风格。
 
-### Q4: if循环中什么值被视为False?
-**A**: 以下值在条件判断中被视为False:
+### Q4: if 循环中什么值被视为 False?
+**A**: 以下值在条件判断中被视为 False:
 - False
 - None
 - 0(数字零)
@@ -944,14 +944,14 @@ def atm_system():
 - 空集合: set()
 
 ## 🚀 Tasks
-- [ ] 编写程序使用for循环遍历列表并应用条件判断
-- [ ] 实现一个用户交互程序,使用while循环和break/continue
-- [ ] 练习使用if-elif-else处理多种条件分支
-- [ ] 使用while循环处理列表,实现元素的移动或删除
+- [ ] 编写程序使用 for 循环遍历列表并应用条件判断
+- [ ] 实现一个用户交互程序,使用 while 循环和 break/continue
+- [ ] 练习使用 if-elif-else 处理多种条件分支
+- [ ] 使用 while 循环处理列表,实现元素的移动或删除
 
 ## 📚 Reference
-* Python Crash Course (Python编程:从入门到实践)
-* Python官方文档 - Control Flow
+* Python Crash Course (Python 编程:从入门到实践)
+* Python 官方文档 - Control Flow
 
 ## 🕸️ Relation
 * 这篇笔记是[[MOC·Python|Python知识体系]]的核心部分

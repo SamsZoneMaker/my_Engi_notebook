@@ -18,11 +18,11 @@ tags:
 ## 🎯 学习目标
 
 - [ ] 掌握获取当前时间的方法
-- [ ] 理解time_t和struct tm的关系
+- [ ] 理解 time_t 和 struct tm 的关系
 - [ ] 学会格式化时间输出
 - [ ] 掌握时间计算和比较
 - [ ] 了解如何测量程序执行时间
-- [ ] 理解时区和UTC时间
+- [ ] 理解时区和 UTC 时间
 
 ---
 
@@ -77,12 +77,12 @@ NULL            // 空指针常量
 time_t time(time_t *timer);
 ```
 
-**功能**：获取当前的日历时间（从1970-01-01 00:00:00 UTC到现在的秒数）。
+**功能**：获取当前的日历时间（从 1970-01-01 00:00:00 UTC 到现在的秒数）。
 
 **参数**：
-- `timer`：如果不为NULL，时间值也会存储到*timer中
+- `timer`：如果不为 NULL，时间值也会存储到*timer 中
 
-**返回值**：当前时间（time_t类型），失败返回-1
+**返回值**：当前时间（time_t 类型），失败返回-1
 
 **示例**：
 
@@ -128,17 +128,17 @@ int main() {
 }
 ```
 
-#### 2. clock() - 测量CPU时间 ⭐⭐⭐⭐
+#### 2. clock() - 测量 CPU 时间 ⭐⭐⭐⭐
 
 ```c
 clock_t clock(void);
 ```
 
-**功能**：返回程序从启动到现在所消耗的CPU时钟计数。
+**功能**：返回程序从启动到现在所消耗的 CPU 时钟计数。
 
-**返回值**：时钟计数（clock_t类型），失败返回-1
+**返回值**：时钟计数（clock_t 类型），失败返回-1
 
-**用途**：测量程序执行时间（精确度高于time()）
+**用途**：测量程序执行时间（精确度高于 time()）
 
 **示例**：
 
@@ -175,10 +175,10 @@ int main() {
 
 | 特性 | time() | clock() |
 |------|--------|---------|
-| 测量的时间 | 日历时间（墙上时钟） | CPU时间 |
+| 测量的时间 | 日历时间（墙上时钟） | CPU 时间 |
 | 精度 | 秒 | 高精度（毫秒或更高） |
 | 用途 | 获取当前日期时间 | 测量程序性能 |
-| 受系统影响 | 是（可能跳跃） | 否（只计CPU时间） |
+| 受系统影响 | 是（可能跳跃） | 否（只计 CPU 时间） |
 
 ```c
 // time()测量的是实际经过的时间（包括等待时间）
@@ -215,12 +215,12 @@ int main() {
 struct tm *localtime(const time_t *timer);
 ```
 
-**功能**：将time_t类型的时间转换为本地时间的struct tm结构。
+**功能**：将 time_t 类型的时间转换为本地时间的 struct tm 结构。
 
 **参数**：
-- `timer`：指向time_t类型的指针
+- `timer`：指向 time_t 类型的指针
 
-**返回值**：指向静态分配的struct tm的指针（每次调用会覆盖）
+**返回值**：指向静态分配的 struct tm 的指针（每次调用会覆盖）
 
 **⚠️ 注意**：返回的指针指向静态内存，不是线程安全的
 
@@ -278,13 +278,13 @@ int main() {
 }
 ```
 
-#### 2. gmtime() - 转换为UTC时间
+#### 2. gmtime() - 转换为 UTC 时间
 
 ```c
 struct tm *gmtime(const time_t *timer);
 ```
 
-**功能**：将time_t转换为UTC时间（格林威治标准时间）。
+**功能**：将 time_t 转换为 UTC 时间（格林威治标准时间）。
 
 **示例**：
 
@@ -308,20 +308,20 @@ int main() {
 }
 ```
 
-#### 3. mktime() - struct tm转time_t ⭐⭐⭐⭐
+#### 3. mktime() - struct tm 转 time_t ⭐⭐⭐⭐
 
 ```c
 time_t mktime(struct tm *timeptr);
 ```
 
-**功能**：将struct tm结构转换为time_t（可用于时间计算）。
+**功能**：将 struct tm 结构转换为 time_t（可用于时间计算）。
 
 **参数**：
-- `timeptr`：指向struct tm的指针（会被规范化）
+- `timeptr`：指向 struct tm 的指针（会被规范化）
 
-**返回值**：time_t值，失败返回-1
+**返回值**：time_t 值，失败返回-1
 
-**特性**：自动规范化时间（如13月会变成次年1月）
+**特性**：自动规范化时间（如 13 月会变成次年 1 月）
 
 **示例**：
 
@@ -380,7 +380,7 @@ size_t strftime(char *s, size_t maxsize, const char *format,
 - `format`：格式化字符串
 - `timeptr`：时间结构指针
 
-**返回值**：写入的字符数（不含'\0'），失败返回0
+**返回值**：写入的字符数（不含'\0'），失败返回 0
 
 **常用格式说明符**：
 
@@ -449,13 +449,13 @@ int main() {
 }
 ```
 
-#### 2. asctime() - 转换为ASCII字符串
+#### 2. asctime() - 转换为 ASCII 字符串
 
 ```c
 char *asctime(const struct tm *timeptr);
 ```
 
-**功能**：将struct tm转换为固定格式的字符串。
+**功能**：将 struct tm 转换为固定格式的字符串。
 
 **格式**：`"Www Mmm dd hh:mm:ss yyyy\n"`（例如："Mon Jan 15 14:30:45 2025\n"）
 
@@ -476,13 +476,13 @@ int main() {
 }
 ```
 
-#### 3. ctime() - time_t直接转ASCII
+#### 3. ctime() - time_t 直接转 ASCII
 
 ```c
 char *ctime(const time_t *timer);
 ```
 
-**功能**：将time_t直接转换为ASCII字符串（等同于asctime(localtime(timer))）。
+**功能**：将 time_t 直接转换为 ASCII 字符串（等同于 asctime(localtime(timer))）。
 
 **示例**：
 
@@ -516,7 +516,7 @@ int main() {
 double difftime(time_t time1, time_t time0);
 ```
 
-**功能**：计算time1 - time0的秒数差。
+**功能**：计算 time1 - time0 的秒数差。
 
 **返回值**：时间差（秒），双精度浮点数
 
@@ -600,7 +600,7 @@ int main() {
 
 ## 📝 实战示例
 
-### 示例1：日志时间戳
+### 示例 1：日志时间戳
 
 ```c
 #include <stdio.h>
@@ -633,7 +633,7 @@ int main() {
 }
 ```
 
-### 示例2：性能计时器
+### 示例 2：性能计时器
 
 ```c
 #include <stdio.h>
@@ -699,7 +699,7 @@ int main() {
 }
 ```
 
-### 示例3：倒计时程序
+### 示例 3：倒计时程序
 
 ```c
 #include <stdio.h>
@@ -737,7 +737,7 @@ int main() {
 }
 ```
 
-### 示例4：简单日历
+### 示例 4：简单日历
 
 ```c
 #include <stdio.h>
@@ -789,7 +789,7 @@ int main() {
 }
 ```
 
-### 示例5：年龄计算器
+### 示例 5：年龄计算器
 
 ```c
 #include <stdio.h>
@@ -855,7 +855,7 @@ int main() {
 
 ## ⚠️ 常见陷阱
 
-### 1. tm_year和tm_mon的偏移
+### 1. tm_year 和 tm_mon 的偏移
 
 ```c
 // ❌ 错误
@@ -868,7 +868,7 @@ t.tm_year = 2025 - 1900;  // 125
 t.tm_mon = 0;             // 1月
 ```
 
-### 2. localtime返回静态指针
+### 2. localtime 返回静态指针
 
 ```c
 // ❌ 危险：第二次调用会覆盖第一次的结果
@@ -888,7 +888,7 @@ localtime_r(&t1, &tm1_safe);
 localtime_r(&t2, &tm2_safe);
 ```
 
-### 3. strftime缓冲区大小
+### 3. strftime 缓冲区大小
 
 ```c
 // ❌ 缓冲区太小
@@ -905,7 +905,7 @@ if (written == 0) {
 }
 ```
 
-### 4. 忘记设置tm_isdst
+### 4. 忘记设置 tm_isdst
 
 ```c
 // ❌ 未设置tm_isdst
@@ -926,14 +926,14 @@ mktime(&t);
 
 - [[C标准库·stdio.h]] - 文件操作
 - [[C标准库·stdlib.h]] - 实用工具
-- [[C·结构体]] - struct tm结构
-- [[MOC·C]] - C语言知识地图
+- [[C·结构体]] - struct tm 结构
+- [[MOC·C]] - C 语言知识地图
 
 ---
 
 ## 相关资源
 
-- [[MOC·C]] - C语言知识体系
+- [[MOC·C]] - C 语言知识体系
 - [[C标准库·stdio.h]] - 时间格式化输出
 - [[C标准库·stdlib.h]] - srand()随机数种子
 - [[Linux·进程管理]] - 进程时间统计
@@ -950,12 +950,12 @@ mktime(&t);
 
 ## ✅ 学习检查清单
 
-- [ ] 掌握time()和clock()的区别
-- [ ] 理解struct tm结构及字段含义
-- [ ] 会使用strftime格式化时间
+- [ ] 掌握 time()和 clock()的区别
+- [ ] 理解 struct tm 结构及字段含义
+- [ ] 会使用 strftime 格式化时间
 - [ ] 掌握时间转换函数（localtime, gmtime, mktime）
 - [ ] 能够计算时间差和日期间隔
-- [ ] 了解时区和UTC的概念
+- [ ] 了解时区和 UTC 的概念
 - [ ] 会测量程序执行时间
 - [ ] 注意线程安全问题
 

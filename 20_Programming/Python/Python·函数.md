@@ -5,12 +5,12 @@ tags:
   - topic/programming/python
 ---
 > [!abstract] 摘要
-> 本笔记详细介绍Python中的函数定义、参数传递、返回值、模块化等核心概念和最佳实践。
+> 本笔记详细介绍 Python 中的函数定义、参数传递、返回值、模块化等核心概念和最佳实践。
 
 ## 🎯 Target
 - [ ] 掌握函数的定义和调用方法
 - [ ] 理解各种参数传递方式
-- [ ] 学会使用返回值和return语句
+- [ ] 学会使用返回值和 return 语句
 - [ ] 掌握函数的模块化和导入方法
 - [ ] 遵循函数编写的最佳实践
 
@@ -33,7 +33,7 @@ greet("Alice")  # 输出: Hello, Alice!
 ```
 
 > [!tip] 文档字符串
-> 三引号注释称为文档字符串(docstring),用于描述函数的功能。Python使用它们来生成文档。
+> 三引号注释称为文档字符串(docstring),用于描述函数的功能。Python 使用它们来生成文档。
 
 ### 参数传递
 
@@ -104,7 +104,7 @@ make_pizza('mushrooms', 'green peppers', 'extra cheese')
 ```
 
 - `*toppings`创建了一个元组,该元组可以接受所有函数收到的值
-- Python中常见`*args`表示接受任意数量的位置实参
+- Python 中常见`*args`表示接受任意数量的位置实参
 
 #### 任意数量的关键字实参 (**kwargs)
 接受任意数量的键值对参数:
@@ -128,7 +128,7 @@ print(user_profile)
 ```
 
 - `**user_info`创建一个名为`user_info`的字典,存放所有收到的键值对
-- Python中常见`**kwargs`表示接受任意数量的关键字实参
+- Python 中常见`**kwargs`表示接受任意数量的关键字实参
 
 > [!tip] 混合使用
 > 在编写函数时,可以混合使用位置实参、关键字实参和任意数量的实参,但顺序必须是:
@@ -256,7 +256,7 @@ make_pizza(16, 'pepperoni')  # 不需要模块名前缀
 **格式**: `from module_name import function_0, function_1, function_2`
 **调用**: `function_name()` (不需要句点)
 
-#### 使用as给函数指定别名
+#### 使用 as 给函数指定别名
 针对函数名称太长或可能与程序中既有名称冲突的情况:
 
 ```python
@@ -267,7 +267,7 @@ mp(16, 'pepperoni')
 
 **格式**: `from module_name import function_name as fn`
 
-#### 使用as给模块指定别名
+#### 使用 as 给模块指定别名
 ```python
 import pizza as p
 
@@ -294,7 +294,7 @@ make_pizza(16, 'pepperoni')
 
 ### 高级函数特性
 
-#### Lambda表达式(匿名函数)
+#### Lambda 表达式(匿名函数)
 
 ```python
 # 普通函数
@@ -471,7 +471,7 @@ error_logger("连接失败")    # [ERROR] 连接失败
 
 ### 常见陷阱和错误
 
-#### 陷阱1: 可变默认参数
+#### 陷阱 1: 可变默认参数
 
 ```python
 # 错误示例:使用可变对象作为默认参数
@@ -500,7 +500,7 @@ print(append_to_list_correct(3))  # [3]
 # 可变对象(列表、字典)会在多次调用间共享
 ```
 
-#### 陷阱2: 闭包中的变量绑定
+#### 陷阱 2: 闭包中的变量绑定
 
 ```python
 # 错误示例:循环中创建闭包
@@ -534,7 +534,7 @@ funcs = create_multipliers_correct2()
 print([f(2) for f in funcs])  # [0, 2, 4, 6, 8]
 ```
 
-#### 陷阱3: 修改函数参数的副作用
+#### 陷阱 3: 修改函数参数的副作用
 
 ```python
 # 陷阱:修改可变参数会影响原对象
@@ -574,7 +574,7 @@ def remove_duplicates_better(lst):
     return list(dict.fromkeys(lst))  # 保持顺序且去重
 ```
 
-#### 陷阱4: 递归深度限制
+#### 陷阱 4: 递归深度限制
 
 ```python
 # 递归函数的深度限制
@@ -613,7 +613,7 @@ def fibonacci_iter(n):
 print(fibonacci_iter(100))
 ```
 
-#### 陷阱5: 全局变量的使用
+#### 陷阱 5: 全局变量的使用
 
 ```python
 # 陷阱:意外使用全局变量
@@ -660,7 +660,7 @@ print(counter.increment())  # 2
 
 ### 最佳实践建议
 
-#### 实践1: 单一职责原则
+#### 实践 1: 单一职责原则
 
 ```python
 # 不推荐:一个函数做太多事
@@ -718,7 +718,7 @@ def process_user_data(data):
     return format_user_info(cleaned['name'], cleaned['email'])
 ```
 
-#### 实践2: 使用类型提示(Type Hints)
+#### 实践 2: 使用类型提示(Type Hints)
 
 ```python
 # Python 3.5+支持类型提示
@@ -750,7 +750,7 @@ def process_value(value: Union[int, float]) -> float:
 # 4. 作为文档的一部分
 ```
 
-#### 实践3: 使用文档字符串(Docstrings)
+#### 实践 3: 使用文档字符串(Docstrings)
 
 ```python
 def calculate_bmi(weight: float, height: float) -> float:
@@ -791,7 +791,7 @@ print(calculate_bmi.__doc__)
 # help(calculate_bmi)
 ```
 
-#### 实践4: 错误处理
+#### 实践 4: 错误处理
 
 ```python
 # 不推荐:忽略错误或返回特殊值
@@ -830,7 +830,7 @@ except InvalidInputError as e:
     print(f"输入错误: {e}")
 ```
 
-#### 实践5: 合理使用*args和**kwargs
+#### 实践 5: 合理使用*args 和**kwargs
 
 ```python
 # 好的使用场景:包装函数
@@ -867,7 +867,7 @@ def good_function(required_param, optional_param=None, **extra_options):
 
 ### 实战项目示例
 
-#### 项目1: 函数计算器
+#### 项目 1: 函数计算器
 
 ```python
 def calculator_app():
@@ -968,7 +968,7 @@ def calculator_app():
 # calculator_app()
 ```
 
-#### 项目2: 学生成绩管理系统(函数版)
+#### 项目 2: 学生成绩管理系统(函数版)
 
 ```python
 def student_management_system():
@@ -1175,15 +1175,15 @@ def student_management_system():
 - 实际项目中经常混合使用两者
 
 ### Q2: 函数应该有多长?
-**A**: 函数应该只做一件事,并做好这件事。如果函数超过20-30行,考虑是否可以拆分成更小的函数。遵循"单一职责原则"。
+**A**: 函数应该只做一件事,并做好这件事。如果函数超过 20-30 行,考虑是否可以拆分成更小的函数。遵循"单一职责原则"。
 
-### Q3: *args和**kwargs的区别是什么?
+### Q3: *args 和**kwargs 的区别是什么?
 **A**:
 - `*args`: 接收任意数量的位置参数,在函数内部是一个元组
 - `**kwargs`: 接收任意数量的关键字参数,在函数内部是一个字典
 
 ### Q4: 函数可以返回多个值吗?
-**A**: Python函数可以返回多个值,实际上是返回一个元组:
+**A**: Python 函数可以返回多个值,实际上是返回一个元组:
 ```python
 def get_name():
     return 'John', 'Doe'
@@ -1193,13 +1193,13 @@ first, last = get_name()  # 元组解包
 
 ## 🚀 Tasks
 - [ ] 编写一个函数库,包含常用的工具函数
-- [ ] 练习使用*args和**kwargs编写灵活的函数
+- [ ] 练习使用*args 和**kwargs 编写灵活的函数
 - [ ] 将重复的代码提取为函数,提高代码复用性
 - [ ] 为自己的函数编写详细的文档字符串
 
 ## 📚 Reference
-* Python Crash Course (Python编程:从入门到实践)
-* Python官方文档 - Defining Functions
+* Python Crash Course (Python 编程:从入门到实践)
+* Python 官方文档 - Defining Functions
 * PEP 8 -- Style Guide for Python Code
 
 ## 🕸️ Relation
@@ -1209,8 +1209,8 @@ first, last = get_name()  # 元组解包
 
 ## 编码规范
 
-> [!important] PEP 8函数编写规范
+> [!important] PEP 8 函数编写规范
 > 1. 在给形参指定默认值时,等号两边不要有空格;函数调用中的关键字实参也应遵循这种约定
 > 2. 如果程序或模块包含多个函数,可使用两个空行将相邻的函数分开
-> 3. 所有import语句都应该放在文件开头
+> 3. 所有 import 语句都应该放在文件开头
 > 4. 函数名应该使用小写字母和下划线(snake_case)

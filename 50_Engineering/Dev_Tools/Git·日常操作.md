@@ -8,7 +8,7 @@ tags:
 > 记录 Git 分支、远程跟踪关系与 stash 的日常操作。
 
 ## 清理远程分支
-场景：在web page上修改了分支的名字，但是本地即便使用了 `git fetch`也只是更新新增或修改了的分支，旧分支不会被删除掉。
+场景：在 web page 上修改了分支的名字，但是本地即便使用了 `git fetch`也只是更新新增或修改了的分支，旧分支不会被删除掉。
 
 解决办法：
 - 使用 `git fetch --prune` 或者 `git fetch prune origin`，这会删除远程的分支
@@ -21,11 +21,11 @@ tags:
 - 使用 `git status -sb` 只看当前分支的追踪信息
 
 ## 切换分支
-场景1：远程有一个分支，想要拉到本地作为另一个本地分支
+场景 1：远程有一个分支，想要拉到本地作为另一个本地分支
 方法：
 - `git checkout -b phase1-setup-logging origin/claude/phase1-setup-logging` 这一行命令创建了一个本地分支 `phase1-setup-logging`，跟踪到了 `origin/claude/phase1-setup-logging` 分支
 
-场景2：本地已有分支，想让其链接到另一个分支
+场景 2：本地已有分支，想让其链接到另一个分支
 方法：
 - `git checkout phase1-setup-logging` 切换到该分支，`git branch -u origin/claude/phase1-setup-logging` 将当前本地分支追踪到该远程分支
 
@@ -104,7 +104,7 @@ git stash -u
 git stash -a
 ```
 
-查看stash的修改：
+查看 stash 的修改：
 ```
 # 查看所有stash
 git stash list
@@ -115,7 +115,7 @@ git stash list
 # stash@{2}: WIP on phase1: 5d6e7f8 another commit
 ```
 
-恢复stash：
+恢复 stash：
 ```
 # 恢复最新的stash并删除它
 git stash pop
@@ -130,7 +130,7 @@ git stash apply
 git stash apply stash@{1}
 ```
 
-删除stash：
+删除 stash：
 ```
 # 删除最新的stash
 git stash drop
@@ -142,7 +142,7 @@ git stash drop stash@{1}
 git stash clear
 ```
 
-查看stash的内容：
+查看 stash 的内容：
 ```
 # 查看最新stash的修改内容
 git stash show

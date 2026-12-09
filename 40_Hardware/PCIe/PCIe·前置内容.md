@@ -5,7 +5,7 @@ tags:
   - topic/pcie
 ---
 > [!abstract] 核心结论
-> 本篇笔记主要作为[[PCIe·Introduction]]的补充，填补一些关于PCIe的基础前备内容，主要针对常见的缩写极其相应的概念是什么
+> 本篇笔记主要作为[[PCIe·Introduction]]的补充，填补一些关于 PCIe 的基础前备内容，主要针对常见的缩写极其相应的概念是什么
 
 ## Packet
 ### TLP - Transaction Layer Packet
@@ -15,23 +15,23 @@ tags:
 - Completion；
 - Message。
 
-但需要注意的是，在Flit mode下，TLP的编码和Non-Flit mode 是不完全相同的，在分析TLP type的时候要区分是否为Flit mode
+但需要注意的是，在 Flit mode 下，TLP 的编码和 Non-Flit mode 是不完全相同的，在分析 TLP type 的时候要区分是否为 Flit mode
 
-TLP由事务层产生，最终也是交给对端的事务层
+TLP 由事务层产生，最终也是交给对端的事务层
 
-一个TLP可能经过Switch，跨越多条Link到达某个目标，所以**TLP 可以被路由，具有跨多跳传播的可能**
+一个 TLP 可能经过 Switch，跨越多条 Link 到达某个目标，所以**TLP 可以被路由，具有跨多跳传播的可能**
 
 ### DLLP - Data Link Layer Packet
-DLLP 是数据链路层用于管理当前 Link 的控制信息，或者说是两个直接相连的Port的数据链路层之间交换的控制信息，例如：
-- 对TLP的确认和否认(Ack/Nak)；
+DLLP 是数据链路层用于管理当前 Link 的控制信息，或者说是两个直接相连的 Port 的数据链路层之间交换的控制信息，例如：
+- 对 TLP 的确认和否认(Ack/Nak)；
 - Flow Control 初始化和 Credit 更新；
 - 电源管理相关信息；
 - 数据链路特性交换；
 - L0p Link Management
 
-DLLP 只会在当前Link 两端之间做传递，只在当前link有效，Switch不会把收到的DLLP 当成需要继续路由的包
+DLLP 只会在当前 Link 两端之间做传递，只在当前 link 有效，Switch 不会把收到的 DLLP 当成需要继续路由的包
 
-在**Flit mode**中，每个256B的Flit 会固定流出 6B 的DLP Bytes，在已有DLLP机制下新增了Flit mode的信息，例如
+在**Flit mode**中，每个 256B 的 Flit 会固定流出 6B 的 DLP Bytes，在已有 DLLP 机制下新增了 Flit mode 的信息，例如
 - Flit Usage；
 - Prior Flit was Payload；
 - Replay Command；
@@ -41,11 +41,11 @@ DLLP 只会在当前Link 两端之间做传递，只在当前link有效，Switch
 详情见[[01_37_S7_DLLP详解]]（原链接的 Gen6 笔记 `DLL_DLLP` 已删除）
 
 ## Flit Mode
-在上一节内容中，介绍了PCIe中的Packet，可以看到在是否为Flit mode的情况下，Packet的组成会不一样，那到底什么是Flit Mode？
+在上一节内容中，介绍了 PCIe 中的 Packet，可以看到在是否为 Flit mode 的情况下，Packet 的组成会不一样，那到底什么是 Flit Mode？
 
-由Gen6引入，全称 **Flow Control Init**, 类比成是一个固定大小的运输箱，在 PCIe 6.x Flit Mode 中，每个 Flit 固定为 256 Byte。TLP、DLLP相关控制信息以及链路保护信息被组织到 Flit 中传输。
+由 Gen6 引入，全称 **Flow Control Init**, 类比成是一个固定大小的运输箱，在 PCIe 6.x Flit Mode 中，每个 Flit 固定为 256 Byte。TLP、DLLP 相关控制信息以及链路保护信息被组织到 Flit 中传输。
 
-256B Flit的布局
+256B Flit 的布局
 
 ```text
 + ----------------------+--------+----------+--------+
@@ -65,11 +65,10 @@ DLLP 只会在当前Link 两端之间做传递，只在当前link有效，Switch
 
 ### TLP bytes
 这 236B 用来装 TLP，但 TLP 和 Flit 不是一一对应的：
-- 一个 Flit 可以装多个小 TLP；但实际上spec中 TLP bytes分为两个解析区域，0~127B & 128~235B，单段内最多出现8个non-NOP TLP，这是为了限制接收端在一个处理窗口中需要同时识别的 TLP 边界数量。
-- 一个大 TLP 可以跨越多个 Flit，因为Flit mode取消了传统的Packet边界
+- 一个 Flit 可以装多个小 TLP；但实际上 spec 中 TLP bytes 分为两个解析区域，0~127B & 128~235B，单段内最多出现 8 个 non-NOP TLP，这是为了限制接收端在一个处理窗口中需要同时识别的 TLP 边界数量。
+- 一个大 TLP 可以跨越多个 Flit，因为 Flit mode 取消了传统的 Packet 边界
 - Byte 0 可能是上一个 Flit 中未完成 TLP 的延续，不一定是新 TLP Header；
 - 没有正常 TLP 可发送时，用 1DW、即 4B 的 NOP TLP 填充。[[#Q 什么是 NOP TLP？|What is NOP TLP?]]
-
 
 由于 Flit Mode 没有使用传统的 STP Token 标记每一个 TLP 的开始，因此接收端依靠解析 TLP 边界的依据是：
 - TLP Header 类型；
@@ -77,7 +76,6 @@ DLLP 只会在当前Link 两端之间做传递，只在当前link有效，Switch
 - DW/4DW 填充规则；
 - NOP TLP；
 - 已经跟踪到的跨 Flit TLP 长度；
-
 
 ### DLP bytes
 这 6B 是 Flit 的链路控制区域：
@@ -104,14 +102,13 @@ DLP1
   [7:0] Sequence Number[7:0]
 ```
 
-
 | 字段                     | 作用                                                 |
 | ---------------------- | -------------------------------------------------- |
 | Flit Usage             | 区分 Payload Flit 与 IDLE/NOP Flit                    |
 | Prior Flit was Payload | 告诉接收端上一个 Flit 是否需要参与重传                             |
 | Type of DLLP Payload   | 说明后面 4B 是普通 DLLP、Flow control or others            |
 | Replay Command         | Explicit Sequence、Ack、Standard Nak 或 Selective Nak |
-| Sequence Number        | Payload Flit 的序号，或 Ack/Nak 指示的序号，共友10bit           |
+| Sequence Number        | Payload Flit 的序号，或 Ack/Nak 指示的序号，共友 10bit           |
 
 DLP bit 2~5 是 32-bit Payload，可以承载：
 - 普通 DLLP Payload；
@@ -120,7 +117,6 @@ DLP bit 2~5 是 32-bit Payload，可以承载：
 
 因此，DLP 并不是“把一个传统 DLLP 原封不动放进 6B”。更准确地说：
 > 前 2B 是 Flit Mode 专用链路控制头，后 4B 才是可复用的 DLLP/流控/Marker Payload。
-
 
 ### CRC bytes
 
@@ -180,8 +176,7 @@ Byte 3   -> ECC Group 0
 
 交织的目的是把链路上的连续突发错误分散到不同 ECC Group，使每个 Group 尽量只出现一个错误 Byte，从而可以被纠正。
 
-
-### Flit链路发送和接收
+### Flit 链路发送和接收
 ```mermaid
 flowchart LR
     A["事务层产生 TLP"] --> B["把 TLP/片段装满 236B TLP 区"]
@@ -197,9 +192,8 @@ flowchart LR
     J -->|"否"| L["Flit invalid：按规则 Nak / Replay"]
 ```
 
-
 ## Non-Flit Mode
-了解了Flit Mode之后，再回过头了解更传统的，相比起Flit Mode把TLP放到Flit当中，Non-Flit Mode在发送TLP时，数据链路层会围绕TLP建立保护
+了解了 Flit Mode 之后，再回过头了解更传统的，相比起 Flit Mode 把 TLP 放到 Flit 当中，Non-Flit Mode 在发送 TLP 时，数据链路层会围绕 TLP 建立保护
 
 ```
 事务层产生 TLP
@@ -213,7 +207,7 @@ flowchart LR
 作为一个受保护的 TLP 发送
 ```
 
-在这个模式下，不存在DLP，而DLLP 则作为独立的数据链路层包发送，并带自己的 16-bit CRC。
+在这个模式下，不存在 DLP，而 DLLP 则作为独立的数据链路层包发送，并带自己的 16-bit CRC。
 
 因此 Non-Flit Mode 的基本单位是：
 - TLP 仍然是一个独立传输、检查和重传的对象；
@@ -221,7 +215,6 @@ flowchart LR
 - TLP 和 DLLP 使用不同的保护格式。
 
 例如发送两个 TLP：`TLP A + Seq + LCRC` 和 `TLP B + Seq + LCRC`，如果对端发现 TLP B 损坏，就通过 Nak 或 Ack Timeout 触发 TLP 重传。
-
 
 ## 两种模式的核心比较
 
@@ -235,18 +228,13 @@ flowchart LR
 | 典型使用         | 传统 PCIe 链路方式                                | 64 GT/s 等高速链路需要                      |
 | 事务层看到的内容     | TLP                                         | same as TLP                          |
 
-
-
-
-
-
 ## 问题与思考
 ### Q:什么是 NOP TLP？
 NOP TLP = No Operation TLP
 
-当一个Flit剩下的空间，没有实际的有用的TLP时，但是Flit的要求是236B的TLP区域需要填满（严格来说是256B必须填满），仍然需要一个有效的 TLP Stream，NOP TLP则是一种“占位符”。
+当一个 Flit 剩下的空间，没有实际的有用的 TLP 时，但是 Flit 的要求是 236B 的 TLP 区域需要填满（严格来说是 256B 必须填满），仍然需要一个有效的 TLP Stream，NOP TLP 则是一种“占位符”。
 
-NOP TLP相当于填入了一个 “不产生任何事务效果的TLP，执行了也不应改变任何状态”。在接收端，TLP不会把NOP TLP交给事务层
+NOP TLP 相当于填入了一个 “不产生任何事务效果的 TLP，执行了也不应改变任何状态”。在接收端，TLP 不会把 NOP TLP 交给事务层
 
 #### Q1.1 - NOP TLP 长什么样？
 
@@ -275,13 +263,13 @@ NOP TLP：
 
 它只是一个填充元素。
 
-#### Q1.2 - 为什么不能填0？
-因为，接收端不知道0到底是什么数据，没准是有效数据：
+#### Q1.2 - 为什么不能填 0？
+因为，接收端不知道 0 到底是什么数据，没准是有效数据：
 - 数据？
 - padding？
 - 损坏？
 
-所以还是用一个特殊的占位符填入无用的TLP空间，直至填满
+所以还是用一个特殊的占位符填入无用的 TLP 空间，直至填满
 
 ```
 +----------------+
@@ -290,8 +278,7 @@ NOP TLP：
 +----------------+
 ```
 
-
-### Q:为什么CRC放在ECC之前？CRC不需要保护ECC内容吗？
+### Q:为什么 CRC 放在 ECC 之前？CRC 不需要保护 ECC 内容吗？
 首先厘清发送端逻辑：
 
 ```
@@ -324,15 +311,14 @@ CRC 不匹配：触发 Nak/Replay
 - CRC：检查修完以后究竟是否可信；
 - Replay：修不好时重新发送。
 
-#### Q.1 - FEC/ECC 后还需要做crc的原因？
-核心原因就是FEC/ECC纠错不一定准确，可能遇到的情况？
+#### Q.1 - FEC/ECC 后还需要做 crc 的原因？
+核心原因就是 FEC/ECC 纠错不一定准确，可能遇到的情况？
 - 同一 codeword 多字节错误；
 - 无法纠正的错误；
 - 误纠；
 - CRC Byte 自身受损。
 
-
-### Q:在gen6引入Flit Mode的原因
+### Q:在 gen6 引入 Flit Mode 的原因
 PCIe 6.0 把速率提高到 64 GT/s，并开始使用 PAM4 信号
 
 PAM4 每个符号携带更多信息，但不同电平之间的距离更小，原始误码率也比此前的 NRZ 信号更高。只依靠“发现错误后重传”会带来较大的性能损失。
@@ -361,9 +347,6 @@ FEC 先尝试纠正
        |
        +-- 失败：Replay Flit
 ```
-
-
-
 
 ## 相关笔记 Relation
 

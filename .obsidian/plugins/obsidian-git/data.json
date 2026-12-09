@@ -1,0 +1,19 @@
+{
+  "commitMessage": "vault backup: {{date}}",
+  "autoCommitMessage": "vault backup: {{date}}",
+  "autoSaveInterval": 60,
+  "autoPushInterval": 0,
+  "autoPullInterval": 0,
+  "autoPullOnBoot": true,
+  "differentIntervalCommitAndPush": false,
+  "autoBackupAfterFileChange": false,
+  "disablePush": false,
+  "pullBeforePush": true,
+  "syncMethod": "rebase",
+  "rebaseAutoStash": "enabled",
+  "disablePopups": false,
+  "disablePopupsForNoChanges": true,
+  "showErrorNotices": true,
+  "showStatusBar": true,
+  "showedMobileNotice": true
+}

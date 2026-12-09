@@ -8,7 +8,11 @@
    "40_Hardware/硅光芯片.md",
    "Dashboard.md",
    "40_Hardware/PCIe/PCIe·Introduction.md",
-   "40_Hardware/Verification/UVM·验证体系.md"
+   "40_Hardware/Verification/UVM·验证体系.md",
+   "50_Engineering/Dev_Tools/CodeChecker·开发调试.md",
+   "90_System/任务清单.md",
+   "90_System/笔记系统规范.md",
+   "90_System/待确认清单.md"
   ]
  }
 }

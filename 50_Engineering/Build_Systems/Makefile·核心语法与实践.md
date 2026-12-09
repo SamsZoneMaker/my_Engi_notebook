@@ -12,25 +12,25 @@ Makefile 是用于自动化构建和管理项目依赖关系的强大工具。
 - **自动化编译**：一条`make`命令完成整个工程编译
 - **增量编译**：只重编修改过的文件，提升效率
 - **依赖管理**：自动处理文件间的依赖关系
-- **跨平台**：Unix/Linux/macOS/Windows广泛支持
+- **跨平台**：Unix/Linux/macOS/Windows 广泛支持
 
 ---
 
 ## 🎯 学习目标
 
-- [ ] 理解Make的工作原理
+- [ ] 理解 Make 的工作原理
 - [ ] 掌握基本规则语法
 - [ ] 学会使用变量和函数
 - [ ] 掌握隐式规则
-- [ ] 能够编写实用的Makefile
+- [ ] 能够编写实用的 Makefile
 - [ ] 理解模式规则和静态模式
-- [ ] 掌握嵌套make和多目录构建
+- [ ] 掌握嵌套 make 和多目录构建
 
 ---
 
 ## 📚 核心内容
 
-### Makefile基本结构
+### Makefile 基本结构
 
 ```makefile
 targets: prerequisites
@@ -44,10 +44,10 @@ targets: prerequisites
 |------|------|------|
 | 目标(Target) | 要生成的文件或操作 | `main.o`, `clean` |
 | 依赖(Prerequisites) | 目标依赖的文件 | `main.c`, `utils.h` |
-| 命令(Command) | 生成目标的Shell命令 | `gcc -c main.c` |
+| 命令(Command) | 生成目标的 Shell 命令 | `gcc -c main.c` |
 
 **⚠️ 重要规则**：
-- 命令行必须以 **Tab键** 开头（不是空格！）
+- 命令行必须以 **Tab 键** 开头（不是空格！）
 - 依赖文件比目标新时，命令会被执行
 - Make 默认执行第一个目标
 
@@ -108,11 +108,11 @@ clean:
 
 ---
 
-## 📝 Make工作流程
+## 📝 Make 工作流程
 
 ### 执行过程
 
-1. **读取Makefile**：查找当前目录下的 `Makefile` 或 `makefile`
+1. **读取 Makefile**：查找当前目录下的 `Makefile` 或 `makefile`
 2. **找到第一个目标**：作为最终目标
 3. **检查依赖**：递归检查目标的所有依赖
 4. **判断是否更新**：
@@ -347,7 +347,7 @@ RESULT = $(if $(DEBUG),-g,-O2)
 
 ## 📂 实战示例
 
-### 示例1：完整的C项目Makefile
+### 示例 1：完整的 C 项目 Makefile
 
 ```makefile
 # 项目配置
@@ -431,7 +431,7 @@ info:
 	@echo "Target:  $(TARGET)"
 ```
 
-### 示例2：多目录项目
+### 示例 2：多目录项目
 
 ```makefile
 PROJECT = server
@@ -474,7 +474,7 @@ clean:
 #     rm -rf $(BUILD_DIR)
 ```
 
-### 示例3：库文件构建
+### 示例 3：库文件构建
 
 ```makefile
 LIB_NAME = mylib
@@ -554,7 +554,7 @@ ifeq ($(CC),gcc)
 endif
 ```
 
-### 3. 嵌套Make
+### 3. 嵌套 Make
 
 ```makefile
 # 主Makefile
@@ -585,7 +585,7 @@ make -j       # 自动检测CPU核心数
 
 ---
 
-## 🛠️ 调试Makefile
+## 🛠️ 调试 Makefile
 
 ### 调试选项
 
@@ -671,13 +671,13 @@ include $(CURDIR)/../common.mk
 
 ---
 
-## 📋 Make参数速查
+## 📋 Make 参数速查
 
 | 参数 | 说明 |
 |------|------|
-| `-f <file>` | 指定Makefile文件 |
+| `-f <file>` | 指定 Makefile 文件 |
 | `-C <dir>` | 切换到指定目录 |
-| `-j [N]` | 并行编译（N个任务） |
+| `-j [N]` | 并行编译（N 个任务） |
 | `-n` | 只显示命令，不执行 |
 | `-B` | 强制重新编译所有目标 |
 | `-k` | 出错后继续执行 |
@@ -689,9 +689,9 @@ include $(CURDIR)/../common.mk
 ## 🔗 相关链接
 
 - [[Linux·文件 IO]] - 文件操作
-- [[Shell·脚本编程基础]] - Shell命令
-- [[C·数据类型与变量]] - C语言基础
-- [[MOC·C]] - C语言知识地图
+- [[Shell·脚本编程基础]] - Shell 命令
+- [[C·数据类型与变量]] - C 语言基础
+- [[MOC·C]] - C 语言知识地图
 
 ---
 
@@ -699,20 +699,20 @@ include $(CURDIR)/../common.mk
 
 - GNU Make Manual: https://www.gnu.org/software/make/manual/
 - GCC Manual: https://gcc.gnu.org/onlinedocs/gcc/
-- 陈皓《跟我一起写Makefile》
+- 陈皓《跟我一起写 Makefile》
 
 ---
 
 ## ✅ 学习检查清单
 
-- [ ] 理解Make的工作原理和依赖关系
+- [ ] 理解 Make 的工作原理和依赖关系
 - [ ] 掌握基本规则的编写
 - [ ] 熟练使用变量和自动变量
-- [ ] 会使用模式规则简化Makefile
+- [ ] 会使用模式规则简化 Makefile
 - [ ] 掌握常用函数的使用
-- [ ] 能够编写实用的项目Makefile
+- [ ] 能够编写实用的项目 Makefile
 - [ ] 理解并使用隐式规则
-- [ ] 会调试和优化Makefile
+- [ ] 会调试和优化 Makefile
 
 ---
 

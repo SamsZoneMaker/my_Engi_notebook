@@ -5,25 +5,25 @@ tags:
   - topic/programming/c
 ---
 > [!abstract] 摘要
-> stdio.h是C语言标准输入输出库,提供了文件操作、格式化输入输出、字符IO等核心功能。本笔记详细介绍stdio.h中所有重要函数的使用方法、参数说明和最佳实践。
+> stdio.h 是 C 语言标准输入输出库,提供了文件操作、格式化输入输出、字符 IO 等核心功能。本笔记详细介绍 stdio.h 中所有重要函数的使用方法、参数说明和最佳实践。
 
 ## 🎯 Target
-- [ ] 掌握stdio.h中的文件操作函数
+- [ ] 掌握 stdio.h 中的文件操作函数
 - [ ] 熟练使用格式化输入输出函数
-- [ ] 了解字符和字符串IO函数
+- [ ] 了解字符和字符串 IO 函数
 - [ ] 理解文件指针和缓冲区机制
 - [ ] 能够处理文件错误和异常情况
 
 ## 📝 Core
 
-### stdio.h概述
+### stdio.h 概述
 
-**stdio.h** (Standard Input/Output Header) 是C语言标准库中最常用的头文件之一。
+**stdio.h** (Standard Input/Output Header) 是 C 语言标准库中最常用的头文件之一。
 
 **核心功能:**
 - 文件操作 (打开、关闭、读写)
 - 格式化输入输出
-- 字符和字符串IO
+- 字符和字符串 IO
 - 文件定位
 - 错误处理
 
@@ -34,7 +34,7 @@ tags:
 
 ### 重要类型和宏
 
-#### FILE类型
+#### FILE 类型
 
 ```c
 FILE *fp;  // 文件指针
@@ -48,7 +48,7 @@ FILE *fp;  // 文件指针
 - 错误指示
 
 > [!note] 不透明类型
-> FILE是不透明类型,我们不需要(也不应该)直接访问其内部成员,所有操作都通过stdio.h提供的函数完成。
+> FILE 是不透明类型,我们不需要(也不应该)直接访问其内部成员,所有操作都通过 stdio.h 提供的函数完成。
 
 #### 标准流
 
@@ -101,8 +101,8 @@ FILE *fopen(const char *filename, const char *mode);
 **二进制模式:** 在模式后加`b`,如`"rb"`, `"wb"`, `"ab"`
 
 **返回值:**
-- 成功: 返回FILE指针
-- 失败: 返回NULL
+- 成功: 返回 FILE 指针
+- 失败: 返回 NULL
 
 **示例:**
 ```c
@@ -121,8 +121,8 @@ FILE *fp_append = fopen("log.txt", "a");
 ```
 
 > [!warning] 安全提示
-> - 总是检查fopen的返回值
-> - 使用完文件后记得fclose
+> - 总是检查 fopen 的返回值
+> - 使用完文件后记得 fclose
 > - 避免使用固定路径,考虑跨平台兼容性
 
 #### fclose - 关闭文件
@@ -135,7 +135,7 @@ int fclose(FILE *stream);
 **作用:**
 - 刷新缓冲区
 - 关闭文件
-- 释放FILE结构
+- 释放 FILE 结构
 
 **返回值:**
 - 成功: 0
@@ -163,7 +163,7 @@ if (fp != NULL) {
 >
 > // 使用文件
 >
-> // 总是检查fclose的返回值
+> // 总是检查 fclose 的返回值
 > if (fclose(fp) != 0) {
 >     perror("fclose");
 > }
@@ -181,7 +181,7 @@ int getc(FILE *stream);  // 宏版本,可能更快
 
 **返回值:**
 - 成功: 读取的字符 (as unsigned char, cast to int)
-- 失败或EOF: EOF
+- 失败或 EOF: EOF
 
 **示例:**
 ```c
@@ -201,8 +201,8 @@ if (ferror(fp)) {
 fclose(fp);
 ```
 
-> [!important] 为什么返回int而不是char?
-> 因为需要区分EOF(-1)和有效字符。如果返回char,无法表示所有可能的值。
+> [!important] 为什么返回 int 而不是 char?
+> 因为需要区分 EOF(-1)和有效字符。如果返回 char,无法表示所有可能的值。
 
 #### fputc/putc - 写入单个字符
 
@@ -272,7 +272,7 @@ if (ch == '#') {
 
 > [!note] 限制
 > - 只能退回一个字符
-> - 不能退回EOF
+> - 不能退回 EOF
 
 ### 字符串输入输出
 
@@ -285,18 +285,18 @@ char *fgets(char *str, int n, FILE *stream);
 
 **参数:**
 - `str`: 目标缓冲区
-- `n`: 最多读取n-1个字符(留一个给'\0')
+- `n`: 最多读取 n-1 个字符(留一个给'\0')
 - `stream`: 文件指针
 
 **行为:**
 - 读取到换行符'\n'停止(保留'\n')
-- 读取n-1个字符停止
-- 遇到EOF停止
+- 读取 n-1 个字符停止
+- 遇到 EOF 停止
 - 总是添加'\0'结尾
 
 **返回值:**
-- 成功: 返回str
-- 失败或EOF: 返回NULL
+- 成功: 返回 str
+- 失败或 EOF: 返回 NULL
 
 **示例:**
 ```c
@@ -313,9 +313,9 @@ fclose(fp);
 ```
 
 > [!tip] fgets vs gets
-> - **永远不要使用gets()!** 它已被废弃,不安全
-> - gets不检查缓冲区大小,容易导致缓冲区溢出
-> - fgets是安全的替代方案
+> - **永远不要使用 gets()!** 它已被废弃,不安全
+> - gets 不检查缓冲区大小,容易导致缓冲区溢出
+> - fgets 是安全的替代方案
 
 #### fputs - 写入字符串
 
@@ -342,7 +342,7 @@ fputs("第二行\n", fp);
 fclose(fp);
 ```
 
-#### gets/puts - 标准输入输出(不推荐gets)
+#### gets/puts - 标准输入输出(不推荐 gets)
 
 ```c
 char *gets(char *str);      // 危险! 已废弃
@@ -366,9 +366,9 @@ puts("Hello, World!");  // 自动添加换行
 
 ### 格式化输入输出
 
-#### printf系列
+#### printf 系列
 
-**printf - 格式化输出到stdout**
+**printf - 格式化输出到 stdout**
 ```c
 int printf(const char *format, ...);
 ```
@@ -383,7 +383,7 @@ int fprintf(FILE *stream, const char *format, ...);
 int sprintf(char *str, const char *format, ...);
 ```
 
-**snprintf - 安全的sprintf(推荐)**
+**snprintf - 安全的 sprintf(推荐)**
 ```c
 int snprintf(char *str, size_t size, const char *format, ...);
 ```
@@ -397,9 +397,9 @@ int snprintf(char *str, size_t size, const char *format, ...);
 | **%ld** | long | 123456L |
 | **%lld** | long long | 123456789LL |
 | **%f** | double | 3.14 |
-| **%lf** | double (scanf中) | - |
+| **%lf** | double (scanf 中) | - |
 | **%e, %E** | 科学计数法 | 1.23e+2 |
-| **%g, %G** | 自动选择%f或%e | - |
+| **%g, %G** | 自动选择%f 或%e | - |
 | **%c** | char | 'A' |
 | **%s** | char* | "Hello" |
 | **%p** | void* | 0x7fff5fbff |
@@ -454,9 +454,9 @@ if (len >= sizeof(safe_buffer)) {
 }
 ```
 
-#### scanf系列
+#### scanf 系列
 
-**scanf - 从stdin格式化输入**
+**scanf - 从 stdin 格式化输入**
 ```c
 int scanf(const char *format, ...);
 ```
@@ -471,7 +471,7 @@ int fscanf(FILE *stream, const char *format, ...);
 int sscanf(const char *str, const char *format, ...);
 ```
 
-**返回值:** 成功赋值的项目数,EOF表示失败
+**返回值:** 成功赋值的项目数,EOF 表示失败
 
 **示例:**
 ```c
@@ -504,12 +504,12 @@ if (sscanf(str, "%d %d", &a, &b) == 2) {
 }
 ```
 
-> [!warning] scanf的问题
+> [!warning] scanf 的问题
 > - 不检查缓冲区大小
 > - 容易留下垃圾在输入缓冲区
 > - 错误处理复杂
 >
-> **推荐:** 使用fgets+sscanf的组合更安全
+> **推荐:** 使用 fgets+sscanf 的组合更安全
 
 **更安全的输入方式:**
 ```c
@@ -526,7 +526,7 @@ if (fgets(line, sizeof(line), stdin) != NULL) {
 }
 ```
 
-### 二进制IO
+### 二进制 IO
 
 #### fread - 读取二进制数据
 
@@ -541,7 +541,7 @@ size_t fread(void *ptr, size_t size, size_t nmemb, FILE *stream);
 - `nmemb`: 元素个数
 - `stream`: 文件指针
 
-**返回值:** 成功读取的元素个数(可能小于nmemb)
+**返回值:** 成功读取的元素个数(可能小于 nmemb)
 
 **示例:**
 ```c
@@ -684,14 +684,14 @@ clearerr(stream);  // 还会清除错误标志
 
 ### 错误处理
 
-#### feof - 检测EOF
+#### feof - 检测 EOF
 
 **原型:**
 ```c
 int feof(FILE *stream);
 ```
 
-**返回值:** 到达EOF返回非0,否则返回0
+**返回值:** 到达 EOF 返回非 0,否则返回 0
 
 #### ferror - 检测错误
 
@@ -700,9 +700,9 @@ int feof(FILE *stream);
 int ferror(FILE *stream);
 ```
 
-**返回值:** 有错误返回非0,否则返回0
+**返回值:** 有错误返回非 0,否则返回 0
 
-#### clearerr - 清除错误和EOF标志
+#### clearerr - 清除错误和 EOF 标志
 
 **原型:**
 ```c
@@ -716,7 +716,7 @@ void clearerr(FILE *stream);
 void perror(const char *s);
 ```
 
-**作用:** 打印errno对应的错误信息
+**作用:** 打印 errno 对应的错误信息
 
 **示例:**
 ```c
@@ -852,8 +852,8 @@ if (tmpnam(temp_name) != NULL) {
 
 ## 🤔 Q&A
 
-### Q1: fopen失败了怎么办?
-**A**: 总是检查返回值并使用perror打印错误信息:
+### Q1: fopen 失败了怎么办?
+**A**: 总是检查返回值并使用 perror 打印错误信息:
 ```c
 FILE *fp = fopen("data.txt", "r");
 if (fp == NULL) {
@@ -869,8 +869,8 @@ if (fp == NULL) {
 
 **建议:** 不确定时使用二进制模式更安全
 
-### Q3: scanf为什么不安全?
-**A**: scanf不检查缓冲区大小,容易导致缓冲区溢出。推荐使用fgets+sscanf:
+### Q3: scanf 为什么不安全?
+**A**: scanf 不检查缓冲区大小,容易导致缓冲区溢出。推荐使用 fgets+sscanf:
 ```c
 char line[100];
 int num;
@@ -878,9 +878,9 @@ fgets(line, sizeof(line), stdin);
 sscanf(line, "%d", &num);
 ```
 
-### Q4: printf和fprintf有什么区别?
+### Q4: printf 和 fprintf 有什么区别?
 **A**:
-- `printf`: 输出到stdout
+- `printf`: 输出到 stdout
 - `fprintf`: 可以输出到任意文件
 
 实际上`printf(...)`等价于`fprintf(stdout, ...)`
@@ -906,19 +906,19 @@ free(content);
 ## 🚀 Tasks
 - [ ] 实现一个简单的文本编辑器(读写文件)
 - [ ] 编写程序复制二进制文件
-- [ ] 实现一个CSV文件解析器
-- [ ] 编写日志系统(使用fprintf)
+- [ ] 实现一个 CSV 文件解析器
+- [ ] 编写日志系统(使用 fprintf)
 - [ ] 实现文件加密/解密程序
 
 ## 📚 Reference
-* C标准库文档 (C11 Standard)
+* C 标准库文档 (C11 Standard)
 * The C Programming Language - K&R
 * C Primer Plus - Stephen Prata
 
 ## 🕸️ Relation
-* [[MOC·C]] - C语言知识体系
+* [[MOC·C]] - C 语言知识体系
 * [[C标准库·stdlib.h]] - 内存管理、类型转换
 * [[C标准库·string.h]] - 字符串操作函数
 * [[Linux·文件 IO]] - 系统调用层文件操作（open/read/write）
 * [[C·字符串]] - 字符串处理详解
-* [[Makefile·核心语法与实践]] - 构建包含stdio.h的项目
+* [[Makefile·核心语法与实践]] - 构建包含 stdio.h 的项目

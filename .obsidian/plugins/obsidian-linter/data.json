@@ -1,0 +1,49 @@
+{
+  "lintOnSave": false,
+  "lintOnFileChange": false,
+  "displayChanged": true,
+  "suppressMessageWhenNoChange": true,
+  "settingsConvertedToConfigKeyValues": true,
+  "textAreaSettingsConvertedToListItemSettings": true,
+  "defaultArrayStyleMovedToCommonStyles": true,
+  "foldersToIgnore": [
+    "90_System",
+    "80_Periodic",
+    "99_Archive",
+    "10_Work/任务",
+    "10_Work/会议纪要"
+  ],
+  "filesToIgnore": [
+    "Dashboard.md"
+  ],
+  "ruleConfigs": {
+    "consecutive-blank-lines": {
+      "enabled": true
+    },
+    "space-between-chinese-japanese-or-korean-and-english-or-numbers": {
+      "enabled": true
+    },
+    "header-increment": {
+      "enabled": true,
+      "start-at-h2": true
+    },
+    "yaml-key-sort": {
+      "enabled": true,
+      "yaml-key-priority-sort-order": [
+        "type",
+        "status",
+        "project",
+        "task",
+        "created",
+        "start",
+        "due",
+        "end",
+        "aliases",
+        "tags",
+        "cssclasses"
+      ],
+      "priority-keys-at-start-of-yaml": true,
+      "yaml-sort-order-for-other-keys": "None"
+    }
+  }
+}

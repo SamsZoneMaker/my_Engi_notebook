@@ -6,7 +6,7 @@ tags:
 ---
 ## 📋 概述
 
-`string.h` 是C标准库中专门处理字符串和内存操作的头文件，包含：
+`string.h` 是 C 标准库中专门处理字符串和内存操作的头文件，包含：
 - **字符串复制** (strcpy, strncpy, memcpy, memmove)
 - **字符串连接** (strcat, strncat)
 - **字符串比较** (strcmp, strncmp, memcmp)
@@ -20,10 +20,10 @@ tags:
 ## 🎯 学习目标
 
 - [ ] 掌握安全的字符串复制方法
-- [ ] 理解strcpy和memcpy的区别
-- [ ] 学会使用strncpy避免缓冲区溢出
+- [ ] 理解 strcpy 和 memcpy 的区别
+- [ ] 学会使用 strncpy 避免缓冲区溢出
 - [ ] 掌握字符串搜索和分割技巧
-- [ ] 理解strtok的状态管理和陷阱
+- [ ] 理解 strtok 的状态管理和陷阱
 - [ ] 掌握内存操作函数的使用
 - [ ] 避免常见的字符串安全漏洞
 
@@ -110,15 +110,15 @@ char str[10] = "Hello";  // 自动添加'\0'
 char *strcpy(char *dest, const char *src);
 ```
 
-**功能**：将src字符串（包括'\0'）复制到dest。
+**功能**：将 src 字符串（包括'\0'）复制到 dest。
 
 **参数**：
 - `dest`：目标缓冲区
 - `src`：源字符串
 
-**返回值**：返回dest指针
+**返回值**：返回 dest 指针
 
-**⚠️ 危险**：不检查dest大小，容易造成缓冲区溢出！
+**⚠️ 危险**：不检查 dest 大小，容易造成缓冲区溢出！
 
 **示例**：
 
@@ -147,18 +147,18 @@ int main() {
 char *strncpy(char *dest, const char *src, size_t n);
 ```
 
-**功能**：最多复制n个字符从src到dest。
+**功能**：最多复制 n 个字符从 src 到 dest。
 
 **参数**：
 - `dest`：目标缓冲区
 - `src`：源字符串
 - `n`：最多复制的字符数
 
-**返回值**：返回dest指针
+**返回值**：返回 dest 指针
 
 **⚠️ 陷阱**：
-1. 如果src长度 < n，dest剩余部分会用'\0'填充
-2. 如果src长度 >= n，**不会自动添加'\0'终止符**！
+1. 如果 src 长度 < n，dest 剩余部分会用'\0'填充
+2. 如果 src 长度 >= n，**不会自动添加'\0'终止符**！
 
 **示例**：
 
@@ -184,7 +184,7 @@ int main() {
 }
 ```
 
-**✅ 安全的strncpy用法**：
+**✅ 安全的 strncpy 用法**：
 
 ```c
 char dest[20];
@@ -209,16 +209,16 @@ safe_strcpy(dest, src, sizeof(dest));
 void *memcpy(void *dest, const void *src, size_t n);
 ```
 
-**功能**：复制n个字节从src到dest。
+**功能**：复制 n 个字节从 src 到 dest。
 
 **参数**：
 - `dest`：目标内存
 - `src`：源内存
 - `n`：复制的字节数
 
-**返回值**：返回dest指针
+**返回值**：返回 dest 指针
 
-**⚠️ 前提条件**：dest和src不能重叠！
+**⚠️ 前提条件**：dest 和 src 不能重叠！
 
 **示例**：
 
@@ -260,7 +260,7 @@ int main() {
 
 | 特性 | strcpy | memcpy |
 |------|--------|--------|
-| 停止条件 | 遇到'\0' | 复制n字节 |
+| 停止条件 | 遇到'\0' | 复制 n 字节 |
 | 用途 | 仅字符串 | 任意内存 |
 | 需要指定长度 | ❌ 否 | ✅ 是 |
 | 处理二进制数据 | ❌ 否 | ✅ 是 |
@@ -280,13 +280,13 @@ memcpy(dest, data, 4); // 复制全部4字节
 void *memmove(void *dest, const void *src, size_t n);
 ```
 
-**功能**：复制n个字节，即使dest和src重叠也安全。
+**功能**：复制 n 个字节，即使 dest 和 src 重叠也安全。
 
-**参数**：同memcpy
+**参数**：同 memcpy
 
-**返回值**：返回dest指针
+**返回值**：返回 dest 指针
 
-**与memcpy的区别**：memmove可以处理重叠的内存区域。
+**与 memcpy 的区别**：memmove 可以处理重叠的内存区域。
 
 **示例**：
 
@@ -320,9 +320,9 @@ int main() {
 ```
 
 **性能考虑**：
-- memmove比memcpy稍慢（因为要检测重叠）
-- 如果确定不重叠，使用memcpy更高效
-- 如果不确定，安全起见使用memmove
+- memmove 比 memcpy 稍慢（因为要检测重叠）
+- 如果确定不重叠，使用 memcpy 更高效
+- 如果不确定，安全起见使用 memmove
 
 ---
 
@@ -334,15 +334,15 @@ int main() {
 char *strcat(char *dest, const char *src);
 ```
 
-**功能**：将src追加到dest末尾。
+**功能**：将 src 追加到 dest 末尾。
 
 **参数**：
 - `dest`：目标字符串（必须有足够空间）
 - `src`：源字符串
 
-**返回值**：返回dest指针
+**返回值**：返回 dest 指针
 
-**⚠️ 危险**：不检查dest大小，容易溢出！
+**⚠️ 危险**：不检查 dest 大小，容易溢出！
 
 **示例**：
 
@@ -371,16 +371,16 @@ int main() {
 char *strncat(char *dest, const char *src, size_t n);
 ```
 
-**功能**：最多追加src的n个字符到dest末尾，**总是添加'\0'**。
+**功能**：最多追加 src 的 n 个字符到 dest 末尾，**总是添加'\0'**。
 
 **参数**：
 - `dest`：目标字符串
 - `src`：源字符串
 - `n`：最多追加的字符数
 
-**返回值**：返回dest指针
+**返回值**：返回 dest 指针
 
-**✅ 与strncpy不同**：strncat总是添加'\0'终止符！
+**✅ 与 strncpy 不同**：strncat 总是添加'\0'终止符！
 
 **示例**：
 
@@ -493,7 +493,7 @@ int strcasecmp_custom(const char *s1, const char *s2) {
 int strncmp(const char *s1, const char *s2, size_t n);
 ```
 
-**功能**：最多比较前n个字符。
+**功能**：最多比较前 n 个字符。
 
 **示例**：
 
@@ -570,11 +570,11 @@ char *strchr(const char *s, int c);
 char *strrchr(const char *s, int c);  // 从右往左找
 ```
 
-**功能**：在字符串中查找第一个（或最后一个）字符c。
+**功能**：在字符串中查找第一个（或最后一个）字符 c。
 
 **返回值**：
 - 找到：返回指向该字符的指针
-- 未找到：返回NULL
+- 未找到：返回 NULL
 
 **示例**：
 
@@ -636,11 +636,11 @@ printf("文件名: %s\n", get_filename(path));  // file.txt
 char *strstr(const char *haystack, const char *needle);
 ```
 
-**功能**：在haystack中查找第一次出现的needle子字符串。
+**功能**：在 haystack 中查找第一次出现的 needle 子字符串。
 
 **返回值**：
 - 找到：返回指向子字符串的指针
-- 未找到：返回NULL
+- 未找到：返回 NULL
 
 **示例**：
 
@@ -733,7 +733,7 @@ int main() {
 char *strpbrk(const char *s, const char *accept);
 ```
 
-**功能**：在s中查找accept中任意字符的第一次出现。
+**功能**：在 s 中查找 accept 中任意字符的第一次出现。
 
 **示例**：
 
@@ -804,20 +804,20 @@ int main() {
 char *strtok(char *str, const char *delim);
 ```
 
-**功能**：将字符串按分隔符分割成多个token。
+**功能**：将字符串按分隔符分割成多个 token。
 
 **参数**：
-- `str`：第一次调用时传入要分割的字符串，后续调用传NULL
+- `str`：第一次调用时传入要分割的字符串，后续调用传 NULL
 - `delim`：分隔符字符集
 
 **返回值**：
-- 找到token：返回指向token的指针
-- 没有更多token：返回NULL
+- 找到 token：返回指向 token 的指针
+- 没有更多 token：返回 NULL
 
 **⚠️ 重要特性**：
 1. **修改原字符串**：将分隔符替换为'\0'
 2. **内部状态**：使用静态变量保存状态，**不是线程安全的**
-3. 第一次调用传字符串，后续调用传NULL
+3. 第一次调用传字符串，后续调用传 NULL
 
 **示例**：
 
@@ -861,7 +861,7 @@ while (token != NULL) {
 // 输出: one, two, three, four
 ```
 
-**解析CSV**：
+**解析 CSV**：
 
 ```c
 #include <stdio.h>
@@ -890,7 +890,7 @@ int main() {
 }
 ```
 
-**⚠️ strtok的陷阱**：
+**⚠️ strtok 的陷阱**：
 
 ```c
 // ❌ 问题1：不能同时分割两个字符串
@@ -1015,14 +1015,14 @@ int main() {
 void *memset(void *s, int c, size_t n);
 ```
 
-**功能**：将内存块的前n个字节设置为值c。
+**功能**：将内存块的前 n 个字节设置为值 c。
 
 **参数**：
 - `s`：内存起始地址
-- `c`：要设置的值（会被转换为unsigned char）
+- `c`：要设置的值（会被转换为 unsigned char）
 - `n`：字节数
 
-**返回值**：返回s指针
+**返回值**：返回 s 指针
 
 **示例**：
 
@@ -1087,7 +1087,7 @@ memset(students, 0, sizeof(students));
 void *memchr(const void *s, int c, size_t n);
 ```
 
-**功能**：在内存块的前n个字节中查找字符c。
+**功能**：在内存块的前 n 个字节中查找字符 c。
 
 **示例**：
 
@@ -1155,7 +1155,7 @@ int main() {
 
 ## 📝 实战示例
 
-### 示例1：安全的字符串操作封装
+### 示例 1：安全的字符串操作封装
 
 ```c
 #include <stdio.h>
@@ -1238,7 +1238,7 @@ int main() {
 }
 ```
 
-### 示例2：URL解析器
+### 示例 2：URL 解析器
 
 ```c
 #include <stdio.h>
@@ -1330,7 +1330,7 @@ strncpy(dest, "Hello World", sizeof(dest) - 1);
 dest[sizeof(dest) - 1] = '\0';
 ```
 
-### 2. strncpy不添加'\0'
+### 2. strncpy 不添加'\0'
 
 ```c
 // ❌ 可能没有终止符
@@ -1342,7 +1342,7 @@ strncpy(dest, "HelloWorld", sizeof(dest) - 1);
 dest[sizeof(dest) - 1] = '\0';
 ```
 
-### 3. strtok修改原字符串
+### 3. strtok 修改原字符串
 
 ```c
 // ❌ 修改常量
@@ -1355,7 +1355,7 @@ strcpy(copy, str);
 strtok(copy, ",");
 ```
 
-### 4. strcmp不能用于二进制数据
+### 4. strcmp 不能用于二进制数据
 
 ```c
 // ❌ 包含'\0'的数据
@@ -1374,15 +1374,15 @@ memcmp(data1, data2, 5);
 - [[C·字符串]] - 字符串基础知识
 - [[C·指针]] - 指针操作
 - [[C标准库·stdlib.h]] - 其他实用函数
-- [[MOC·C]] - C语言知识地图
+- [[MOC·C]] - C 语言知识地图
 
 ---
 
 ## 相关资源
 
-- [[MOC·C]] - C语言知识体系
+- [[MOC·C]] - C 语言知识体系
 - [[C标准库·stdio.h]] - 文件和字符串输入输出
-- [[C标准库·stdlib.h]] - 内存管理（memcpy需要）
+- [[C标准库·stdlib.h]] - 内存管理（memcpy 需要）
 - [[C·字符串]] - 字符串处理进阶
 - [[C·指针]] - 字符串指针操作
 
@@ -1398,13 +1398,13 @@ memcmp(data1, data2, 5);
 
 ## ✅ 学习检查清单
 
-- [ ] 理解strcpy和memcpy的区别
-- [ ] 掌握strncpy的正确用法和陷阱
+- [ ] 理解 strcpy 和 memcpy 的区别
+- [ ] 掌握 strncpy 的正确用法和陷阱
 - [ ] 能够安全地连接字符串
-- [ ] 掌握strcmp系列函数
-- [ ] 会使用strchr和strstr搜索
-- [ ] 理解strtok的工作原理和限制
-- [ ] 掌握memset的正确用法
+- [ ] 掌握 strcmp 系列函数
+- [ ] 会使用 strchr 和 strstr 搜索
+- [ ] 理解 strtok 的工作原理和限制
+- [ ] 掌握 memset 的正确用法
 - [ ] 能够避免缓冲区溢出漏洞
 - [ ] 实现一个安全的字符串操作函数库
 

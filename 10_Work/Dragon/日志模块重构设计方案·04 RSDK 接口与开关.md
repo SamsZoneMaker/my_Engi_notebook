@@ -4,7 +4,7 @@ project: Dragon
 ---
 > [!info] 本篇是 [[日志模块重构设计方案]] 的一部分
 
-## 11. RSDK接口设计
+## 11. RSDK 接口设计
 
 ### 11.1 接口需求
 
@@ -32,7 +32,7 @@ typedef struct {
 } LOG_RAM_INFO_T;
 ```
 
-### 11.3 API函数实现
+### 11.3 API 函数实现
 
 ```c
 // ww_log_api.c
@@ -355,7 +355,7 @@ int log_set_module_level(LOG_MODULE_E module, U8 level) {
 }
 ```
 
-带模块ID的日志宏:
+带模块 ID 的日志宏:
 
 ```c
 // ww_log.h

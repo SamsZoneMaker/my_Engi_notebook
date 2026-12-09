@@ -1,10 +1,10 @@
 ---
 type: knowledge
 created: 2026-08-26
-updated: 2026-08-27
 tags:
   - topic/pcie
   - topic/pcie/gen5
+updated: 2026-08-27
 ---
 > [!abstract] 对应 Spec
 > **Gen5 §3.4.2 Scaled Flow Control** — spec p.220 = [[gen5_chap3.pdf#page=12|gen5_chap3.pdf p.12]]
@@ -18,14 +18,14 @@ tags:
 
 ![[01_36_S6_移位.canvas]]
 
-# 1. 问题：为什么 credit 不够用了
+## 1. 问题：为什么 credit 不够用了
 
 spec 开门见山：
 
 > Link performance can be affected when there are **insufficient flow control credits to account for the Link round trip time**.
 > This effect becomes more noticeable at **higher Link speeds** and the limitation of **127 header credits** and **2047 data credits** can limit performance.
 
-## 1.1 「round trip time」为什么会吃 credit ^rtt-eats-credit
+### 1.1 「round trip time」为什么会吃 credit ^rtt-eats-credit
 
 这是理解本节的关键，我用一个具体流程来想：
 
@@ -48,13 +48,13 @@ spec 开门见山：
 > 这在网络里叫 **带宽时延积（Bandwidth-Delay Product）**：
 > **需要的在途容量 = 带宽 × 往返时延**
 
-## 1.2 为什么「速率越高越明显」
+### 1.2 为什么「速率越高越明显」
 
 因为**往返时延基本不变**（受限于走线长度、芯片流水线），但**带宽在翻倍**。
 
 带宽 ↑，时延不变 → **带宽时延积 ↑** → 需要更多 credit。
 
-## 1.3 估算一下 Gen5 到底差多少 ^bdp-estimate
+### 1.3 估算一下 Gen5 到底差多少 ^bdp-estimate
 
 > [!note] 以下是我自己的估算，不是 spec 原文，讲解时要说明是「量级估计」
 
@@ -86,9 +86,9 @@ spec 开门见山：
 
 ---
 
-# 2. 解法：不加位宽，改变「单位的含义」 ^scale-shift
+## 2. 解法：不加位宽，改变「单位的含义」 ^scale-shift
 
-## 2.1 最朴素的想法（以及为什么不行）
+### 2.1 最朴素的想法（以及为什么不行）
 
 > [!question] 最直接的办法不是把 DLLP 里的 DataFC 字段从 12 位加宽到 16 位吗？
 > **不行。** 因为 DLLP 是**固定 6 字节**的（见 [[01_32_S2_DLLP初识#^dllp-shape|S2]]），
@@ -96,7 +96,7 @@ spec 开门见山：
 >
 > 而且就算有空间，改变包格式会**破坏和老设备的兼容性**。
 
-## 2.2 实际的解法：换单位
+### 2.2 实际的解法：换单位
 
 > [!important] Scaled Flow Control 的全部思想
 > **DLLP 里的字段位数一个都不改。改的是「1 个单位代表多少 credit」。**
@@ -115,7 +115,7 @@ spec 开门见山：
 | **发送时** | `内部计数器 >> n` | 内部宽计数器，右移后取高位放进 DLLP |
 | **接收时** | `DLLP 字段 << n` | 从 DLLP 取出，左移还原成内部宽计数器 |
 
-## 2.3 代价：粒度 ^granularity-cost
+### 2.3 代价：粒度 ^granularity-cost
 
 > [!note] 用两个数算一遍就明白了（scale = 4）
 > - 要通告 **64** 个 credit：`64 >> 2 = 16` 上线，对方 `16 << 2 = 64` ✅ 无损
@@ -128,14 +128,14 @@ spec 开门见山：
 
 ---
 
-# 3. Table 3-2：缩放因子对照表
+## 3. Table 3-2：缩放因子对照表
 
 > [!figure] Table 3-2 Scaled Flow Control Scaling Factors
 > 原表 [[gen5_chap3.pdf#page=12|PDF p.12–13 / Spec p.220–221]]
 > ![[gen5_tab3-2_scale_factors_part1.png]]
 > ![[gen5_tab3-2_scale_factors_part2.png]]
 
-## 3.1 整理的完整版 ^table-3-2
+### 3.1 整理的完整版 ^table-3-2
 
 | Scale 值 | 支持 Scaled FC | Credit 类型 | 最小 credit | **最大 credit** | 内部计数器位宽 | **发送时** | **接收时** |
 |---|---|---|---|---|---|---|---|
@@ -148,7 +148,7 @@ spec 开门见山：
 | `11b` | ✅ Yes | Hdr | **16** | **2,032** | 12 bit | `HdrFC >> 4` | `HdrFC << 4` |
 | `11b` | ✅ Yes | Data | **16** | **32,752** | 16 bit | `DataFC >> 4` | `DataFC << 4` |
 
-## 3.2 验算这张表 —— 数字全是自洽的
+### 3.2 验算这张表 —— 数字全是自洽的
 
 > [!important] 「最小 credit」= 缩放因子（也就是粒度）
 
@@ -184,7 +184,7 @@ spec 开门见山：
 >
 > 我第一遍看这张表的时候就是被这一列误导了，以为 DLLP 变长了。**没有。**
 
-## 3.3 为什么最大 header credit 是 127 而不是 255？ ^why-127
+### 3.3 为什么最大 header credit 是 127 而不是 255？ ^why-127
 
 DLLP 里 HdrFC 是 8 位，理论最大 255，但表里写 127。
 
@@ -203,7 +203,7 @@ DLLP 里 HdrFC 是 8 位，理论最大 255，但表里写 127。
 
 ---
 
-# 4. Table 3-4：从 DLLP 字段视角看同一件事 ^table-3-4
+## 4. Table 3-4：从 DLLP 字段视角看同一件事 ^table-3-4
 
 §3.5 里还有一张 **Table 3-4**，讲的是同一件事，但视角更清楚：
 
@@ -226,7 +226,7 @@ DLLP 里 HdrFC 是 8 位，理论最大 255，但表里写 127。
 >
 > **「丢掉最低 n 位」= 「除以 2ⁿ」= 「一格代表 2ⁿ 个 credit」。三种说法是一回事。**
 
-## 4.1 `00b` 和 `01b` 的区别 —— 一个很容易漏的坑 ^00-vs-01
+### 4.1 `00b` 和 `01b` 的区别 —— 一个很容易漏的坑 ^00-vs-01
 
 > [!warning] `00b` 和 `01b` 的缩放因子**都是 1**，行为完全一样！
 > 那为什么要两个编码？
@@ -259,7 +259,7 @@ DLLP 里 HdrFC 是 8 位，理论最大 255，但表里写 127。
 
 ---
 
-# 5. 三个层次：Supported / Activated / Enabled ^three-levels
+## 5. 三个层次：Supported / Activated / Enabled ^three-levels
 
 这一节最容易混的是三个词，spec 用得很精确：
 
@@ -289,9 +289,9 @@ graph TD
 
 ---
 
-# 6. 完整规则汇总
+## 6. 完整规则汇总
 
-## 6.1 Scaled FC **未激活**时
+### 6.1 Scaled FC **未激活**时
 
 | 规则 |
 |---|
@@ -299,7 +299,7 @@ graph TD
 | HdrFC 计数器 **8 位**，DLLP 字段包含它的**全部位** |
 | DataFC 计数器 **12 位**，DLLP 字段包含它的**全部位** |
 
-## 6.2 Scaled FC **已激活**时
+### 6.2 Scaled FC **已激活**时
 
 | 规则 |
 |---|
@@ -314,7 +314,7 @@ graph TD
 >
 > 意思一样，但措辞是从「许可」角度写的：**没收到对方的非零 Scale，就不许自己发非零。**
 
-## 6.3 关于速率的两条 ^rate-rules
+### 6.3 关于速率的两条 ^rate-rules
 
 | 规则 | 出处 |
 |---|---|
@@ -331,7 +331,7 @@ graph TD
 
 ---
 
-# 7. spec 规则逐条对照表
+## 7. spec 规则逐条对照表
 
 | # | spec 规则 | 本文位置 |
 |---|---|---|
@@ -352,7 +352,7 @@ graph TD
 
 ---
 
-# 8. 自检
+## 8. 自检
 
 - [ ] Scaled FC 要解决什么问题？跟「往返时延」有什么关系？
 - [ ] 为什么不能直接把 DLLP 里的 DataFC 字段加宽？
@@ -366,12 +366,12 @@ graph TD
 
 ---
 
-## 相关笔记 Relation
+### 相关笔记 Relation
 - 上一站 → [[01_35_S5_流控初始化]]
 - 下一站 → [[01_37_S7_DLLP详解]]
 - **本节的前置协商** → [[01_34_S4_数据链路特性交换]]
 - 本章导航 → [[01_3f_Gen5_DLL_MOC]]
 
-## 来源 Reference
+### 来源 Reference
 - Gen5 spec §3.4.2，p.220 → [[gen5_chap3.pdf#page=12|PDF p.12]]
 - Table 3-4 在 §3.5.1，spec p.223 → [[gen5_chap3.pdf#page=15|PDF p.15]]

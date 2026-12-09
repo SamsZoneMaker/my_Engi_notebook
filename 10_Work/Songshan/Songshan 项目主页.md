@@ -1,11 +1,13 @@
 ---
 type: moc
-status: active
+status: 已完成
 project: Songshan
 created: 2026-07-27
 ---
 > [!abstract] 项目入口
 > Songshan 固件、芯片接口、测试工具与调试记录。
+
+> [!success] 项目已结束（2025-09 ~ 2026-07，估算），不再接手。任务记录见 [[Songshan·固件开发]]。
 
 ## 固件与芯片
 
@@ -34,14 +36,4 @@ folder includes 10_Work/Songshan
 sort by priority
 sort by due
 hide tags
-```
-
-## 最近更新
-
-```dataview
-LIST
-FROM "10_Work/Songshan"
-WHERE file.name != this.file.name
-SORT file.mtime DESC
-LIMIT 8
 ```

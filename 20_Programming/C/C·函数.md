@@ -5,12 +5,12 @@ tags:
   - topic/programming/c
 ---
 > [!abstract] 摘要
-> 本笔记详细介绍C语言函数的定义、调用、参数传递、返回值、作用域、递归等核心概念,帮助你掌握模块化编程的基础。
+> 本笔记详细介绍 C 语言函数的定义、调用、参数传递、返回值、作用域、递归等核心概念,帮助你掌握模块化编程的基础。
 
 ## 🎯 Target
 - [ ] 理解函数的定义和声明
 - [ ] 掌握函数的参数传递机制
-- [ ] 了解函数的返回值和return语句
+- [ ] 了解函数的返回值和 return 语句
 - [ ] 理解变量的作用域和生命周期
 - [ ] 掌握递归函数的编写
 - [ ] 了解函数指针的基本概念
@@ -29,7 +29,7 @@ tags:
 - ✅ **可维护性**: 易于调试和修改
 - ✅ **可读性**: 使程序结构清晰
 
-**C程序的结构:**
+**C 程序的结构:**
 ```c
 #include <stdio.h>
 
@@ -61,11 +61,11 @@ int add(int a, int b) {
 ```
 
 **组成部分:**
-1. **返回类型**: 函数返回值的数据类型(int、float、void等)
+1. **返回类型**: 函数返回值的数据类型(int、float、void 等)
 2. **函数名**: 标识符,遵循变量命名规则
 3. **参数列表**: 输入参数,可以有多个或无参数
 4. **函数体**: 实现函数功能的代码块
-5. **return语句**: 返回结果给调用者
+5. **return 语句**: 返回结果给调用者
 
 #### 示例
 
@@ -138,11 +138,11 @@ int add(int a, int b) {
 > [!tip] 最佳实践
 > - 在头文件(.h)中放函数声明
 > - 在源文件(.c)中放函数定义
-> - main函数之前声明所有使用的函数
+> - main 函数之前声明所有使用的函数
 
 #### 函数定义的位置
 
-**方式1: 先声明后定义(推荐)**
+**方式 1: 先声明后定义(推荐)**
 ```c
 #include <stdio.h>
 
@@ -160,7 +160,7 @@ int add(int a, int b) {
 }
 ```
 
-**方式2: 定义在main之前**
+**方式 2: 定义在 main 之前**
 ```c
 #include <stdio.h>
 
@@ -231,7 +231,7 @@ int main() {
 
 #### 值传递(Pass by Value)
 
-C语言函数参数默认是**值传递**:
+C 语言函数参数默认是**值传递**:
 - 传递给函数的是参数的副本
 - 函数内部修改不影响原始变量
 
@@ -292,7 +292,7 @@ int main() {
 
 > [!important] 数组传递的本质
 > - 数组名衰减为指针
-> - 函数内无法使用sizeof获取数组大小
+> - 函数内无法使用 sizeof 获取数组大小
 > - 需要额外传递数组大小参数
 
 #### 实际应用示例
@@ -344,7 +344,7 @@ int main() {
 
 ### 返回值
 
-#### return语句
+#### return 语句
 
 **作用:**
 1. 结束函数执行
@@ -364,7 +364,7 @@ int square(int num) {
 }
 ```
 
-**2. 多个return语句**
+**2. 多个 return 语句**
 ```c
 int max(int a, int b) {
     if (a > b) {
@@ -380,7 +380,7 @@ int max_v2(int a, int b) {
 }
 ```
 
-**3. void函数的return**
+**3. void 函数的 return**
 ```c
 void print_positive(int num) {
     if (num <= 0) {
@@ -698,7 +698,7 @@ int main() {
 
 ### 常见陷阱和错误
 
-#### 陷阱1: 函数声明与定义不一致
+#### 陷阱 1: 函数声明与定义不一致
 ```c
 // 声明
 int add(int a, int b);
@@ -709,7 +709,7 @@ float add(float a, float b) {  // 错误!
 }
 ```
 
-#### 陷阱2: 返回局部变量的地址
+#### 陷阱 2: 返回局部变量的地址
 ```c
 // 危险!返回栈上局部变量的地址
 int* create_array() {
@@ -724,7 +724,7 @@ int* create_array_safe() {
 }
 ```
 
-#### 陷阱3: 修改const参数
+#### 陷阱 3: 修改 const 参数
 ```c
 void process(const int *arr, int size) {
     // arr[0] = 10;  // 错误!不能修改const数据
@@ -732,7 +732,7 @@ void process(const int *arr, int size) {
 }
 ```
 
-#### 陷阱4: 数组参数的sizeof
+#### 陷阱 4: 数组参数的 sizeof
 ```c
 void print_size(int arr[]) {
     // sizeof(arr)返回指针大小,不是数组大小!
@@ -747,7 +747,7 @@ int main() {
 }
 ```
 
-#### 陷阱5: 递归没有终止条件
+#### 陷阱 5: 递归没有终止条件
 ```c
 // 危险!无限递归导致栈溢出
 int bad_factorial(int n) {
@@ -780,7 +780,7 @@ void print_data(int *arr, int size) { }
 void save_data(int *arr, int size) { }
 ```
 
-#### 2. 使用const保护只读参数
+#### 2. 使用 const 保护只读参数
 ```c
 // 表明函数不会修改数组
 int array_sum(const int *arr, int size) {
@@ -898,7 +898,7 @@ int main() {
 
 ### 实战项目示例
 
-#### 项目1: 字符串处理工具库
+#### 项目 1: 字符串处理工具库
 ```c
 #include <stdio.h>
 #include <ctype.h>
@@ -988,7 +988,7 @@ int main() {
 }
 ```
 
-#### 项目2: 数学工具库
+#### 项目 2: 数学工具库
 ```c
 #include <stdio.h>
 #include <math.h>
@@ -1075,7 +1075,7 @@ int main() {
 }
 ```
 
-#### 项目3: 数组排序与查找库
+#### 项目 3: 数组排序与查找库
 ```c
 #include <stdio.h>
 
@@ -1206,7 +1206,7 @@ int add(int a, int b) {  // 定义
 ```
 
 ### Q2: 为什么修改函数参数不影响原变量?
-**A**: 因为C语言使用**值传递**,传递的是参数的副本。如果想修改原变量,需要传递指针:
+**A**: 因为 C 语言使用**值传递**,传递的是参数的副本。如果想修改原变量,需要传递指针:
 ```c
 void modify(int *x) {
     *x = 100;
@@ -1266,7 +1266,7 @@ void fill_array(int arr[], int size) {
 - [ ] 递归实现二叉树遍历(了解)
 
 ### 高级练习
-- [ ] 实现可变参数函数(printf风格)
+- [ ] 实现可变参数函数(printf 风格)
 - [ ] 编写使用函数指针的回调机制
 - [ ] 实现通用的排序函数(使用比较函数指针)
 
@@ -1275,16 +1275,16 @@ void fill_array(int arr[], int size) {
 - [x] 数学工具库
 - [x] 数组排序与查找库
 - [ ] 文件操作封装库
-- [ ] 简单的JSON解析器
+- [ ] 简单的 JSON 解析器
 - [ ] 表达式求值器
 
 ## 📚 Reference
-* C Primer Plus (第6版) - Stephen Prata
-* C程序设计语言 (第2版) - Brian W. Kernighan, Dennis M. Ritchie
-* C和指针 - Kenneth A. Reek
+* C Primer Plus (第 6 版) - Stephen Prata
+* C 程序设计语言 (第 2 版) - Brian W. Kernighan, Dennis M. Ritchie
+* C 和指针 - Kenneth A. Reek
 
 ## 🕸️ Relation
-* [[MOC·C]] - C语言知识体系
+* [[MOC·C]] - C 语言知识体系
 * [[C·数据类型与变量]] - 函数需要使用变量
 * [[C·控制流]] - 函数内部使用控制流
 * [[C·数组]] - 函数常用于处理数组

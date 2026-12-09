@@ -8,7 +8,7 @@ tags:
 > [!abstract] 项目上下文
 > 解析 Dragon 根目录 `build.sh` 的构建对象、工具链选择和执行流程。
 
-`build.sh` 文件位于仓库根目录下，其设计的思想是根据不同的构建对象、构建链生成不同的编译结果，等同于对dragon库的一次编译（一般只针对需要编译的部分）
+`build.sh` 文件位于仓库根目录下，其设计的思想是根据不同的构建对象、构建链生成不同的编译结果，等同于对 dragon 库的一次编译（一般只针对需要编译的部分）
 
 ## 分类
 对象有四类
@@ -18,12 +18,12 @@ tags:
 - test
 不同的类别对编译所需条件不同
 
-### boot类
-boot类通常需要指定的是 **target file**，通过参数 `-ld` 指定。
-`-o` 为选择性的方案，非必须，选择的内容为 ==xxx.option==,用于定义target的额外编译和链接参数
+### boot 类
+boot 类通常需要指定的是 **target file**，通过参数 `-ld` 指定。
+`-o` 为选择性的方案，非必须，选择的内容为 ==xxx.option==,用于定义 target 的额外编译和链接参数
 
 ### app/demo/test 类
-与Boot类相比
+与 Boot 类相比
 
 ## 代码解析
 
@@ -54,7 +54,7 @@ f_determin_dir()
 
 - `L_SCRIPT_NAME`: 脚本文件名
 
-- `$0`: 在直接执行时是脚本路径，source执行时是"-bash"
+- `$0`: 在直接执行时是脚本路径，source 执行时是"-bash"
 
 - `$BASH_SOURCE`: 始终指向当前脚本文件路径
 
@@ -69,7 +69,7 @@ f_print()
 ```
 
 **说明**
--  `-e`: 启用转义字符解释（如\n, \t等）
+-  `-e`: 启用转义字符解释（如\n, \t 等）
 
 -  `$@`: 展开所有传入参数
 
@@ -83,7 +83,7 @@ f_trace()
 ```
 
 **说明**
-- 使用ANSI转义序列设置绿色文本 `\033[32m`
+- 使用 ANSI 转义序列设置绿色文本 `\033[32m`
 
 - 输出前缀变量`L_PREFIX`
 
@@ -103,9 +103,9 @@ f_alert()
 ```
 
 **说明**
-- 使用ANSI转义序列设置紫色文本（\033[35m）
+- 使用 ANSI 转义序列设置紫色文本（\033[35m）
 
-- 输出前缀变量L_PREFIX和所有参数
+- 输出前缀变量 L_PREFIX 和所有参数
 
 - 重置颜色到默认
 
@@ -144,9 +144,9 @@ f_execute_cmd()
 ```
 
 **说明**
-1. 先通过f_trace以绿色显示要执行的命令
+1. 先通过 f_trace 以绿色显示要执行的命令
 
-2. 使用eval执行命令，eval允许执行包含变量展开的复杂命令
+2. 使用 eval 执行命令，eval 允许执行包含变量展开的复杂命令
 
 #### f_exit_if_path_not_exist
 作用是检查路径是否存在，不存在则退出
@@ -166,13 +166,13 @@ f_exit_if_path_not_exist()
 ```
 
 **说明**
-1. `$#`获取参数个数，检查是否至少有1个参数
+1. `$#`获取参数个数，检查是否至少有 1 个参数
 
 2. `${FUNCNAME[0]}`获取当前函数名用于错误信息
 
 3. `-e "$1"`测试文件或目录是否存在
 
-4. `:`是bash的空命令，相当于true但不做任何操作，永远返回成功状态
+4. `:`是 bash 的空命令，相当于 true 但不做任何操作，永远返回成功状态
 
 #### f_get_abs_path
 用于获取某个文件的绝对路径
@@ -194,13 +194,13 @@ f_get_abs_path()
 ```
 
 **说明**
-- `realpath -qe`: -q静默模式，-e要求路径必须存在
+- `realpath -qe`: -q 静默模式，-e 要求路径必须存在
 
-- `|| true`: 防止realpath失败时整个命令失败
+- `|| true`: 防止 realpath 失败时整个命令失败
 
-- 使用局部变量`l_abs_path`（小写l开头）
+- 使用局部变量`l_abs_path`（小写 l 开头）
 
-- 通过echo返回结果，调用者可用`$(f_get_abs_path path)`接收
+- 通过 echo 返回结果，调用者可用`$(f_get_abs_path path)`接收
 
 #### f_exit_if_var_is_empty_or_not_exist
 作用是检查变量是否为空
@@ -248,11 +248,11 @@ f_wait_process_stop()
 **说明**
 - `pgrep -x`: 精确匹配进程名
 
-- `|| true`: 防止`pgrep`未找到进程时返回非0退出码
+- `|| true`: 防止`pgrep`未找到进程时返回非 0 退出码
 
 - `(( ))`: 算术运算语法
 
-- 5秒超时机制防止无限等待
+- 5 秒超时机制防止无限等待
 
 #### f_app_kill
 用于停止进程
@@ -272,13 +272,13 @@ f_app_kill()
 ```
 
 **说明 （执行逻辑）**
-1. `killall $1`: 杀死所有名为$1的进程
+1. `killall $1`: 杀死所有名为$1 的进程
 
 2. `2>/dev/null`: 抑制错误输出
 
-3. `|| true`: 即使killall失败也继续执行
+3. `|| true`: 即使 killall 失败也继续执行
 
-4. 调用wait函数确保进程真正停止
+4. 调用 wait 函数确保进程真正停止
 
 #### f_exit_if_process_is_not_running
 ```Shell
@@ -302,11 +302,11 @@ f_exit_if_process_is_not_running()
 
 - `${1:1}`: 获取除第一个字符外的所有字符
 
-- `[字符]`: 正则表达式，避免grep匹配到自身
+- `[字符]`: 正则表达式，避免 grep 匹配到自身
 
 - 过滤掉脚本自身进程
 
-### 选择菜单system
+### 选择菜单 system
 #### f_choice_list_add_item
 添加菜单项，避免重复
 ```Shell
@@ -349,7 +349,7 @@ f_choice_build_list()
 
 - `eval "$1"`: 执行传入的命令字符串
 
-- 反引号捕获命令输出，for循环遍历结果
+- 反引号捕获命令输出，for 循环遍历结果
 
 #### f_choice_print_menu
 显示菜单中的编号
@@ -406,7 +406,7 @@ f_choice()
 对于输入的参数，需要进行解析后分类对应到编译使用的不同参数，涵盖的参数大概有
 
 #### f_parse_option
-是该shell脚本里的核心函数，参数解析的核心函数，主要需要识别的参数有
+是该 shell 脚本里的核心函数，参数解析的核心函数，主要需要识别的参数有
 - `-p/--product`: 产品类型
 - `-t/--target`: 目标名称
 - `-a/--arch`: 架构类型
@@ -415,10 +415,10 @@ f_choice()
 - `-ld`: 链接器脚本文件
 - `-bi`: 构建信息文件
 - `-o/--option`: 选项文件
-- `-d/-D`: GCC编译选项
-- `-g`: GCC编译标志
-- `-l`: GCC链接标志
-- `-m`: Make变量
+- `-d/-D`: GCC 编译选项
+- `-g`: GCC 编译标志
+- `-l`: GCC 链接标志
+- `-m`: Make 变量
 - `-c/--clean`: 清理构建
 
 ```Shell
@@ -508,26 +508,26 @@ f_parse_option()
 - 执行时：`$1="-p"`, `$2="retimer"`, `$3="target1"`
 - 处理后：`$1="target1"`, `$2=""`（为下次循环准备）
 
-**对于GCC编译器参数的追加效果示例**
+**对于 GCC 编译器参数的追加效果示例**
 
 - 第一次：`-d DEBUG` → `L_PARA_GCC_CFLAG="-DDEBUG "`
 - 第二次：`-d VERBOSE` → `L_PARA_GCC_CFLAG="-DDEBUG -DVERBOSE "`
 意思是在 `build.sh` 使用时多次使用 `-d` 参数会直接追加，而不是覆盖原有的值
 
-**shift命令**
+**shift 命令**
 假设调用是 `./build.sh -p retimer -t app -d DEBUG`，在这个状态下 `$1="-p", $2="retimer", $3="-t", $4="app", $5="-d", $6="DEBUG"`
 第一次的循环时，会处理 `-p retimer`，匹配完 -p 的分支后，执行 `shift 2`，执行完后的状态变为 `$1="-t", $2="app1", $3="-d", $4="DEBUG"`
 
 ### 工具链的配置
 
-主要涉及Andes工具链的准备，例如
-- 检查工具链的MD5值判断是否需要重新解压
-- 自动解压工具链tar包
+主要涉及 Andes 工具链的准备，例如
+- 检查工具链的 MD5 值判断是否需要重新解压
+- 自动解压工具链 tar 包
 - 设置交叉编译器前缀为 `riscv32-elf-`
 
 #### f_prepare_toolchain_andes
 
-准备Andes工具链
+准备 Andes 工具链
 
 ```Shell
 f_prepare_toolchain_andes()  
@@ -565,11 +565,11 @@ f_prepare_toolchain_andes()
 
 **说明**
 
-- MD5校验机制确保工具链完整性
+- MD5 校验机制确保工具链完整性
 
 - 智能更新：只有工具链变化时才重新解压
 
-- `awk '{print $1}'`: 提取MD5值的第一列
+- `awk '{print $1}'`: 提取 MD5 值的第一列
 
 - `tar -xf file -C dir`: 解压到指定目录
 
@@ -594,7 +594,7 @@ f_prepare_toolchain()
 
 - 根据不同架构选择对应的工具链
 
-- 支持x86本机编译和andes交叉编译
+- 支持 x86 本机编译和 andes 交叉编译
 
 ### 选项文件解析函数
 
@@ -643,7 +643,7 @@ f_parse_option_file_sub()
 
 - 与主选项解析类似，但用于处理选项文件内容
 
-- 变量名带_O后缀表示来自选项文件
+- 变量名带_O 后缀表示来自选项文件
 
 #### f_parse_option_file
 
@@ -666,9 +666,9 @@ f_parse_option_file()
 
 **说明**
 
-- `dos2unix`: 转换Windows换行符为Unix格式
+- `dos2unix`: 转换 Windows 换行符为 Unix 格式
 
-- `tr -s '\n' ' '`: 将换行符替换为空格，-s压缩连续字符
+- `tr -s '\n' ' '`: 将换行符替换为空格，-s 压缩连续字符
 
 - `eval`: 动态执行包含选项的字符串
 
@@ -701,7 +701,7 @@ f_prepare_extlib()
 
 - 按需构建外部库，避免重复构建
 
-- `1>/dev/null`: 重定向stdout到/dev/null，静默执行
+- `1>/dev/null`: 重定向 stdout 到/dev/null，静默执行
 
 - 检查库文件是否已存在，提高构建效率
 
@@ -736,7 +736,7 @@ f_build_determin_target_ext_conf_file()
 
 - `xargs -n 1 basename`: 每行一个文件名，提取基础名
 
-- `2>/dev/null`: 抑制ls的错误输出
+- `2>/dev/null`: 抑制 ls 的错误输出
 
 - 支持三种模式：默认、交互选择、用户指定
 
@@ -809,7 +809,7 @@ f_build_determin_target_ld_file()
 
 - 链接脚本用于指定程序在内存中的布局
 
-- 代码中第9dstep存在bug，应该使用L_search_dir_1
+- 代码中第 9dstep 存在 bug，应该使用 L_search_dir_1
 
 ### f_build_determin_target_option_file
 
@@ -846,7 +846,7 @@ f_build_determin_target_option_file()
 
 **说明**
 
-- 这个函数有逻辑错误：第4astep的条件永远不会满足
+- 这个函数有逻辑错误：第 4astep 的条件永远不会满足
 
 - 默认使用"目标名.option"作为选项文件名
 
@@ -939,11 +939,11 @@ f_build_system()
 
 **说明**
 
-- 这是整个脚本的核心函数，协调所有构建step
+- 这是整个脚本的核心函数，协调所有构建 step
 
 - 包含多个语法错误和逻辑错误需要修复
 
-- `-s`: make的静默模式，减少输出信息
+- `-s`: make 的静默模式，减少输出信息
 
 ## 清理和检查函数
 
@@ -962,7 +962,7 @@ f_clean_sub()
 
 - 这个函数实现有误，会导致无限递归
 
-- 应该实际执行清理操作，如rm -rf $1
+- 应该实际执行清理操作，如 rm -rf $1
 
 ### f_check_build_para
 
@@ -994,7 +994,7 @@ f_check_build_para()
 
 - 参数变化时清理输出目录，确保构建一致性
 
-- 第8步有语法错误，应该使用$(cat ...)
+- 第 8 步有语法错误，应该使用$(cat ...)
 
 ### f_show_build_cmd
 
@@ -1072,7 +1072,7 @@ f_clean()
 
 - 简单的清理函数封装
 
-- 由于f_clean_sub实现有误，这个函数也无法正常工作
+- 由于 f_clean_sub 实现有误，这个函数也无法正常工作
 
 ## 主程序流程控制
 
@@ -1116,7 +1116,7 @@ L_TOOL_GEN_BUILD_INFO=${L_DIR_ROOT}/utility/build_tool/gen_build_info.py  # ste
 
 **说明**
 
-- `set -e`: bash选项，任何命令返回非零退出码时立即退出脚本
+- `set -e`: bash 选项，任何命令返回非零退出码时立即退出脚本
 
 - 定义了完整的目录结构，为后续构建提供路径基础
 
@@ -1191,12 +1191,12 @@ fi
 
 - `$#`: 命令行参数个数
 
-- `[[ ]]`: bash扩展的条件测试语法
+- `[[ ]]`: bash 扩展的条件测试语法
 
 - `eval set --`: 重新设置位置参数
 
-- 第3步有语法错误，应该使用$(cat ...)
-- 该函数设定了，如果没有填写参数，并不是build全局，而是build上一次的
+- 第 3 步有语法错误，应该使用$(cat ...)
+- 该函数设定了，如果没有填写参数，并不是 build 全局，而是 build 上一次的
 ### 选项解析和清理处理
 
 ```Shell
@@ -1215,7 +1215,7 @@ fi
 
 **说明**
 
-- 第1步有错误，L_OPTIONS变量未定义，应该使用$@
+- 第 1 步有错误，L_OPTIONS 变量未定义，应该使用$@
 
 - 支持将清理选项作为构建类别参数传入
 
@@ -1234,7 +1234,7 @@ echo ${L_parameter} > ${L_LAST_BUILD_CMD_FILE}          # step4：保存参
 
 - 在实际构建前准备交叉编译工具链
 
-- 第3步有错误，L_OPTIONS未定义
+- 第 3 步有错误，L_OPTIONS 未定义
 
 ### 构建执行分派
 
@@ -1254,7 +1254,7 @@ esac
 
 - 支持四种构建类别：boot、app、test、demo
 
-- 统一调用f_build_system函数处理
+- 统一调用 f_build_system 函数处理
 
 ### 最终输出
 

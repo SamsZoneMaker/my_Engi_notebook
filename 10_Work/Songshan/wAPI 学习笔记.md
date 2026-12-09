@@ -7,7 +7,7 @@ project: Songshan
 
 ## Intro
 
-该文档记录学习wapis过程的信息点，具体的开发记录记载于 `./wapi开发记录`
+该文档记录学习 wapis 过程的信息点，具体的开发记录记载于 `./wapi开发记录`
 
 Main Source File:
 
@@ -32,5 +32,5 @@ Main Source File:
 
 ### misc
 
-- `get chip info` 是从 `programmer.utlis.log`里面读取，既读取chip id也读取wapi version
+- `get chip info` 是从 `programmer.utlis.log`里面读取，既读取 chip id 也读取 wapi version
 - `get chip status`

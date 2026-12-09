@@ -5,7 +5,7 @@ tags:
   - topic/programming/python
 ---
 > [!abstract] 摘要
-> 本笔记详细介绍Python中的类(Class)和面向对象编程(OOP),包括类的定义、实例创建、继承、组合和模块化等核心概念。
+> 本笔记详细介绍 Python 中的类(Class)和面向对象编程(OOP),包括类的定义、实例创建、继承、组合和模块化等核心概念。
 
 ## 🎯 Target
 - [ ] 理解面向对象编程的基本概念
@@ -29,7 +29,7 @@ tags:
 
 ### 创建和使用类
 
-#### 示例:Dog类
+#### 示例:Dog 类
 ```python
 class Dog:
     """A simple attempt to model a dog."""
@@ -70,7 +70,7 @@ def __init__(self, name, age):
 **关键点:**
 - `self`是必不可少的,且需放在第一位
 - `self`是指向实例本身的引用,让实例可以访问类中的属性和方法
-- 创建实例时,Python会自动传入实参给`self`
+- 创建实例时,Python 会自动传入实参给`self`
 - 通过实参传送的参数会直接交给`name`和`age`
 
 #### 属性(Attributes)
@@ -343,7 +343,7 @@ if __name__ == "__main__":
 ```
 
 **说明:**
-- `object`是Python 3中所有类的基类(可以省略)
+- `object`是 Python 3 中所有类的基类(可以省略)
 - `os.getenv()`用于获取系统环境变量的值
 - `self.board_name`是类实例的属性
 - `if __name__ == "__main__":`确保代码只在直接运行时执行
@@ -353,12 +353,12 @@ if __name__ == "__main__":
 
 ### Q1: 什么时候使用继承,什么时候使用组合?
 **A**:
-- **继承**: "is-a"关系,如ElectricCar是Car的一种
-- **组合**: "has-a"关系,如Car有一个Engine
+- **继承**: "is-a"关系,如 ElectricCar 是 Car 的一种
+- **组合**: "has-a"关系,如 Car 有一个 Engine
 - 一般建议优先考虑组合,因为它提供更灵活的设计
 
-### Q2: self到底是什么?
-**A**: `self`是对实例本身的引用,它让实例可以访问类中的属性和方法。当调用`my_dog.sit()`时,Python会自动将`my_dog`作为`self`参数传递给`sit()`方法。
+### Q2: self 到底是什么?
+**A**: `self`是对实例本身的引用,它让实例可以访问类中的属性和方法。当调用`my_dog.sit()`时,Python 会自动将`my_dog`作为`self`参数传递给`sit()`方法。
 
 ### Q3: 类属性和实例属性有什么区别?
 **A**:
@@ -373,7 +373,7 @@ class Dog:
         self.name = name  # 实例属性
 ```
 
-### Q4: 为什么使用super()?
+### Q4: 为什么使用 super()?
 **A**: `super()`用于调用父类的方法,特别是在多重继承时能正确处理方法解析顺序(MRO)。它比直接调用父类名更灵活,更易于维护。
 
 ## 🚀 Tasks
@@ -383,8 +383,8 @@ class Dog:
 - [ ] 将类组织到模块中,练习导入和使用
 
 ## 📚 Reference
-* Python Crash Course (Python编程:从入门到实践)
-* Python官方文档 - Classes
+* Python Crash Course (Python 编程:从入门到实践)
+* Python 官方文档 - Classes
 * Effective Python: 90 Specific Ways to Write Better Python
 
 ## 🕸️ Relation

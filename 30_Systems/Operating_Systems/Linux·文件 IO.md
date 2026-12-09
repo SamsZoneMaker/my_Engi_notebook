@@ -7,31 +7,31 @@ tags:
 ---
 ## 📋 概述
 
-Linux系统提供了两套文件IO接口：
-1. **标准IO库** (stdio.h) - 带缓冲的高级IO，如fopen, fread, fwrite
-2. **系统调用** (unistd.h, fcntl.h) - 无缓冲的底层IO，如open, read, write
+Linux 系统提供了两套文件 IO 接口：
+1. **标准 IO 库** (stdio.h) - 带缓冲的高级 IO，如 fopen, fread, fwrite
+2. **系统调用** (unistd.h, fcntl.h) - 无缓冲的底层 IO，如 open, read, write
 
-本文重点讲解Linux系统调用级别的文件IO操作，包括：
+本文重点讲解 Linux 系统调用级别的文件 IO 操作，包括：
 - **文件描述符** (File Descriptors)
-- **基本IO操作** (open, close, read, write)
+- **基本 IO 操作** (open, close, read, write)
 - **文件偏移** (lseek)
 - **文件控制** (fcntl, ioctl)
 - **文件属性** (stat, chmod, chown)
 - **目录操作** (opendir, readdir)
-- **高级IO** (select, poll, epoll)
+- **高级 IO** (select, poll, epoll)
 
 ---
 
 ## 🎯 学习目标
 
 - [ ] 理解文件描述符的概念
-- [ ] 掌握系统调用与标准IO的区别
-- [ ] 学会使用open/read/write/close进行文件操作
-- [ ] 理解文件偏移和lseek的使用
+- [ ] 掌握系统调用与标准 IO 的区别
+- [ ] 学会使用 open/read/write/close 进行文件操作
+- [ ] 理解文件偏移和 lseek 的使用
 - [ ] 掌握文件属性和权限管理
 - [ ] 了解目录操作和遍历
-- [ ] 理解阻塞IO和非阻塞IO
-- [ ] 掌握IO多路复用（select/poll/epoll）
+- [ ] 理解阻塞 IO 和非阻塞 IO
+- [ ] 掌握 IO 多路复用（select/poll/epoll）
 
 ---
 
@@ -50,9 +50,9 @@ Linux系统提供了两套文件IO接口：
 ```
 
 **特点**：
-- 文件描述符从0开始，依次递增
-- 每个进程最多可以打开的文件数有限（通过ulimit -n查看）
-- 文件描述符在进程间不共享（除了fork后）
+- 文件描述符从 0 开始，依次递增
+- 每个进程最多可以打开的文件数有限（通过 ulimit -n 查看）
+- 文件描述符在进程间不共享（除了 fork 后）
 
 ---
 
@@ -80,15 +80,15 @@ int open(const char *pathname, int flags, mode_t mode);
 
 **可选标志**（可通过 | 组合）：
 - `O_CREAT`：文件不存在则创建
-- `O_EXCL`：与O_CREAT一起使用，文件存在则失败
-- `O_TRUNC`：截断文件为0长度
+- `O_EXCL`：与 O_CREAT 一起使用，文件存在则失败
+- `O_TRUNC`：截断文件为 0 长度
 - `O_APPEND`：追加模式，写入总是在末尾
 - `O_NONBLOCK`：非阻塞模式
-- `O_SYNC`：同步IO，写入立即同步到磁盘
+- `O_SYNC`：同步 IO，写入立即同步到磁盘
 
 **返回值**：
 - 成功：文件描述符（非负整数）
-- 失败：-1，并设置errno
+- 失败：-1，并设置 errno
 
 **示例**：
 
@@ -197,11 +197,11 @@ ssize_t read(int fd, void *buf, size_t count);
 **返回值**：
 - >0：实际读取的字节数
 - 0：文件结束（EOF）
-- -1：错误，设置errno
+- -1：错误，设置 errno
 
 **⚠️ 重要特性**：
-- 返回值可能小于count（不是错误，可能是文件剩余字节不足）
-- 非阻塞模式下，如果没有数据可读，返回-1且errno=EAGAIN
+- 返回值可能小于 count（不是错误，可能是文件剩余字节不足）
+- 非阻塞模式下，如果没有数据可读，返回-1 且 errno=EAGAIN
 
 **示例**：
 
@@ -295,10 +295,10 @@ ssize_t write(int fd, const void *buf, size_t count);
 
 **返回值**：
 - >=0：实际写入的字节数
-- -1：错误，设置errno
+- -1：错误，设置 errno
 
 **⚠️ 注意**：
-- 返回值可能小于count（磁盘满、信号中断等）
+- 返回值可能小于 count（磁盘满、信号中断等）
 - 需要循环写入确保所有数据写完
 
 **示例**：
@@ -392,7 +392,7 @@ int close(int fd);
 **⚠️ 重要**：
 - 关闭后文件描述符会被回收，可被重新使用
 - 进程结束时，所有文件描述符会自动关闭
-- 应该检查close的返回值（某些文件系统可能延迟写入错误）
+- 应该检查 close 的返回值（某些文件系统可能延迟写入错误）
 
 **示例**：
 
@@ -606,7 +606,7 @@ int fcntl(int fd, int cmd, ... /* arg */);
 - `F_SETFD`：设置文件描述符标志
 - `F_DUPFD`：复制文件描述符
 
-**示例 - 设置非阻塞IO**：
+**示例 - 设置非阻塞 IO**：
 
 ```c
 #include <stdio.h>
@@ -840,7 +840,7 @@ int access(const char *pathname, int mode);
 
 **功能**：检查文件是否存在及是否有指定权限。
 
-**mode参数**：
+**mode 参数**：
 - `F_OK`：文件是否存在
 - `R_OK`：是否可读
 - `W_OK`：是否可写
@@ -886,11 +886,11 @@ int main() {
 
 ---
 
-### 六、标准IO vs 系统调用
+### 六、标准 IO vs 系统调用
 
 **对比**：
 
-| 特性 | 标准IO (stdio.h) | 系统调用 (unistd.h) |
+| 特性 | 标准 IO (stdio.h) | 系统调用 (unistd.h) |
 |------|------------------|---------------------|
 | 接口函数 | fopen, fread, fwrite, fclose | open, read, write, close |
 | 缓冲 | 有（用户态缓冲） | 无 |
@@ -898,16 +898,16 @@ int main() {
 | 返回值 | FILE* | 文件描述符(int) |
 | 移植性 | 更好（ANSI C） | 差（POSIX） |
 | 灵活性 | 较低 | 较高 |
-| 格式化IO | 支持（fprintf, fscanf） | 不支持 |
+| 格式化 IO | 支持（fprintf, fscanf） | 不支持 |
 
 **何时使用系统调用**：
-- 需要精确控制IO操作
-- 非阻塞IO或异步IO
+- 需要精确控制 IO 操作
+- 非阻塞 IO 或异步 IO
 - 网络编程
 - 设备文件操作
 - 需要使用文件描述符的高级功能
 
-**何时使用标准IO**：
+**何时使用标准 IO**：
 - 文本文件处理
 - 需要格式化输入输出
 - 跨平台程序
@@ -917,7 +917,7 @@ int main() {
 
 ## 📝 实战示例
 
-### 示例1：实现tail命令
+### 示例 1：实现 tail 命令
 
 ```c
 #include <stdio.h>
@@ -1053,10 +1053,10 @@ for (int i = 0; i < 1000; i++) {
 
 ## 🔗 相关链接
 
-- [[C标准库·stdio.h]] - 标准IO库
+- [[C标准库·stdio.h]] - 标准 IO 库
 - [[Linux·进程管理]] - 进程相关系统调用
 - [[C·指针]] - 指针操作
-- [[MOC·C]] - C语言知识地图
+- [[MOC·C]] - C 语言知识地图
 
 ---
 
@@ -1071,12 +1071,12 @@ for (int i = 0; i < 1000; i++) {
 ## ✅ 学习检查清单
 
 - [ ] 理解文件描述符的概念
-- [ ] 掌握open/read/write/close基本操作
-- [ ] 会使用lseek进行文件定位
-- [ ] 理解标准IO与系统调用的区别
+- [ ] 掌握 open/read/write/close 基本操作
+- [ ] 会使用 lseek 进行文件定位
+- [ ] 理解标准 IO 与系统调用的区别
 - [ ] 掌握文件属性获取（stat）
 - [ ] 能够实现文件复制程序
-- [ ] 理解阻塞和非阻塞IO
+- [ ] 理解阻塞和非阻塞 IO
 - [ ] 能够正确处理错误和部分读写
 
 ---

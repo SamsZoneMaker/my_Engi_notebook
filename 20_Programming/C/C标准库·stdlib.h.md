@@ -6,7 +6,7 @@ tags:
 ---
 ## 📋 概述
 
-`stdlib.h` 是C标准库中最重要的头文件之一，提供了通用工具函数，包括：
+`stdlib.h` 是 C 标准库中最重要的头文件之一，提供了通用工具函数，包括：
 - **动态内存管理** (malloc, calloc, realloc, free)
 - **程序控制** (exit, abort, atexit)
 - **字符串转换** (atoi, atof, strtol, strtod)
@@ -23,7 +23,7 @@ tags:
 - [ ] 理解内存泄漏和悬空指针的危险
 - [ ] 学会使用字符串转换函数
 - [ ] 掌握随机数生成
-- [ ] 理解qsort通用排序算法
+- [ ] 理解 qsort 通用排序算法
 - [ ] 学会安全地调用系统命令
 
 ---
@@ -100,10 +100,10 @@ int main() {
 ```
 
 **⚠️ 注意事项**：
-- malloc不初始化内存，内容是未定义的
-- 必须检查返回值是否为NULL
-- 使用后必须调用free释放
-- free后应将指针设为NULL
+- malloc 不初始化内存，内容是未定义的
+- 必须检查返回值是否为 NULL
+- 使用后必须调用 free 释放
+- free 后应将指针设为 NULL
 
 #### 2. calloc() - 分配并清零内存
 
@@ -111,13 +111,13 @@ int main() {
 void *calloc(size_t nmemb, size_t size);
 ```
 
-**功能**：分配内存并将所有字节初始化为0。
+**功能**：分配内存并将所有字节初始化为 0。
 
 **参数**：
 - `nmemb`：元素个数
 - `size`：每个元素的字节数
 
-**返回值**：同malloc
+**返回值**：同 malloc
 
 **示例**：
 
@@ -159,12 +159,12 @@ void *realloc(void *ptr, size_t size);
 **功能**：改变已分配内存块的大小。
 
 **参数**：
-- `ptr`：原内存块指针（如果为NULL，行为等同malloc）
-- `size`：新的大小（如果为0，行为等同free）
+- `ptr`：原内存块指针（如果为 NULL，行为等同 malloc）
+- `size`：新的大小（如果为 0，行为等同 free）
 
 **返回值**：
 - 成功：返回新内存块的指针（可能与原指针不同）
-- 失败：返回NULL，原内存块不变
+- 失败：返回 NULL，原内存块不变
 
 **示例**：
 
@@ -208,7 +208,7 @@ int main() {
 }
 ```
 
-**⚠️ realloc陷阱**：
+**⚠️ realloc 陷阱**：
 
 ```c
 // ❌ 错误用法 - 可能导致内存泄漏
@@ -231,10 +231,10 @@ arr = temp;
 void free(void *ptr);
 ```
 
-**功能**：释放之前通过malloc/calloc/realloc分配的内存。
+**功能**：释放之前通过 malloc/calloc/realloc 分配的内存。
 
 **参数**：
-- `ptr`：要释放的内存指针（可以是NULL，此时不执行任何操作）
+- `ptr`：要释放的内存指针（可以是 NULL，此时不执行任何操作）
 
 **返回值**：无
 
@@ -299,13 +299,13 @@ void exit(int status);
 **功能**：正常终止程序执行。
 
 **参数**：
-- `status`：退出状态码（0或EXIT_SUCCESS表示成功，非0或EXIT_FAILURE表示失败）
+- `status`：退出状态码（0 或 EXIT_SUCCESS 表示成功，非 0 或 EXIT_FAILURE 表示失败）
 
 **行为**：
-1. 调用所有通过atexit注册的函数（后进先出顺序）
+1. 调用所有通过 atexit 注册的函数（后进先出顺序）
 2. 刷新所有打开的缓冲流
 3. 关闭所有打开的流
-4. 删除tmpfile创建的临时文件
+4. 删除 tmpfile 创建的临时文件
 5. 返回状态码给操作系统
 
 **示例**：
@@ -342,7 +342,7 @@ int atexit(void (*function)(void));
 
 **返回值**：
 - 成功：0
-- 失败：非0
+- 失败：非 0
 
 **示例**：
 
@@ -422,10 +422,10 @@ void abort(void);
 **功能**：异常终止程序，不执行清理工作。
 
 **特点**：
-- 不调用atexit注册的函数
+- 不调用 atexit 注册的函数
 - 不刷新缓冲区
-- 发送SIGABRT信号
-- 生成core dump（如果系统配置允许）
+- 发送 SIGABRT 信号
+- 生成 core dump（如果系统配置允许）
 
 **示例**：
 
@@ -454,10 +454,10 @@ int main() {
 
 | 特性 | exit() | abort() |
 |------|--------|---------|
-| 调用atexit函数 | ✅ 是 | ❌ 否 |
+| 调用 atexit 函数 | ✅ 是 | ❌ 否 |
 | 刷新缓冲区 | ✅ 是 | ❌ 否 |
 | 关闭文件 | ✅ 是 | ❌ 否 |
-| 生成core dump | ❌ 否 | ✅ 是 |
+| 生成 core dump | ❌ 否 | ✅ 是 |
 | 用途 | 正常退出 | 异常退出 |
 
 ---
@@ -479,7 +479,7 @@ long long atoll(const char *nptr);  // C99
 
 **返回值**：
 - 转换后的整数
-- 转换失败返回0（⚠️ 无法区分真正的0和错误）
+- 转换失败返回 0（⚠️ 无法区分真正的 0 和错误）
 
 **示例**：
 
@@ -504,7 +504,7 @@ int main() {
 }
 ```
 
-**⚠️ atoi的问题**：
+**⚠️ atoi 的问题**：
 - 无法检测转换错误
 - 溢出时行为未定义
 - 不推荐在新代码中使用
@@ -521,13 +521,13 @@ unsigned long strtoul(const char *nptr, char **endptr, int base);
 
 **参数**：
 - `nptr`：要转换的字符串
-- `endptr`：存储第一个无法转换字符的位置（可以为NULL）
-- `base`：进制数（0表示自动检测，2-36为具体进制）
+- `endptr`：存储第一个无法转换字符的位置（可以为 NULL）
+- `base`：进制数（0 表示自动检测，2-36 为具体进制）
 
 **返回值**：
 - 成功：转换后的整数
-- 溢出：LONG_MAX或LONG_MIN，并设置errno为ERANGE
-- 无法转换：返回0
+- 溢出：LONG_MAX 或 LONG_MIN，并设置 errno 为 ERANGE
+- 无法转换：返回 0
 
 **示例**：
 
@@ -667,9 +667,9 @@ int main() {
 int rand(void);
 ```
 
-**功能**：生成0到RAND_MAX之间的伪随机数。
+**功能**：生成 0 到 RAND_MAX 之间的伪随机数。
 
-**返回值**：0到RAND_MAX之间的整数（RAND_MAX至少为32767）
+**返回值**：0 到 RAND_MAX 之间的整数（RAND_MAX 至少为 32767）
 
 **示例**：
 
@@ -708,10 +708,10 @@ int main() {
 void srand(unsigned int seed);
 ```
 
-**功能**：设置rand()的种子，使每次运行产生不同的随机序列。
+**功能**：设置 rand()的种子，使每次运行产生不同的随机序列。
 
 **参数**：
-- `seed`：随机数种子（通常使用time(NULL)）
+- `seed`：随机数种子（通常使用 time(NULL)）
 
 **示例**：
 
@@ -812,10 +812,10 @@ void qsort(void *base, size_t nmemb, size_t size,
 
 **比较函数**：
 - 返回负数：第一个元素小于第二个
-- 返回0：两个元素相等
+- 返回 0：两个元素相等
 - 返回正数：第一个元素大于第二个
 
-**示例1 - 整数排序**：
+**示例 1 - 整数排序**：
 
 ```c
 #include <stdio.h>
@@ -865,7 +865,7 @@ int main() {
 }
 ```
 
-**示例2 - 字符串排序**：
+**示例 2 - 字符串排序**：
 
 ```c
 #include <stdio.h>
@@ -901,7 +901,7 @@ int main() {
 }
 ```
 
-**示例3 - 结构体排序**：
+**示例 3 - 结构体排序**：
 
 ```c
 #include <stdio.h>
@@ -991,11 +991,11 @@ void *bsearch(const void *key, const void *base, size_t nmemb,
 - `base`：数组首地址
 - `nmemb`：元素个数
 - `size`：每个元素的大小
-- `compar`：比较函数（与qsort使用相同的比较函数）
+- `compar`：比较函数（与 qsort 使用相同的比较函数）
 
 **返回值**：
 - 找到：返回指向匹配元素的指针
-- 未找到：返回NULL
+- 未找到：返回 NULL
 
 **⚠️ 前提条件**：数组必须已经排序！
 
@@ -1089,7 +1089,7 @@ int main() {
 
 **⚠️ 注意**：
 - 返回的字符串不应被修改
-- 返回的指针可能在下次调用getenv或程序修改环境时失效
+- 返回的指针可能在下次调用 getenv 或程序修改环境时失效
 
 #### 2. system() - 执行系统命令
 
@@ -1097,14 +1097,14 @@ int main() {
 int system(const char *command);
 ```
 
-**功能**：执行shell命令。
+**功能**：执行 shell 命令。
 
 **参数**：
-- `command`：要执行的命令字符串（NULL时检查shell是否可用）
+- `command`：要执行的命令字符串（NULL 时检查 shell 是否可用）
 
 **返回值**：
-- command为NULL：shell可用返回非0，不可用返回0
-- command非NULL：命令的退出状态
+- command 为 NULL：shell 可用返回非 0，不可用返回 0
+- command 非 NULL：命令的退出状态
 
 **示例**：
 
@@ -1175,7 +1175,7 @@ snprintf(command, sizeof(command), "rm %s", filename);
 system(command);
 ```
 
-**最佳实践**：尽量避免使用system()，优先使用专门的系统调用（如fork/exec）。
+**最佳实践**：尽量避免使用 system()，优先使用专门的系统调用（如 fork/exec）。
 
 ---
 
@@ -1253,7 +1253,7 @@ int main() {
 
 ## 📝 实战示例
 
-### 示例1：动态数组实现
+### 示例 1：动态数组实现
 
 ```c
 #include <stdio.h>
@@ -1338,7 +1338,7 @@ int main() {
 }
 ```
 
-### 示例2：配置文件解析器
+### 示例 2：配置文件解析器
 
 ```c
 #include <stdio.h>
@@ -1461,7 +1461,7 @@ if (p != NULL) {
 }
 ```
 
-### 3. atoi的错误检测问题
+### 3. atoi 的错误检测问题
 
 ```c
 // ❌ 无法区分错误和真正的0
@@ -1495,16 +1495,16 @@ system(cmd);
 
 - [[C·指针]] - 指针是动态内存管理的基础
 - [[C标准库·string.h]] - 字符串操作函数
-- [[C标准库·stdio.h]] - 文件和IO操作
-- [[MOC·C]] - C语言知识地图
+- [[C标准库·stdio.h]] - 文件和 IO 操作
+- [[MOC·C]] - C 语言知识地图
 
 ---
 
 ## 相关资源
 
-- [[MOC·C]] - C语言知识体系
-- [[C标准库·stdio.h]] - 文件IO和格式化输入输出
-- [[C标准库·string.h]] - 字符串操作（配合malloc使用）
+- [[MOC·C]] - C 语言知识体系
+- [[C标准库·stdio.h]] - 文件 IO 和格式化输入输出
+- [[C标准库·string.h]] - 字符串操作（配合 malloc 使用）
 - [[C·指针]] - 动态内存分配详解
 - [[Linux·进程管理]] - 进程退出和环境变量
 
@@ -1512,7 +1512,7 @@ system(cmd);
 
 ## 📚 参考资料
 
-- C标准库官方文档
+- C 标准库官方文档
 - The C Programming Language (K&R)
 - C Standard Library Reference: https://en.cppreference.com/w/c/memory
 
@@ -1523,11 +1523,11 @@ system(cmd);
 完成以下任务以巩固学习：
 
 - [ ] 编写程序动态分配数组并正确释放
-- [ ] 实现一个使用atexit的资源清理系统
-- [ ] 使用strtol安全地解析用户输入
-- [ ] 编写一个使用qsort排序结构体数组的程序
+- [ ] 实现一个使用 atexit 的资源清理系统
+- [ ] 使用 strtol 安全地解析用户输入
+- [ ] 编写一个使用 qsort 排序结构体数组的程序
 - [ ] 实现一个简单的动态字符串类型
-- [ ] 理解malloc/calloc/realloc的区别
+- [ ] 理解 malloc/calloc/realloc 的区别
 - [ ] 能够检测和避免内存泄漏
 - [ ] 掌握随机数生成的正确方法
 
