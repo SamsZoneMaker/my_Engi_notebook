@@ -8,7 +8,7 @@
   "titleGenerationLocale": "",
   "titleGenerationModel": "",
   "showTabTitlesByDefault": true,
-  "chatFontScale": 100,
+  "chatFontScale": 85,
   "excludedTags": [],
   "mediaFolder": "",
   "systemPrompt": "",
@@ -94,8 +94,8 @@
       "cliPathsByHost": {},
       "modelAliases": {},
       "visibleModels": [
-        "gpt-6.1-sol",
-        "gpt-6.1-terra"
+        "gpt-6.1-terra",
+        "gpt-6.2-sol"
       ],
       "enableUltraEffort": false,
       "responseStyle": "pragmatic",
@@ -106,6 +106,51 @@
       "installationMethodsByHost": {},
       "wslDistroOverridesByHost": {},
       "selectedModels": [
+        {
+          "model": "gpt-6.2-sol",
+          "displayName": "GPT-6.2 Sol",
+          "description": "Fast, go-to model for coding and everyday work.",
+          "supportedReasoningEfforts": [
+            {
+              "value": "low",
+              "description": "Fast responses with lighter reasoning"
+            },
+            {
+              "value": "medium",
+              "description": "Balances speed and reasoning depth for everyday tasks"
+            },
+            {
+              "value": "high",
+              "description": "Greater reasoning depth for complex problems"
+            },
+            {
+              "value": "xhigh",
+              "description": "Extra high reasoning depth for complex problems"
+            },
+            {
+              "value": "max",
+              "description": "Maximum reasoning depth for the hardest problems"
+            },
+            {
+              "value": "ultra",
+              "description": "Maximum reasoning with automatic task delegation"
+            }
+          ],
+          "defaultReasoningEffort": "low",
+          "serviceTiers": [
+            {
+              "id": "priority",
+              "name": "Fast",
+              "description": "2x speed, increased usage"
+            }
+          ],
+          "defaultServiceTier": null,
+          "inputModalities": [
+            "text",
+            "image"
+          ],
+          "isDefault": true
+        },
         {
           "model": "gpt-6.1-terra",
           "displayName": "GPT-6.1 Terra",
@@ -142,51 +187,6 @@
               "id": "priority",
               "name": "Fast",
               "description": "1.5x speed"
-            }
-          ],
-          "defaultServiceTier": null,
-          "inputModalities": [
-            "text",
-            "image"
-          ],
-          "isDefault": false
-        },
-        {
-          "model": "gpt-6.1-sol",
-          "displayName": "GPT-6.1 Sol",
-          "description": "Previous generation model for coding and everyday work.",
-          "supportedReasoningEfforts": [
-            {
-              "value": "low",
-              "description": "Fast responses with lighter reasoning"
-            },
-            {
-              "value": "medium",
-              "description": "Balances speed and reasoning depth for everyday tasks"
-            },
-            {
-              "value": "high",
-              "description": "Greater reasoning depth for complex problems"
-            },
-            {
-              "value": "xhigh",
-              "description": "Extra high reasoning depth for complex problems"
-            },
-            {
-              "value": "max",
-              "description": "Maximum reasoning depth for the hardest problems"
-            },
-            {
-              "value": "ultra",
-              "description": "Maximum reasoning with automatic task delegation"
-            }
-          ],
-          "defaultReasoningEffort": "low",
-          "serviceTiers": [
-            {
-              "id": "priority",
-              "name": "Fast",
-              "description": "2x speed, increased usage"
             }
           ],
           "defaultServiceTier": null,
@@ -253,7 +253,7 @@
   "settingsProvider": "claude",
   "lastSelectedChatModel": {
     "providerId": "codex",
-    "model": "openai-codex/gpt-5.6-sol"
+    "model": "openai-codex/gpt-6.2-sol"
   },
   "inlineEditModel": null,
   "savedProviderModel": {},
