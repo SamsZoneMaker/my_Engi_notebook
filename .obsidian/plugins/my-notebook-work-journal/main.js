@@ -1196,7 +1196,7 @@ class WorkJournal extends Plugin {
   async createNote({ kind, name, folder, task, body }) {
     const now = new Date();
     const date = dateKey(now);
-    if (kind === "inbox") { folder = INBOX; name = name || stamp(now).slice(0, 12); }
+    if (kind === "inbox") { folder = INBOX; name = name || dateKey(now) + "-" + pad(now.getHours()) + pad(now.getMinutes()); }
     else if (kind === "meeting") { folder = MEETING_DIR; name = date + "·" + (name || "会议"); }
     else if (kind === "moc" && name && !/^MOC/i.test(name)) name = "MOC·" + name;
     if (invalidName(name)) throw new Error("名字不能为空，也不能包含 \\ / : * ? \" < > | # ^ [ ]");

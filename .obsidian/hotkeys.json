@@ -99,66 +99,10 @@
       "key": "C"
     }
   ],
-  "code-block-from-selection:e3dea0f5-37f2-4d79-ae58-490af3228069": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "P"
-    }
-  ],
-  "code-block-from-selection:1220b7b0-fbc5-4465-a61f-64b6e5f7f16b": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "G"
-    }
-  ],
-  "code-block-from-selection:c94d991f-1b05-47d5-b4a6-b7c0bc1b1e6d": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "S"
-    }
-  ],
   "templater-obsidian:create-new-note-from-template": [],
   "templater-obsidian:jump-to-next-cursor-location": [],
   "templater-obsidian:insert-templater": [],
   "templater-obsidian:replace-in-file-templater": [],
-  "quickadd:choice:e05ea832-a657-4199-85e1-abb04a2fb48a": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "N"
-    }
-  ],
-  "quickadd:choice:7eec7f29-8ca4-4d4b-9355-4d087a697928": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "I"
-    }
-  ],
-  "periodic-notes:open-daily-note": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "D"
-    }
-  ],
-  "periodic-notes:open-weekly-note": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "W"
-    }
-  ],
   "obsidian-tasks-plugin:edit-task": [
     {
       "modifiers": [
@@ -173,6 +117,46 @@
         "Alt"
       ],
       "key": "B"
+    }
+  ],
+  "my-notebook-work-journal:new-note": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "N"
+    }
+  ],
+  "my-notebook-work-journal:new-note-inbox": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "I"
+    }
+  ],
+  "my-notebook-work-journal:open-today": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "D"
+    }
+  ],
+  "my-notebook-work-journal:report-week": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "W"
+    }
+  ],
+  "my-notebook-work-journal:quick-entry": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "E"
     }
   ]
 }
