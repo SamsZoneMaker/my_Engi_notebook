@@ -1,7 +1,6 @@
 ---
-tags:
-  - type/project
-  - project/dragon
+type: knowledge
+project: Dragon
 ---
 # WW_LOG 模块设计文档
 

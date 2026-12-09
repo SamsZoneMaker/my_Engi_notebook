@@ -3,18 +3,47 @@
   "templates_folder": "90_System/Templates",
   "templates_pairs": [],
   "trigger_on_file_creation": true,
-  "auto_jump_to_cursor": false,
+  "auto_jump_to_cursor": true,
   "enable_system_commands": false,
   "shell_path": "",
   "user_scripts_folder": "",
-  "enable_folder_templates": false,
-  "folder_templates": [],
+  "enable_folder_templates": true,
+  "folder_templates": [
+    {
+      "folder": "00_Inbox",
+      "template": "90_System/Templates/Inbox 速记.md"
+    },
+    {
+      "folder": "10_Work",
+      "template": "90_System/Templates/知识笔记.md"
+    },
+    {
+      "folder": "20_Programming",
+      "template": "90_System/Templates/知识笔记.md"
+    },
+    {
+      "folder": "30_Systems",
+      "template": "90_System/Templates/知识笔记.md"
+    },
+    {
+      "folder": "40_Hardware",
+      "template": "90_System/Templates/知识笔记.md"
+    },
+    {
+      "folder": "50_Engineering",
+      "template": "90_System/Templates/知识笔记.md"
+    },
+    {
+      "folder": "60_Personal",
+      "template": "90_System/Templates/知识笔记.md"
+    }
+  ],
   "enable_file_templates": false,
   "file_templates": [],
   "syntax_highlighting": true,
   "syntax_highlighting_mobile": false,
   "enabled_templates_hotkeys": [
-    "90_System/Templates/Template for notes.md"
+    "90_System/Templates/知识笔记.md"
   ],
   "startup_templates": [],
   "intellisense_render": 1

@@ -1,11 +1,11 @@
 ---
+type: reference
 created: 2026-07-27
 tags:
-  - type/reference
   - topic/build-systems
 ---
 > [!quote] 来源说明
-> 转载整理自陈皓的 Makefile 系列文章，原始地址记录为 <http://blog.csdn.net/haoel/article/details/2886>。本文件保留为参考资料，个人总结参见 [[Makefile - 核心语法与实践]]。
+> 转载整理自陈皓的 Makefile 系列文章，原始地址记录为 <http://blog.csdn.net/haoel/article/details/2886>。本文件保留为参考资料，个人总结参见 [[Makefile·核心语法与实践]]。
 
 ## 为什么 Makefile 很重要
 

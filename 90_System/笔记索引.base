@@ -1,0 +1,130 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - not:
+        - file.inFolder("90_System")
+        - file.inFolder("99_Archive")
+        - file.inFolder("80_Periodic")
+properties:
+  file.name:
+    displayName: 笔记
+  file.folder:
+    displayName: 目录
+  file.mtime:
+    displayName: 最近修改
+  note.type:
+    displayName: 类型
+  note.tags:
+    displayName: 主题
+  note.project:
+    displayName: 项目
+  note.status:
+    displayName: 状态
+  note.created:
+    displayName: 创建
+  note.start:
+    displayName: 开始
+  note.due:
+    displayName: 截止
+  note.end:
+    displayName: 完成
+  note.task:
+    displayName: 关联任务
+views:
+  - type: table
+    name: 全部笔记
+    order:
+      - file.name
+      - type
+      - tags
+      - file.folder
+      - file.mtime
+    sort:
+      - property: file.mtime
+        direction: DESC
+  - type: table
+    name: 知识
+    filters:
+      or:
+        - 'type == "knowledge"'
+        - 'type == "reference"'
+    order:
+      - file.name
+      - tags
+      - project
+      - task
+      - created
+      - file.folder
+    sort:
+      - property: file.mtime
+        direction: DESC
+  - type: table
+    name: 按 topic
+    filters:
+      and:
+        - 'type != "task"'
+    groupBy:
+      property: tags
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - file.folder
+      - file.mtime
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: MOC
+    filters:
+      and:
+        - 'type == "moc"'
+    order:
+      - file.name
+      - tags
+      - file.folder
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 任务
+    filters:
+      and:
+        - 'type == "task"'
+    groupBy:
+      property: status
+      direction: DESC
+    order:
+      - file.name
+      - status
+      - project
+      - start
+      - due
+      - end
+    sort:
+      - property: start
+        direction: DESC
+  - type: table
+    name: Inbox
+    filters:
+      and:
+        - file.inFolder("00_Inbox")
+    order:
+      - file.name
+      - created
+      - file.mtime
+  - type: table
+    name: 最近 30 天
+    filters:
+      and:
+        - 'file.mtime > now() - "30d"'
+    order:
+      - file.name
+      - type
+      - tags
+      - file.folder
+      - file.mtime
+    sort:
+      - property: file.mtime
+        direction: DESC
+    limit: 50

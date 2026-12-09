@@ -1,6 +1,5 @@
 ---
-tags:
-  - type/inbox
+type: inbox
 ---
 swpedia_keyword: [vscode]
 

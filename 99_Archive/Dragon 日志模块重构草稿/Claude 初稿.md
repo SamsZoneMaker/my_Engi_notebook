@@ -1,7 +1,6 @@
 ---
-tags:
-  - type/project
-  - project/dragon
+type: knowledge
+project: Dragon
 ---
 # 日志模块重构设计方案
 

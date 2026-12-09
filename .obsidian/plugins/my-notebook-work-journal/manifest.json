@@ -1,9 +1,9 @@
 {
   "id": "my-notebook-work-journal",
-  "name": "My Notebook 工作日志",
-  "version": "1.0.0",
+  "name": "My Notebook 工作台",
+  "version": "2.0.0",
   "minAppVersion": "1.5.0",
-  "description": "从每日工作日志汇总项目进展、周会材料和笔记编辑热力图。",
+  "description": "任务工单、每日记录、任务总览甘特图、周期报告、Dashboard、图片粘贴命名和编辑热力图。",
   "author": "my_notebook",
   "isDesktopOnly": false
 }

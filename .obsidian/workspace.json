@@ -8,36 +8,12 @@
         "type": "tabs",
         "children": [
           {
-            "id": "e7a7b303c61786dc",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "90_System/笔记系统重构方案·草案.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "笔记系统重构方案·草案"
-            }
-          },
-          {
             "id": "d370275336c11341",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "10_Projects/Taishan·AVB QA 工作台.md",
+                "file": "Dashboard.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -52,31 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Taishan·AVB QA 工作台"
-            }
-          },
-          {
-            "id": "3f4aa94d1d03e767",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "10_Projects/Taishan/SourceCode/capi.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": true,
-                "backlinkOpts": {
-                  "collapseAll": false,
-                  "extraContext": false,
-                  "sortOrder": "alphabetical",
-                  "showSearch": false,
-                  "searchQuery": "",
-                  "backlinkCollapsed": false,
-                  "unlinkedCollapsed": true
-                }
-              },
-              "icon": "lucide-file",
-              "title": "capi"
+              "title": "Dashboard"
             }
           }
         ]
@@ -113,7 +65,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "90_System/笔记系统重构方案·草案.md",
+                "file": "Dashboard.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -326,63 +278,63 @@
       "realclaudian:Open Claudian": false
     }
   },
-  "active": "e7a7b303c61786dc",
+  "active": "d370275336c11341",
   "lastOpenFiles": [
+    "90_System/scripts/check_links.py",
+    "90_System/scripts/check_links.py.tmp.29004.845960f38e79",
+    "90_System/工作流·使用说明.md.tmp.29004.c3132c67d93a",
+    "90_System/笔记系统规范.md.tmp.29004.ecebd510ed7d",
+    "90_System/scripts/tidy_note.py",
+    "90_System/scripts/tidy_note.py.tmp.29004.58353f20c718",
+    "40_Hardware/Digital_Design/Virtual Field.md.tmp.29004.a209c54db9e3",
+    "40_Hardware/Verification/UVM·验证体系.md",
+    "40_Hardware/Verification/UVM·验证体系.md.tmp.29004.3234d3dc06dc",
+    "40_Hardware/Verification",
+    "10_Work/CICD/CICD·搭建与使用.md.tmp.29004.7d6990d5ab67",
+    "30_Systems/Embedded/SPI·异常处理思路.md.tmp.29004.dc68c790616c",
+    "90_System/Templates/Inbox 速记.md",
+    "90_System/Templates/MOC.md",
+    "90_System/Templates/知识笔记.md",
+    "10_Work/任务总览.md",
     "10_Projects/Taishan·AVB QA 工作台.md",
-    "80_Periodic/工作日志/2026-12-08·工作日志.md",
-    "Dashboard.md",
-    "90_System/笔记系统重构方案·草案.md",
     "10_Projects/Taishan/SourceCode/capi.md",
-    "90_System/activity/activity-uz985sdh.json",
-    "90_System/activity/activity-legacy.json",
-    "90_System/activity",
-    "10_Projects/Taishan/SourceCode/capi",
-    "10_Projects/Taishan/SourceCode",
-    "10_Projects/Taishan/QA/上手学习/01_指南.md",
-    "10_Projects/Taishan/QA/上手学习/01_设计框图.canvas",
-    "任务.md",
-    "笔记索引.base",
-    "40_Embedded_Systems/芯片架构 - 核心概念与分类.md",
-    "80_Periodic/工作汇报/2026-12-07·周报.md",
-    "80_Periodic/工作汇报",
-    "80_Periodic/工作日志",
-    "90_System/Dashboard·旧版备份·2026-12-08T08-50-12-922Z.md",
-    "90_System/工作流·使用说明.md",
-    "52_Development_Tools/CodeChecker·开发调试.md",
-    "80_Periodic/Daily/2026-07-27.md",
-    "52_Development_Tools/Git - 操作example记录.md",
-    "10_Projects/CICD/cicd - working framwork.md",
-    "00_Inbox/202608271709-spi异常处理.md",
-    "26_Tech/硅光芯片.md",
-    "26_Tech",
-    "44_Digital_Design/Virtual Field.md",
-    "assets/44_Digital_Design",
-    "assets/44_Digital_Design/VirtualFields_soc例子.png",
-    "52_Development_Tools/CodeChecker·overview.md",
-    "assets/52_Development_Tools/CodeChecker_product_names.png",
-    "assets/Pasted image 20261201154159.png",
-    "20_Programming/markdown语法.md",
-    "11_AndesTech/N25F 中断机制.md",
-    "90_System/Templates/Template for notes.md",
-    "52_Development_Tools/编译数据库.md",
-    "00_Inbox/2026-11-18-1615.md",
-    "50_Toolchain/CICD - 搭建与使用.md",
-    "21_C/C - 结构体.md",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_31_S1_四条路径.canvas",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_30_S0_地图.canvas",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_3c_全链路推演.canvas",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_32_S2_编码解码器.canvas",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_38_S8_发送端_Replay_flow.canvas",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_38_00_序号环与ACKD_SEQ复位_实例.canvas",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_38_S8_发送端_REPLAY_TIMER.canvas",
-    "assets/41_PCIe/scale_encodings.png",
-    "assets/41_PCIe/dllp_structure.png",
-    "assets/41_PCIe/dllp_acknak.png",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_36_S6_移位.canvas",
-    "41_PCIe/30_数据链路层/10_学习笔记/01_37_S7_格式画廊.canvas",
-    "tmp/osis_pic_stage/gen5_tab3-8to9_ack_latency.png",
-    "tmp/osis_pic_stage/gen5_tab3-7to9_ack_latency.png",
-    "tmp/osis_pic_stage/gen5_tab3-7_ack_latency.png",
-    "tmp/osis_pic_stage/gen5_tab3-4_scale_encodings.png"
+    "30_Systems/Computer_Architecture/栈与堆.md",
+    "30_Systems/Computer_Architecture/MOC·Computer Architecture.md",
+    "20_Programming/Shell/Shell·脚本编程基础.md",
+    "20_Programming/Shell/Shell·脚本常见问题.md",
+    "20_Programming/Shell/Shell·启动参数与健壮性.md",
+    "20_Programming/Shell/MOC·Shell.md",
+    "20_Programming/Python/Python·类与面向对象.md",
+    "20_Programming/Python/Python·数据类型.md",
+    "20_Programming/Python/Python·控制流.md",
+    "20_Programming/Python/Python·异常处理.md",
+    "20_Programming/Python/Python·基本结构.md",
+    "20_Programming/Python/Python·字典.md",
+    "20_Programming/Python/Python·多线程.md",
+    "20_Programming/Python/Python·列表与元组.md",
+    "20_Programming/Python/Python·函数.md",
+    "20_Programming/Python/MOC·Python.md",
+    "assets/50_Engineering/Build_Systems/make_workflow.png",
+    "assets/50_Engineering/Toolchain/linker_flow.svg",
+    "assets/50_Engineering/Toolchain/linker_flow.png",
+    "assets/50_Engineering/Toolchain/compilation_pipeline.jpg",
+    "assets/50_Engineering/Dev_Tools/CodeChecker_product_names.png",
+    "assets/40_Hardware/PCIe/30_数据链路层/gen5_tab3-8to9_ack_latency.png",
+    "assets/40_Hardware/PCIe/30_数据链路层/gen5_tab3-7_ack_latency.png",
+    "assets/40_Hardware/PCIe/30_数据链路层/gen5_tab3-7to9_ack_latency.png",
+    "assets/40_Hardware/PCIe/30_数据链路层/gen5_tab3-4_scale_encodings.png",
+    "assets/40_Hardware/PCIe/30_数据链路层/gen5_tab3-3_dllp_types.png",
+    "90_System/任务清单.md",
+    "99_Archive/System/附件管理.md",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_3c_全链路推演.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_38_S8_发送端_Replay_flow.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_37_S7_格式画廊.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_38_S8_发送端_REPLAY_TIMER.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_34_S4_一个bit握手.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_38_00_序号环与ACKD_SEQ复位_实例.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_36_S6_移位.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_32_S2_编码解码器.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_35_S5_两阶段握手.canvas",
+    "40_Hardware/PCIe/30_数据链路层/10_学习笔记/01_33_S3_一次开机.canvas"
   ]
 }

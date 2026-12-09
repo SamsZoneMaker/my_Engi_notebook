@@ -11,5 +11,6 @@
     "vscode_search",
     "custom_style"
   ],
-  "showRibbon": true
+  "showRibbon": true,
+  "showViewHeader": false
 }
