@@ -212,9 +212,88 @@
 .wj-heat-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted); }
 .wj-heat-legend { display: flex; align-items: center; gap: var(--wj-hgap); }
 
-/* Dashboard / 任务总览页面（cssclasses: wj-dashboard）：隐藏属性面板，版心放宽到 1200px 居中 */
-.wj-dashboard .metadata-container { display: none; }
+/* 全宽页面：Dashboard / 任务总览（cssclasses: wj-dashboard，另隐藏属性面板），任务笔记 / 报告（cssclasses: wj-wide）
+   只改这几页的 --file-line-width，普通笔记仍按「可读行宽」显示 */
+.wj-dashboard, .wj-wide { --file-line-width: 100%; }
 .wj-dashboard.markdown-preview-view .markdown-preview-sizer,
-.wj-dashboard .cm-sizer { max-width: 1200px; margin-inline: auto; }
+.wj-dashboard.markdown-source-view .cm-sizer,
+.wj-wide.markdown-preview-view .markdown-preview-sizer,
+.wj-wide.markdown-source-view .cm-sizer { max-width: 100%; margin-inline: auto; padding-inline: clamp(0.5rem, 2vw, 2.5rem); }
+.wj-dashboard .metadata-container { display: none; }
+
+/* 三栏（Dashboard）：宽屏三栏，中屏两栏，窄屏一栏 */
+.wj .wj-cols3 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--wj-gap); align-items: start; }
+@media (max-width: 1250px) { .wj .wj-cols3 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .wj .wj-cols3 > .wj-side { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; } }
+@media (max-width: 800px) { .wj .wj-cols3, .wj .wj-cols3 > .wj-side { grid-template-columns: 1fr; } }
+
+/* 本周统计 */
+.wj .wj-weekstats { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; align-items: baseline; color: var(--text-muted); font-size: 0.88em; margin-top: 0.2rem; }
+.wj .wj-weekstat { display: inline-flex; align-items: baseline; gap: 0.2rem; }
+.wj .wj-weekstat-value { font-weight: 700; color: var(--text-normal); font-size: 1.15em; font-variant-numeric: tabular-nums; }
+
+/* 漏记提醒条 */
+.wj .wj-remind {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.7rem 1rem; border-radius: var(--wj-radius);
+  background: color-mix(in srgb, var(--color-orange, orange) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-orange, orange) 40%, transparent);
+}
+.wj .wj-remind-text { display: flex; flex-wrap: wrap; align-items: baseline; }
+.wj-notice-btn { margin-top: 0.5rem; }
+
+/* 阻塞 */
+.wj .wj-block-card { border-color: color-mix(in srgb, var(--text-error) 35%, var(--wj-border)); }
+.wj .wj-blocker { display: flex; gap: 0.6rem; align-items: flex-start; justify-content: space-between; padding: 0.45rem 0; border-top: 1px solid var(--wj-border); }
+.wj .wj-blocker:first-of-type { border-top: none; }
+.wj .wj-blocker-body { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.wj .wj-btn-small { padding: 0.1rem 0.6rem; font-size: 0.78em; flex: none; }
+.wj .wj-entry .wj-btn-small { margin-left: auto; }
+.wj .wj-entry-resolved .wj-md { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--text-faint); }
+.wj .wj-chip-ok { background: color-mix(in srgb, var(--color-green, #16a34a) 15%, transparent); color: var(--color-green, #16a34a); }
+.wj .wj-task-blocked { border-left: 3px solid var(--text-error); }
+.wj .wj-task-foot { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.wj .wj-task-foot:empty { display: none; }
+
+/* 里程碑 */
+.wj .wj-milestone { display: flex; align-items: center; gap: 0.55rem; padding: 0.3rem 0; }
+.wj .wj-milestone-text { flex: 1; min-width: 0; }
+.wj .wj-milestone.is-done .wj-milestone-text { color: var(--text-muted); }
+.wj .wj-diamond, .wj .wj-g-mark { display: inline-block; width: 9px; height: 9px; transform: rotate(45deg); border: 2px solid var(--interactive-accent); background: var(--background-primary); flex: none; }
+.wj .wj-diamond.is-done { background: var(--interactive-accent); }
+
+/* 甘特图上的菱形：截止日（红）/ 里程碑（强调色，完成后实心） */
+.wj .wj-g-cell .wj-g-mark { position: absolute; left: 50%; top: 50%; margin: -6px 0 0 -6px; z-index: 2; pointer-events: none; }
+.wj .wj-g-mark-ms.is-done { background: var(--interactive-accent); }
+.wj .wj-g-mark-due { border-color: var(--color-orange, orange); }
+.wj .wj-g-mark-due.is-late { border-color: var(--text-error); background: var(--text-error); }
+.wj .wj-g-mark-due.is-done { border-color: var(--text-faint); }
+.wj .wj-legend-box .wj-g-mark { position: absolute; left: 4px; top: 3px; }
+
+/* 相关笔记按钮 */
+.wj .wj-note-actions { display: flex; gap: 0.5rem; }
+.wj .wj-note-actions .wj-btn-ghost { flex: 1; }
+
+/* 外部链接短标签 */
+a.wj-ref { display: inline-block; padding: 0 0.45em; border-radius: 4px; font-size: 0.88em; text-decoration: none; background: var(--background-modifier-hover); }
+a.wj-ref-jira { color: var(--color-blue, #2563eb); }
+a.wj-ref-gerrit { color: var(--color-green, #16a34a); }
+a.wj-ref-gitlab { color: var(--color-orange, #ea580c); }
+a.wj-ref-github { color: var(--text-normal); }
+a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
+
+/* 弹窗：类型切换 + 候选列表 */
+.wj-modal .wj-kind-switch { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.wj-modal .wj-kind-switch .wj-btn { border-radius: 8px; padding: 0.3rem 0.8rem; background: transparent; border: 1px solid var(--background-modifier-border); box-shadow: none; }
+.wj-modal .wj-kind-switch .wj-btn.is-active { background: var(--interactive-accent); color: var(--text-on-accent); border-color: var(--interactive-accent); }
+.wj-modal .wj-form-actions { gap: 0.5rem; }
+.wj-suggest-host { position: relative; }
+.wj-suggest {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 50; margin-top: 2px;
+  background: var(--background-primary); border: 1px solid var(--background-modifier-border);
+  border-radius: 8px; box-shadow: var(--shadow-s, 0 4px 14px rgba(0, 0, 0, 0.12)); max-height: 260px; overflow-y: auto; padding: 0.25rem;
+}
+.wj-suggest-item { padding: 0.3rem 0.6rem; border-radius: 6px; cursor: pointer; }
+.wj-suggest-item.is-selected { background: var(--background-modifier-hover); }
+.wj-suggest-note { font-size: 0.75em; color: var(--text-faint); }
 /* 去掉代码块外框 */
 .markdown-preview-view .block-language-work-journal, .markdown-source-view .block-language-work-journal { padding: 0; background: transparent; }

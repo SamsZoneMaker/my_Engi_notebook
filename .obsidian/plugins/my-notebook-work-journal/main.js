@@ -82,13 +82,15 @@ function isFence(line) {
 }
 
 // 解析 Daily 的「## 工作记录」小节：- [[任务]]｜类型｜内容 或 - 杂项｜类型｜内容
+// 阻塞解决后在行尾加 ✅YYYY-MM-DD，解析为 resolved
 function parseEntries(content) {
   const lines = content.split(/\r?\n/);
   const start = lines.findIndex(line => /^## 工作记录\s*$/.test(line));
   if (start < 0) return [];
   const entries = [];
   let fence = null;
-  for (const line of lines.slice(start + 1)) {
+  for (let index = start + 1; index < lines.length; index++) {
+    const line = lines[index];
     const marker = isFence(line);
     if (marker) {
       if (!fence) fence = marker[1];
@@ -98,11 +100,132 @@ function parseEntries(content) {
     if (fence) continue;
     if (/^#{1,2}(?:\s|$)/.test(line)) break;
     const row = /^[-*] (\[\[[^\]\r\n]+\]\]|杂项)\s*｜\s*(进展|成果|阻塞|下一步)\s*｜(.+)$/.exec(line);
-    if (!row || !row[3].trim()) continue;
+    if (!row) continue;
+    let text = row[3].trim();
+    const done = /\s*✅\s*(\d{4}-\d{2}-\d{2})$/u.exec(text);
+    if (done) text = text.slice(0, done.index).trim();
+    if (!text) continue;
     const target = row[1] === MISC ? MISC : row[1].slice(2, -2).split("|")[0].split("#")[0].trim();
-    entries.push({ target, kind: row[2], text: row[3].trim() });
+    entries.push({ target, kind: row[2], text, resolved: done ? done[1] : null, line: index, raw: line });
   }
   return entries;
+}
+
+function resolveEntryLine(line, key) {
+  return line.replace(/\s*$/, "") + " ✅" + key;
+}
+
+// 外部链接短标签：JIRA / Gerrit / GitLab / GitHub，认不出返回 null
+function shortLinkLabel(url) {
+  let m;
+  if (typeof url !== "string" || !/^https?:\/\//.test(url)) return null;
+  if ((m = /\/browse\/([A-Z][A-Z0-9_]+-\d+)(?:[/?#]|$)/.exec(url)) || (m = /[?&]selectedIssue=([A-Z][A-Z0-9_]+-\d+)/.exec(url))) {
+    return { kind: "jira", label: m[1] };
+  }
+  if ((m = /^https?:\/\/github\.com\/[^/\s]+\/([^/\s]+)\/(pull|issues|commit)\/([0-9a-f]+)/i.exec(url))) {
+    return { kind: "github", label: m[1] + (m[2] === "commit" ? "@" + m[3].slice(0, 7) : "#" + m[3]) };
+  }
+  if ((m = /\/([^/\s]+)\/-\/(merge_requests|issues|commit)\/([0-9a-f]+)/i.exec(url))) {
+    const sep = { merge_requests: "!", issues: "#", commit: "@" }[m[2]];
+    return { kind: "gitlab", label: m[1] + sep + (m[2] === "commit" ? m[3].slice(0, 7) : m[3]) };
+  }
+  if ((m = /\/c\/(?:[^\s?#]+\/\+\/)(\d+)(?:[/?#]|$)/.exec(url)) || (m = /#\/c\/(\d+)/.exec(url)) ||
+      (/^https?:\/\/[^/]*gerrit/i.test(url) && (m = /\/c\/(\d+)(?:[/?#]|$)/.exec(url)))) {
+    return { kind: "gerrit", label: "Gerrit " + m[1] };
+  }
+  return null;
+}
+
+// 漏记提醒：周一到周五，到点（HH:mm）之后
+function reminderDue(now, at = "18:00") {
+  const day = now.getDay();
+  if (day === 0 || day === 6) return false;
+  const [h, m] = String(at).split(":").map(Number);
+  return now.getHours() * 60 + now.getMinutes() >= (h || 0) * 60 + (m || 0);
+}
+
+// 最近编辑：按 activity（日期 → 路径列表）倒序取，跳过 keep 返回 false 的
+function recentFromActivity(maps, limit, keep) {
+  const days = [...new Set(maps.flatMap(m => Object.keys(m || {})))].sort().reverse();
+  const out = [];
+  const seen = new Set();
+  for (const day of days) {
+    const paths = maps.flatMap(m => m?.[day] || []).reverse();
+    for (const path of paths) {
+      if (seen.has(path)) continue;
+      seen.add(path);
+      if (!keep(path)) continue;
+      out.push({ path, day });
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+
+// 报告「汇报稿」草稿：每个任务压成几行
+function reportDraft(groups) {
+  const clean = row => plainMarkdown(row.text).replace(/[。；;，,.\s]+$/u, "");
+  const join = rows => rows.map(clean).join("；");
+  const out = [];
+  for (const group of groups) {
+    const of = kind => group.rows.filter(row => row.kind === kind);
+    const blocked = of("阻塞");
+    const lines = [
+      ["成果", of("成果")],
+      ["进展", of("进展").slice(-3)],
+      ["阻塞", blocked.filter(row => !row.resolved)],
+      ["已解决", blocked.filter(row => row.resolved)],
+      ["下一步", of("下一步").slice(-2)],
+    ].filter(([, rows]) => rows.length);
+    if (!lines.length) continue;
+    out.push("- **" + group.name + "**" + (group.project ? "（" + group.project + "）" : ""));
+    for (const [label, rows] of lines) out.push("  - " + label + "：" + join(rows));
+  }
+  return out.join("\n");
+}
+
+// 取 / 换「## 标题」小节正文（到下一个一、二级标题为止）
+function sectionBounds(lines, heading) {
+  const start = lines.findIndex(line => line.trim() === "## " + heading);
+  if (start < 0) return null;
+  let end = lines.length;
+  let fence = null;
+  for (let i = start + 1; i < lines.length; i++) {
+    const marker = isFence(lines[i]);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = null;
+      continue;
+    }
+    if (!fence && /^#{1,2}\s/.test(lines[i])) { end = i; break; }
+  }
+  return [start, end];
+}
+
+function sectionBody(content, heading) {
+  const lines = content.split(/\r?\n/);
+  const bounds = sectionBounds(lines, heading);
+  return bounds ? lines.slice(bounds[0] + 1, bounds[1]).join("\n").trim() : null;
+}
+
+function replaceSection(content, heading, body) {
+  const newline = content.includes("\r\n") ? "\r\n" : "\n";
+  const lines = content.split(/\r?\n/);
+  const bounds = sectionBounds(lines, heading);
+  const block = ["", ...body.split(/\r?\n/), ""];
+  if (!bounds) return content.replace(/\s*$/, "") + newline + newline + "## " + heading + newline + block.join(newline);
+  return [...lines.slice(0, bounds[0] + 1), ...block, ...lines.slice(bounds[1])].join(newline);
+}
+
+// 随手记一行 → 正文 / 笔记名
+function jotText(line) {
+  return line.replace(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[.\]\s+)?/, "").trim();
+}
+
+function noteNameFromText(text, max = 30) {
+  const plain = plainMarkdown(text).replace(/https?:\/\/\S+/g, "").replace(/[#*_~=>]/g, "");
+  const first = plain.split(/[。！？!?；;\n]/)[0];
+  return safeFileName(first).slice(0, max).trim();
 }
 
 // 把一行记录追加到「## 工作记录」小节末尾（没有该小节就建一个）
@@ -146,10 +269,27 @@ function taskContent({ name, project, start, due, goal }) {
     "start:" + yaml(start) + "\n" +
     "due:" + yaml(due) + "\n" +
     "end:\n" +
+    "cssclasses:\n  - wj-wide\n" +
     "---\n" +
     "> [!abstract] 目标\n> " + (goal || "") + "\n\n" +
     "## 待办\n\n- [ ] #task \n\n" +
     "## 工作台\n\n```work-journal\n{\"view\":\"task\"}\n```\n";
+}
+
+// 会议纪要：Action Items 写成 #task 复选框，会出现在关联任务的工作台「待办」里
+function meetingContent({ date, title, task, project }) {
+  const quote = value => JSON.stringify(value);
+  return "---\n" +
+    "type: meeting\n" +
+    "created: " + date + "\n" +
+    (project ? "project: " + (/[:#\[\]{}&*!|>'"%@`,]/.test(project) ? quote(project) : project) + "\n" : "") +
+    (task ? "task:\n  - " + quote(task) + "\n" : "") +
+    "---\n" +
+    "> [!info] " + (title || "会议") + "\n" +
+    "> 时间：" + date + "　参会：\n\n" +
+    "## 议题\n\n- \n\n" +
+    "## 结论\n\n- \n\n" +
+    "## Action Items\n\n- [ ]  #task \n";
 }
 
 function invalidName(name) {
@@ -201,10 +341,11 @@ function parseTodo(line) {
   const m = /^(\s*(?:[-*+]|\d+[.)]) \[)(.)(\] )(.*)$/.exec(line);
   if (!m) return null;
   const body = m[4];
-  const due = /📅\s*(\d{4}-\d{2}-\d{2})/.exec(body);
+  const due = /📅\s*(\d{4}-\d{2}-\d{2})/u.exec(body);
+  const doneOn = /✅\s*(\d{4}-\d{2}-\d{2})/u.exec(body);
   const prio = /[🔺⏫🔼🔽⏬]/u.exec(body);
   const text = body
-    .replace(/#task\b/g, "")
+    .replace(/#(task|milestone)\b/g, "")
     .replace(/[📅⏳🛫➕✅❌]\s*\d{4}-\d{2}-\d{2}/gu, "")
     .replace(/🆔\s*\S+/gu, "")
     .replace(/[🔺⏫🔼🔽⏬🔁]/gu, "")
@@ -214,7 +355,9 @@ function parseTodo(line) {
     status: m[2],
     done: m[2] !== " " && m[2] !== "/",
     isTask: /#task\b/.test(body),
+    isMilestone: /#milestone\b/.test(body),
     due: due ? due[1] : null,
+    doneOn: doneOn ? doneOn[1] : null,
     priority: prio ? PRIORITY[prio[0]] : 2,
     text,
   };
@@ -243,10 +386,27 @@ function reportPlainText(title, groups) {
       const rows = group.rows.filter(row => row.kind === kind);
       if (!rows.length) continue;
       out.push(kind + "：");
-      for (const row of rows) out.push("  - " + row.day.slice(5) + " " + plainMarkdown(row.text));
+      for (const row of rows) out.push("  - " + row.day.slice(5) + " " + plainMarkdown(row.text) + (row.resolved ? "（已解决 " + row.resolved.slice(5) + "）" : ""));
     }
   }
   return out.join("\n");
+}
+
+// Templater 的光标占位：去掉并返回它的位置（行、列）
+function takeCursorMarker(content) {
+  const m = /<%\s*tp\.file\.cursor\(\s*\d*\s*\)\s*%>/.exec(content);
+  if (!m) return { content, cursor: null };
+  const before = content.slice(0, m.index).split("\n");
+  return {
+    content: content.slice(0, m.index) + content.slice(m.index + m[0].length),
+    cursor: { line: before.length - 1, ch: before.at(-1).length },
+  };
+}
+
+// 给多值属性追加一个值（字符串也转成数组），已存在就不动
+function appendValue(current, value) {
+  const list = Array.isArray(current) ? [...current] : current ? [current] : [];
+  return list.includes(value) ? list : [...list, value];
 }
 
 function plainMarkdown(text) {
@@ -258,8 +418,15 @@ function plainMarkdown(text) {
 }
 //#endregion pure
 
-const { Plugin, Modal, Notice, TFile, TFolder, MarkdownRenderer, MarkdownRenderChild, debounce } = require("obsidian");
+const {
+  Plugin, Modal, Notice, TFile, TFolder, MarkdownRenderer, MarkdownRenderChild, debounce,
+  FuzzySuggestModal, PluginSettingTab, Setting, prepareFuzzySearch, getLinkpath,
+} = require("obsidian");
 
+const DEFAULT_SETTINGS = { openInNewTab: true, remind: true, remindAt: "18:00" };
+const MEETING_DIR = "10_Work/会议纪要";
+const TEMPLATES = { knowledge: "90_System/Templates/知识笔记.md", inbox: "90_System/Templates/Inbox 速记.md", moc: "90_System/Templates/MOC.md" };
+const NOTE_KINDS = [["knowledge", "知识笔记"], ["inbox", "Inbox 速记"], ["meeting", "会议纪要"], ["moc", "MOC"]];
 const TASK_DIR = "10_Work/任务";
 const WORK_DIR = "10_Work";
 const OVERVIEW = "10_Work/任务总览.md";
@@ -268,7 +435,6 @@ const REPORTS = "80_Periodic/Reports";
 const INBOX = "00_Inbox";
 const INDEX = "90_System/笔记索引.base";
 const TODO_LIST = "90_System/任务清单.md";
-const KNOWLEDGE_TEMPLATE = "90_System/Templates/知识笔记.md";
 const ASSETS = "assets";
 const DASHBOARD = "Dashboard.md";
 const ACTIVITY_DIR = "90_System/activity";
@@ -276,6 +442,10 @@ const HEAT_WEEKS = 53;
 
 function basePath(path) {
   return path.replace(/\.md$/i, "");
+}
+
+function safeDecode(text) {
+  try { return decodeURI(text); } catch { return text; }
 }
 
 function noteTitle(path) {
@@ -309,11 +479,142 @@ class FormModal extends Modal {
   }
 }
 
+// 输入框 / 文本框下方的轻量候选列表（[[ 补全、目录选择共用）
+class InlineSuggest {
+  constructor(el, source) {
+    this.el = el;
+    this.source = source;
+    this.items = [];
+    this.index = 0;
+    const host = el.parentElement;
+    host.addClass("wj-suggest-host");
+    this.box = host.createDiv({ cls: "wj-suggest" });
+    this.box.hide();
+    el.addEventListener("input", () => this.update());
+    el.addEventListener("focus", () => this.update());
+    el.addEventListener("keydown", event => this.key(event));
+    el.addEventListener("blur", () => window.setTimeout(() => this.close(), 150));
+  }
+
+  get isOpen() {
+    return this.box.isShown();
+  }
+
+  update() {
+    const ctx = this.source.context(this.el);
+    if (!ctx) return this.close();
+    this.ctx = ctx;
+    this.items = this.source.items(ctx.query).slice(0, 8);
+    if (!this.items.length) return this.close();
+    this.index = 0;
+    this.render();
+    this.box.show();
+  }
+
+  render() {
+    this.box.empty();
+    this.items.forEach((item, i) => {
+      const row = this.box.createDiv({ cls: "wj-suggest-item" + (i === this.index ? " is-selected" : "") });
+      row.createDiv({ text: item.label });
+      if (item.note) row.createDiv({ cls: "wj-suggest-note", text: item.note });
+      row.addEventListener("mousedown", event => { event.preventDefault(); this.pick(i); });
+    });
+  }
+
+  key(event) {
+    if (!this.isOpen) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      this.index = (this.index + (event.key === "ArrowDown" ? 1 : -1) + this.items.length) % this.items.length;
+      this.render();
+    } else if ((event.key === "Enter" && !event.ctrlKey && !event.metaKey && !event.shiftKey) || event.key === "Tab") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.pick(this.index);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.close();
+    }
+  }
+
+  pick(i) {
+    const item = this.items[i];
+    if (!item) return;
+    this.source.pick(this.el, this.ctx, item);
+    this.close();
+  }
+
+  close() {
+    this.box.hide();
+  }
+}
+
+// 模糊匹配：先按名字，再按路径
+function fuzzyPick(query, list, text, note) {
+  const match = prepareFuzzySearch(query);
+  return list
+    .map(item => {
+      const a = match(text(item));
+      const b = a ? null : match(note(item));
+      const score = a ? a.score + 1 : b ? b.score : null;
+      return score === null ? null : { item, score };
+    })
+    .filter(Boolean)
+    .sort((x, y) => y.score - x.score)
+    .map(x => x.item);
+}
+
+// 在文本框里输入 [[ 弹出笔记搜索
+function linkSource(plugin, sourcePath = "") {
+  return {
+    context(el) {
+      const pos = el.selectionStart;
+      const m = /\[\[([^[\]|#\n]*)$/.exec(el.value.slice(0, pos));
+      return m ? { query: m[1], from: pos - m[1].length, to: pos } : null;
+    },
+    items(query) {
+      const files = plugin.linkableFiles();
+      const list = query.trim()
+        ? fuzzyPick(query.trim(), files, f => f.basename, f => f.path)
+        : plugin.recentNotes(8).map(r => plugin.app.vault.getAbstractFileByPath(r.path)).filter(f => f instanceof TFile);
+      return list.map(file => ({
+        label: file.basename,
+        note: file.parent?.path === "/" ? "" : file.parent?.path,
+        value: plugin.app.metadataCache.fileToLinktext(file, sourcePath, true),
+      }));
+    },
+    pick(el, ctx, item) {
+      const after = el.value.slice(ctx.to).replace(/^[^\]\n]*\]\]/, "");
+      el.value = el.value.slice(0, ctx.from) + item.value + "]]" + after;
+      const caret = ctx.from + item.value.length + 2;
+      el.setSelectionRange(caret, caret);
+      el.focus();
+    },
+  };
+}
+
+// 目录输入框：按大类 / 子目录模糊选择
+function folderSource(plugin) {
+  return {
+    context: el => ({ query: el.value.trim() }),
+    items(query) {
+      const folders = plugin.noteFolders();
+      const list = query ? fuzzyPick(query, folders, f => f.split("/").at(-1), f => f) : folders;
+      return list.map(f => ({ label: f.split("/").at(-1), note: f, value: f }));
+    },
+    pick(el, ctx, item) {
+      el.value = item.value;
+    },
+  };
+}
+
 class EntryModal extends FormModal {
-  constructor(plugin, taskPath) {
+  constructor(plugin, taskPath, kind) {
     super(plugin.app, "记一条");
     this.plugin = plugin;
     this.taskPath = taskPath;
+    this.kind = kind;
   }
 
   onOpen() {
@@ -336,26 +637,40 @@ class EntryModal extends FormModal {
     const row = form.createDiv({ cls: "wj-form-row" });
     const kind = this.field(row, "类型", "select");
     for (const k of KINDS) kind.createEl("option", { text: k, value: k });
+    if (this.kind) kind.value = this.kind;
     const date = this.field(row, "日期", "input", { type: "date", required: "" });
     date.value = today();
-    const text = this.field(form, "内容", "textarea", { rows: "3", required: "", placeholder: "做了什么 / 结果是什么。可以写 [[双链]]。Ctrl+Enter 保存" });
+    const text = this.field(form, "内容", "textarea", { rows: "3", required: "", placeholder: "做了什么 / 结果是什么。输入 [[ 搜索笔记插入双链。Ctrl+Enter 保存" });
+    new InlineSuggest(text, linkSource(plugin, DAILY + "/" + date.value + ".md"));
+    const count = form.createDiv({ cls: "wj-muted" });
+    let saved = 0;
     const actions = form.createDiv({ cls: "wj-form-actions" });
+    const again = actions.createEl("button", { text: "保存，再记一条", attr: { type: "button", title: "Ctrl+Shift+Enter" } });
     const submit = actions.createEl("button", { text: "保存", cls: "mod-cta", attr: { type: "submit" } });
-    const save = async () => {
-      submit.disabled = true;
+    const save = async keepOpen => {
+      submit.disabled = again.disabled = true;
       try {
         await plugin.capture(date.value, task.value, kind.value, text.value);
-        new Notice("已记到 " + date.value);
-        this.close();
+        saved++;
+        if (keepOpen) {
+          new Notice("已记到 " + date.value);
+          text.value = "";
+          count.setText("这次已记 " + saved + " 条，继续写下一条；写完点「保存」或按 Esc 关闭。");
+          text.focus();
+        } else {
+          new Notice("已记到 " + date.value);
+          this.close();
+        }
       } catch (error) {
         new Notice(error.message);
       } finally {
-        submit.disabled = false;
+        submit.disabled = again.disabled = false;
       }
     };
-    form.addEventListener("submit", event => { event.preventDefault(); save(); });
+    form.addEventListener("submit", event => { event.preventDefault(); save(false); });
+    again.addEventListener("click", () => save(true));
     text.addEventListener("keydown", event => {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); save(); }
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); save(event.shiftKey); }
     });
     window.setTimeout(() => text.focus(), 0);
   }
@@ -395,36 +710,133 @@ class TaskModal extends FormModal {
   }
 }
 
-class NoteModal extends FormModal {
-  constructor(plugin, task) {
-    super(plugin.app, "新建关联笔记");
+// 新建笔记：知识笔记 / Inbox 速记 / 会议纪要 / MOC
+class NewNoteModal extends FormModal {
+  constructor(plugin, kind = "knowledge", options = {}) {
+    super(plugin.app, "新建笔记");
     this.plugin = plugin;
-    this.task = task;
+    this.kind = kind;
+    this.options = options; // { task, name, body, after(file) }
   }
 
   onOpen() {
-    const { contentEl, plugin, task } = this;
+    const { contentEl, plugin, options } = this;
     this.modalEl.addClass("wj-modal");
-    contentEl.createEl("h3", { text: "新建关联笔记" });
-    contentEl.createEl("p", { cls: "wj-muted", text: "笔记会带上 task: [[" + task.name + "]]，在任务工作台的「相关笔记」里出现。" });
+    contentEl.createEl("h3", { text: options.title || "新建笔记" });
     const form = contentEl.createEl("form", { cls: "wj-form" });
-    const name = this.field(form, "笔记名", "input", { required: "", placeholder: "主题·子题" });
-    const folder = this.field(form, "放在", "select");
-    const folders = plugin.noteFolders();
-    for (const f of folders) folder.createEl("option", { text: f, value: f });
-    const preferred = task.project && folders.find(f => f === WORK_DIR + "/" + task.project);
-    folder.value = preferred || INBOX;
+
+    const kinds = form.createDiv({ cls: "wj-segment wj-kind-switch" });
+    const buttons = new Map();
+    for (const [value, label] of NOTE_KINDS) {
+      const b = kinds.createEl("button", { text: label, cls: "wj-btn", attr: { type: "button" } });
+      b.addEventListener("click", () => { this.kind = value; sync(); });
+      buttons.set(value, b);
+    }
+
+    const name = this.field(form, "名字", "input");
+    if (options.name) name.value = options.name;
+    const folderWrap = form.createDiv();
+    const folder = this.field(folderWrap, "放在（输入大类或子目录名筛选）", "input", { placeholder: "例如 PCIe、Verification、Taishan" });
+    new InlineSuggest(folder, folderSource(plugin));
+    folder.value = plugin.defaultFolder(options.task);
+    const taskWrap = form.createDiv();
+    const task = this.field(taskWrap, "关联任务（可空）", "select");
+    task.createEl("option", { text: "（不关联）", value: "" });
+    for (const t of plugin.tasks()) {
+      task.createEl("option", { text: t.name + (t.status === "进行中" ? "" : "（" + t.status + "）"), value: t.path });
+    }
+    if (options.task) task.value = options.task.path;
+    task.addEventListener("change", () => {
+      if (this.kind === "knowledge" && task.value) folder.value = plugin.defaultFolder(plugin.task(task.value));
+    });
+    const hint = form.createEl("p", { cls: "wj-muted" });
+
     const actions = form.createDiv({ cls: "wj-form-actions" });
     const submit = actions.createEl("button", { text: "创建并打开", cls: "mod-cta", attr: { type: "submit" } });
+
+    const sync = () => {
+      for (const [value, b] of buttons) b.toggleClass("is-active", value === this.kind);
+      folderWrap.toggle(this.kind === "knowledge" || this.kind === "moc");
+      taskWrap.toggle(this.kind === "knowledge" || this.kind === "meeting");
+      name.required = this.kind !== "inbox";
+      name.placeholder = {
+        knowledge: "主题·子题，例如 PCIe·LTSSM",
+        inbox: "可空，留空用时间戳",
+        meeting: "会议主题，例如 AVB 周会",
+        moc: "主题，自动加前缀 MOC·",
+      }[this.kind];
+      hint.setText({
+        knowledge: "套「知识笔记」模板，按目录自动补 topic 标签。",
+        inbox: "放进 00_Inbox，之后再整理归类。",
+        meeting: "放进 " + MEETING_DIR + "，文件名自动加日期；Action Items 写成 - [ ] … #task，会出现在关联任务的工作台待办里。",
+        moc: "套 MOC 模板，适合同一主题攒到 5 篇以后建。",
+      }[this.kind]);
+    };
+    sync();
+
     form.addEventListener("submit", event => {
       event.preventDefault();
       submit.disabled = true;
-      plugin.createRelatedNote(task, folder.value, name.value.trim())
-        .then(() => this.close())
+      plugin.createNote({
+        kind: this.kind,
+        name: name.value.trim(),
+        folder: folder.value.trim().replace(/^\/+|\/+$/g, ""),
+        task: (this.kind === "knowledge" || this.kind === "meeting") && task.value ? plugin.task(task.value) : null,
+        body: options.body,
+      })
+        .then(async file => { this.close(); if (options.after) await options.after(file); })
         .catch(error => new Notice(error.message))
         .finally(() => { submit.disabled = false; });
     });
     window.setTimeout(() => name.focus(), 0);
+  }
+}
+
+// 选一篇已有笔记（链接到任务）
+class NotePickModal extends FuzzySuggestModal {
+  constructor(plugin, exclude, onPick) {
+    super(plugin.app);
+    this.plugin = plugin;
+    this.exclude = exclude;
+    this.onPick = onPick;
+    this.setPlaceholder("搜索要关联到本任务的笔记…");
+  }
+
+  getItems() {
+    return this.plugin.linkableFiles().filter(f => !this.exclude(f.path));
+  }
+
+  getItemText(file) {
+    return file.basename + "　" + (file.parent?.path === "/" ? "" : file.parent?.path || "");
+  }
+
+  onChooseItem(file) {
+    this.plugin.run(() => this.onPick(file));
+  }
+}
+
+class ConfirmModal extends Modal {
+  constructor(app, text, confirm, resolve) {
+    super(app);
+    this.text = text;
+    this.confirm = confirm;
+    this.resolve = resolve;
+    this.answer = false;
+  }
+
+  onOpen() {
+    this.modalEl.addClass("wj-modal");
+    this.contentEl.createEl("p", { text: this.text });
+    const actions = this.contentEl.createDiv({ cls: "wj-form-actions" });
+    actions.createEl("button", { text: "取消" }).addEventListener("click", () => this.close());
+    const ok = actions.createEl("button", { text: this.confirm, cls: "mod-cta" });
+    ok.addEventListener("click", () => { this.answer = true; this.close(); });
+    window.setTimeout(() => ok.focus(), 0);
+  }
+
+  onClose() {
+    this.contentEl.empty();
+    this.resolve(this.answer);
   }
 }
 
@@ -469,6 +881,9 @@ class WorkJournal extends Plugin {
   async onload() {
     this.entryCache = new Map();
     this.pending = new Map();
+    this.data = (await this.loadData()) || {};
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, this.data.settings);
+    this.addSettingTab(new WorkJournalSettings(this));
 
     // 热力图：每台电脑写自己的 activity-<设备>.json，显示时合并（git 同步不冲突）
     let device = this.app.loadLocalStorage("work-journal-device");
@@ -504,20 +919,47 @@ class WorkJournal extends Plugin {
     this.registerEvent(this.app.workspace.on("editor-paste", (evt, editor, info) => this.onPaste(evt, editor, info)));
     this.registerEvent(this.app.workspace.on("editor-drop", (evt, editor, info) => this.onDrop(evt, editor, info)));
 
-    this.registerEvent(this.app.metadataCache.on("changed", () => this.refresh()));
+    this.registerEvent(this.app.metadataCache.on("changed", file => { this.syncTaskEnd(file); this.refresh(); }));
     this.registerEvent(this.app.vault.on("create", () => this.refresh()));
     this.registerEvent(this.app.vault.on("rename", () => this.refresh()));
     this.registerEvent(this.app.vault.on("delete", () => this.refresh()));
 
+    // 外部链接（JIRA / Gerrit / GitLab / GitHub）显示成短标签
+    this.registerMarkdownPostProcessor(el => this.shortenLinks(el));
+
+    // 随手记一行转成笔记：Daily 里右键
+    this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => {
+      const jot = this.jotAt(editor, info?.file);
+      if (!jot) return;
+      menu.addItem(item => item.setTitle("随手记转笔记…").setIcon("file-plus-2").onClick(() => this.convertJot(jot)));
+    }));
+
+    this.patchLinkOpening();
+
     this.app.workspace.onLayoutReady(() => {
       this.run(() => this.daily(today()));
       this.refresh();
+      this.checkReminder();
+      this.registerInterval(window.setInterval(() => this.checkReminder(), 60 * 1000));
     });
 
     this.addRibbonIcon("pencil-line", "记一条工作", () => new EntryModal(this, this.activeTask()).open());
 
     this.command("quick-entry", "记一条工作", () => new EntryModal(this, this.activeTask()).open());
     this.command("new-task", "新建任务", () => new TaskModal(this).open());
+    this.command("new-note", "新建笔记…", () => new NewNoteModal(this, "knowledge").open());
+    for (const [kind, label] of NOTE_KINDS) {
+      this.command("new-note-" + kind, "新建" + (/^[A-Za-z]/.test(label) ? " " : "") + label, () => new NewNoteModal(this, kind).open());
+    }
+    this.addCommand({
+      id: "jot-to-note",
+      name: "随手记转笔记（当前行）",
+      editorCheckCallback: (checking, editor, info) => {
+        const jot = this.jotAt(editor, info?.file);
+        if (checking) return !!jot;
+        if (jot) this.convertJot(jot);
+      },
+    });
     this.command("open-today", "打开今日日志", async () => this.open(await this.daily(today())));
     this.command("open-overview", "打开任务总览", async () => this.open(await this.overview()));
     this.command("open-dashboard", "打开 Dashboard", async () => {
@@ -542,6 +984,231 @@ class WorkJournal extends Plugin {
       console.error(error);
       new Notice(error.message);
     });
+  }
+
+  async saveSettings() {
+    this.data.settings = this.settings;
+    await this.saveData(this.data);
+    this.refresh();
+  }
+
+  confirm(text, label = "确定") {
+    return new Promise(resolve => new ConfirmModal(this.app, text, label, resolve).open());
+  }
+
+  // ------------------------------------------------------------ 单击链接：已打开就切换，否则新标签页
+
+  findLeaf(path) {
+    let found = null;
+    this.app.workspace.iterateRootLeaves(leaf => {
+      if (!found && leaf.getViewState()?.state?.file === path) found = leaf;
+    });
+    return found;
+  }
+
+  reuseEmpty() {
+    return this.app.workspace.getMostRecentLeaf?.()?.view?.getViewType?.() === "empty";
+  }
+
+  patchLinkOpening() {
+    const plugin = this;
+    const workspace = this.app.workspace;
+    const original = workspace.openLinkText;
+    const patched = function (linktext, sourcePath, newLeaf, openViewState) {
+      try {
+        if (!newLeaf && plugin.settings.openInNewTab && typeof linktext === "string") {
+          const path = getLinkpath(linktext);
+          const dest = path ? plugin.app.metadataCache.getFirstLinkpathDest(path, sourcePath || "") : null;
+          // 页内跳转（#标题、链接到自己）保持原样
+          if (path && !(dest && dest.path === sourcePath)) {
+            const leaf = dest && plugin.findLeaf(dest.path);
+            if (leaf) {
+              workspace.setActiveLeaf(leaf, { focus: true });
+              if (linktext.includes("#")) return original.call(this, linktext, sourcePath, false, openViewState);
+              return Promise.resolve();
+            }
+            if (!plugin.reuseEmpty()) newLeaf = "tab";
+          }
+        }
+      } catch (error) {
+        console.error("Work Journal link open", error);
+      }
+      return original.call(this, linktext, sourcePath, newLeaf, openViewState);
+    };
+    workspace.openLinkText = patched;
+    this.register(() => { if (workspace.openLinkText === patched) workspace.openLinkText = original; });
+  }
+
+  // ------------------------------------------------------------ 漏记提醒
+
+  async missingToday() {
+    const key = today();
+    const hit = new Set((await this.entries(key, key)).map(row => row.taskPath));
+    return this.tasks().filter(t => t.status === "进行中" && !hit.has(t.path));
+  }
+
+  async checkReminder() {
+    if (!this.settings.remind) return;
+    const now = new Date();
+    const key = dateKey(now);
+    if (!reminderDue(now, this.settings.remindAt)) return;
+    if (this.app.loadLocalStorage("work-journal-reminded") === key) return;
+    this.app.saveLocalStorage("work-journal-reminded", key);
+    this.refresh();
+    const missing = await this.missingToday();
+    if (!missing.length) return;
+    const fragment = createFragment(f => {
+      f.createDiv({ text: "今天还没记：" + missing.map(t => t.name).join("、") });
+      const b = f.createEl("button", { text: "记一条", cls: "mod-cta wj-notice-btn" });
+      b.addEventListener("click", () => new EntryModal(this, missing[0].path).open());
+    });
+    new Notice(fragment, 60 * 1000);
+  }
+
+  // ------------------------------------------------------------ 看板拖动改状态后补 end
+
+  syncTaskEnd(file) {
+    if (!(file instanceof TFile) || !file.path.startsWith(TASK_DIR + "/")) return;
+    const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+    if (!fm || fm.type !== "task" || fm.status !== "已完成" || fm.end) return;
+    this.run(() => this.app.fileManager.processFrontMatter(file, f => { if (!f.end) f.end = today(); }));
+  }
+
+  // ------------------------------------------------------------ 外部链接短标签
+
+  shortenLinks(el) {
+    for (const a of el.querySelectorAll("a.external-link")) {
+      const href = a.getAttribute("href");
+      const text = a.textContent.trim();
+      if (!href || (text !== href && text !== safeDecode(href))) continue;
+      const short = shortLinkLabel(href);
+      if (!short) continue;
+      a.setText(short.label);
+      a.addClass("wj-ref", "wj-ref-" + short.kind);
+      a.setAttr("title", href);
+    }
+  }
+
+  // ------------------------------------------------------------ 随手记转笔记
+
+  jotAt(editor, file) {
+    if (!(file instanceof TFile) || !file.path.startsWith(DAILY + "/")) return null;
+    const line = editor.getCursor().line;
+    const raw = editor.getLine(line);
+    if (!/^\s*(?:[-*+]|\d+[.)])\s+\S/.test(raw) || /｜(进展|成果|阻塞|下一步)｜/.test(raw)) return null;
+    const text = jotText(raw);
+    if (!text || /^!?\[\[[^\]]+\]\]$/.test(text)) return null;
+    return { file, line, raw, text };
+  }
+
+  convertJot(jot) {
+    new NewNoteModal(this, "inbox", {
+      title: "随手记转笔记",
+      name: noteNameFromText(jot.text),
+      body: jot.text,
+      after: async note => {
+        const link = this.app.fileManager.generateMarkdownLink(note, jot.file.path);
+        let changed = false;
+        await this.app.vault.process(jot.file, content => {
+          const newline = content.includes("\r\n") ? "\r\n" : "\n";
+          const lines = content.split(/\r?\n/);
+          if (lines[jot.line] !== jot.raw) return content;
+          lines[jot.line] = /^\s*/.exec(jot.raw)[0] + "- " + link;
+          changed = true;
+          return lines.join(newline);
+        });
+        if (!changed) new Notice("笔记已建好，但 Daily 那一行刚被改过，没有替换成链接");
+      },
+    }).open();
+  }
+
+  // ------------------------------------------------------------ 笔记
+
+  linkableFiles() {
+    return this.app.vault.getMarkdownFiles().filter(f => !/^(90_System\/Templates|99_Archive)\//.test(f.path));
+  }
+
+  recentNotes(limit) {
+    const keep = path => {
+      if (path === DASHBOARD || path === OVERVIEW || path.startsWith(DAILY + "/") || path.startsWith("90_System/Templates/")) return false;
+      return this.app.vault.getAbstractFileByPath(path) instanceof TFile;
+    };
+    return recentFromActivity([this.activity, this.otherActivity], limit, keep);
+  }
+
+  defaultFolder(task) {
+    const folders = this.noteFolders();
+    if (task?.project && folders.includes(WORK_DIR + "/" + task.project)) return WORK_DIR + "/" + task.project;
+    const last = this.app.loadLocalStorage("work-journal-last-folder");
+    if (last && folders.includes(last)) return last;
+    const active = this.app.workspace.getActiveFile()?.parent?.path;
+    if (active && folders.includes(active)) return active;
+    return INBOX;
+  }
+
+  async addTaskLink(file, task) {
+    const link = this.linkFor(task);
+    await this.app.fileManager.processFrontMatter(file, fm => { fm.task = appendValue(fm.task, link); });
+  }
+
+  async createNote({ kind, name, folder, task, body }) {
+    const now = new Date();
+    const date = dateKey(now);
+    if (kind === "inbox") { folder = INBOX; name = name || stamp(now).slice(0, 12); }
+    else if (kind === "meeting") { folder = MEETING_DIR; name = date + "·" + (name || "会议"); }
+    else if (kind === "moc" && name && !/^MOC/i.test(name)) name = "MOC·" + name;
+    if (invalidName(name)) throw new Error("名字不能为空，也不能包含 \\ / : * ? \" < > | # ^ [ ]");
+    folder = folder || INBOX;
+    if (folder.split("/").some(part => !part || part.startsWith(".") || part === "..")) throw new Error("目录无效：" + folder);
+    const path = folder + "/" + name + ".md";
+    if (this.app.vault.getAbstractFileByPath(path)) throw new Error("同名笔记已存在：" + path);
+    await this.folder(folder);
+
+    const type = { knowledge: "knowledge", inbox: "inbox", meeting: "meeting", moc: "moc" }[kind];
+    let file = null;
+    if (kind === "meeting") {
+      file = await this.app.vault.create(path, meetingContent({ date, title: name.slice(11), task: task ? this.linkFor(task) : "", project: task?.project }));
+    } else {
+      const templater = this.app.plugins?.plugins?.["templater-obsidian"]?.templater;
+      const template = this.app.vault.getAbstractFileByPath(TEMPLATES[kind]);
+      if (templater?.create_new_note_from_template && template instanceof TFile) {
+        try {
+          file = await templater.create_new_note_from_template(template, this.app.vault.getAbstractFileByPath(folder), name, false);
+        } catch (error) {
+          console.error("Templater 创建失败，改用内置模板", error);
+        }
+      }
+      if (!(file instanceof TFile)) {
+        const existing = this.app.vault.getAbstractFileByPath(path);
+        const cursor = "<% tp.file.cursor() %>";
+        const fallback = {
+          knowledge: "---\ntype: knowledge\ncreated: " + date + "\ntags: []\n---\n> [!abstract] 要点\n> " + cursor + "\n",
+          inbox: "---\ntype: inbox\ncreated: " + date + "\n---\n" + cursor + "\n",
+          moc: "---\ntype: moc\ncreated: " + date + "\ntags: []\n---\n> [!abstract] 范围\n> " + cursor + "\n\n## 入口\n\n- \n",
+        }[kind];
+        file = existing instanceof TFile ? existing : await this.app.vault.create(path, fallback);
+      }
+    }
+    await this.app.fileManager.processFrontMatter(file, fm => {
+      fm.type = fm.type || type;
+      fm.created = fm.created || date;
+      if (task && kind !== "meeting") fm.task = appendValue(fm.task, this.linkFor(task));
+    });
+    let cursor = null;
+    await this.app.vault.process(file, content => {
+      const taken = takeCursorMarker(content);
+      cursor = taken.cursor;
+      return body ? taken.content.replace(/\n*$/, "\n") + "\n" + body + "\n" : taken.content;
+    });
+    if (kind === "knowledge" || kind === "moc") this.app.saveLocalStorage("work-journal-last-folder", folder);
+    const leaf = await this.open(file);
+    const editor = leaf?.view?.editor;
+    if (editor) {
+      if (cursor) editor.setCursor(cursor);
+      editor.focus();
+    }
+    new Notice("已创建：" + path);
+    return file;
   }
 
   // ------------------------------------------------------------ 热力图数据
@@ -608,8 +1275,19 @@ class WorkJournal extends Plugin {
     }
   }
 
-  open(file, newLeaf = false) {
-    return this.app.workspace.getLeaf(newLeaf).openFile(file);
+  // 打开笔记：设置开启时，已打开就切换过去，否则新标签页
+  async open(file, newLeaf = false) {
+    if (!newLeaf && this.settings.openInNewTab) {
+      const existing = this.findLeaf(file.path);
+      if (existing) {
+        this.app.workspace.setActiveLeaf(existing, { focus: true });
+        return existing;
+      }
+      if (!this.reuseEmpty()) newLeaf = "tab";
+    }
+    const leaf = this.app.workspace.getLeaf(newLeaf);
+    await leaf.openFile(file);
+    return leaf;
   }
 
   openPath(path, from, event) {
@@ -645,7 +1323,7 @@ class WorkJournal extends Plugin {
           path: file.path, file, name: file.basename,
           status: STATUSES.includes(str(fm.status)) ? str(fm.status) : "进行中",
           project: str(fm.project), start: str(fm.start) || dateKey(new Date(file.stat.ctime)),
-          due: str(fm.due), end: str(fm.end),
+          due: str(fm.due), end: str(fm.status) === "已完成" ? str(fm.end) : "",
         };
       })
       .filter(Boolean)
@@ -710,29 +1388,6 @@ class WorkJournal extends Plugin {
     if (this.trackEdit(today(), file.path)) this.flushActivity();
   }
 
-  async createRelatedNote(task, folder, name) {
-    if (invalidName(name)) throw new Error("笔记名不能为空，也不能包含 \\ / : * ? \" < > | # ^ [ ]");
-    const path = folder + "/" + name + ".md";
-    if (this.app.vault.getAbstractFileByPath(path)) throw new Error("同名笔记已存在");
-    let file;
-    const templater = this.app.plugins?.plugins?.["templater-obsidian"]?.templater;
-    const template = this.app.vault.getAbstractFileByPath(KNOWLEDGE_TEMPLATE);
-    if (templater?.create_new_note_from_template && template instanceof TFile) {
-      const parent = this.app.vault.getAbstractFileByPath(folder);
-      file = await templater.create_new_note_from_template(template, parent, name, false);
-    }
-    if (!(file instanceof TFile)) {
-      file = await this.app.vault.create(path, "---\ntype: knowledge\ncreated: " + today() + "\n---\n> [!abstract] 要点\n> \n");
-    }
-    await this.app.fileManager.processFrontMatter(file, fm => {
-      const link = this.linkFor(task);
-      const current = Array.isArray(fm.task) ? fm.task : fm.task ? [fm.task] : [];
-      if (!current.includes(link)) current.push(link);
-      fm.task = current;
-    });
-    await this.open(file, true);
-  }
-
   // ------------------------------------------------------------ 日志与待办数据
 
   dailyFiles(start, end) {
@@ -779,6 +1434,26 @@ class WorkJournal extends Plugin {
     return out;
   }
 
+  // 任务笔记里的里程碑：带 #milestone 的复选框（含已完成）
+  async milestones(task) {
+    const content = await this.app.vault.cachedRead(task.file);
+    return content.split(/\r?\n/).map(parseTodo).filter(todo => todo && todo.isMilestone);
+  }
+
+  async resolveBlocker(row) {
+    let changed = false;
+    await this.app.vault.process(row.file, content => {
+      const newline = content.includes("\r\n") ? "\r\n" : "\n";
+      const lines = content.split(/\r?\n/);
+      if (lines[row.line] !== row.raw) return content;
+      lines[row.line] = resolveEntryLine(row.raw, today());
+      changed = true;
+      return lines.join(newline);
+    });
+    if (!changed) new Notice("这条记录刚被修改过，请刷新后再试");
+    else new Notice("已标记为解决");
+  }
+
   async completeTodo(todo) {
     let changed = false;
     await this.app.vault.process(todo.file, content => {
@@ -817,11 +1492,23 @@ class WorkJournal extends Plugin {
   async report(period, date = new Date()) {
     const [start, end] = periodRange(date, period);
     const name = reportName(period, date);
-    const content = "---\ntype: report\nperiod: " + period + "\nstart: " + start + "\nend: " + end + "\n---\n" +
-      "> [!note] 覆盖 " + start + " ~ " + end + "。下方「自动汇总」随日志实时更新，对外结论写在「汇报稿」。\n\n" +
+    const content = "---\ntype: report\nperiod: " + period + "\nstart: " + start + "\nend: " + end + "\ncssclasses:\n  - wj-wide\n---\n" +
+      "> [!note] 覆盖 " + start + " ~ " + end + "。下方「自动汇总」随日志实时更新；点「生成草稿」把汇总压缩进「汇报稿」，再按需删改。\n\n" +
       "## 汇报稿\n\n- \n\n## 自动汇总\n\n```work-journal\n" +
       JSON.stringify({ view: "report", start, end, title: name }) + "\n```\n";
     await this.open(await this.ensure(REPORTS + "/" + name + ".md", content));
+  }
+
+  // 「生成草稿」：按任务压缩写进「## 汇报稿」，已有内容先确认
+  async fillDraft(path, groups) {
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (!(file instanceof TFile)) throw new Error("找不到报告笔记：" + path);
+    const draft = reportDraft(groups);
+    if (!draft) { new Notice("这个周期还没有可汇总的记录"); return; }
+    const current = sectionBody(await this.app.vault.read(file), "汇报稿");
+    if (current && current !== "-" && !(await this.confirm("「汇报稿」里已经有内容，用新草稿覆盖吗？", "覆盖"))) return;
+    await this.app.vault.process(file, content => replaceSection(content, "汇报稿", draft));
+    new Notice("草稿已写入「汇报稿」");
   }
 
   // ------------------------------------------------------------ 视图挂载
@@ -899,6 +1586,7 @@ class WorkJournal extends Plugin {
   async renderText(parent, text, sourcePath, component) {
     const span = parent.createSpan({ cls: "wj-md" });
     await MarkdownRenderer.render(this.app, text, span, sourcePath, component);
+    this.shortenLinks(span);
     const p = span.querySelector("p");
     if (p && span.childElementCount === 1) span.replaceChildren(...p.childNodes);
     return span;
@@ -935,20 +1623,49 @@ class WorkJournal extends Plugin {
     const lastByTask = new Map();
     for (const row of allEntries) if (!lastByTask.has(row.taskPath) || lastByTask.get(row.taskPath) < row.day) lastByTask.set(row.taskPath, row.day);
     const todos = await this.todos();
+    const blockers = allEntries.filter(row => row.kind === "阻塞" && !row.resolved);
+    const weekRows = allEntries.filter(r => r.day >= weekStart && r.day <= weekEnd);
 
-    // 1. 顶部
+    // 1. 顶部：日期 + 本周统计 + 按钮
     const head = root.createDiv({ cls: "wj-hero" });
     const title = head.createDiv({ cls: "wj-hero-title" });
     title.createDiv({ cls: "wj-hero-date", text: chineseDate(now) });
     const [, week] = isoWeek(now);
     const todayRows = allEntries.filter(r => r.day === todayKey).length;
-    title.createDiv({ cls: "wj-muted", text: "第 " + week + " 周 · 今天已记 " + todayRows + " 条" });
+    const stats = title.createDiv({ cls: "wj-weekstats" });
+    stats.createSpan({ text: "第 " + week + " 周 · 本周" });
+    const stat = (value, label) => {
+      const s = stats.createSpan({ cls: "wj-weekstat" });
+      s.createSpan({ cls: "wj-weekstat-value", text: String(value) });
+      s.createSpan({ text: label });
+    };
+    stat(new Set(weekRows.map(r => r.day)).size, "天有记录");
+    stat(weekRows.length, "条记录");
+    stat(new Set(weekRows.filter(r => r.taskPath !== MISC).map(r => r.taskPath)).size, "个任务");
+    stats.createSpan({ cls: "wj-weekstat-today", text: "今天已记 " + todayRows + " 条" });
     const actions = head.createDiv({ cls: "wj-hero-actions" });
     this.button(actions, "记一条", () => new EntryModal(this).open(), "mod-cta");
     this.button(actions, "新建任务", () => new TaskModal(this).open());
+    this.button(actions, "新建笔记", () => new NewNoteModal(this, "knowledge").open());
     this.button(actions, "今日日志", async () => this.open(await this.daily(todayKey)));
 
-    // 2. 进行中的任务
+    // 2. 漏记提醒（工作日到点后才出现）
+    if (this.settings.remind && reminderDue(now, this.settings.remindAt)) {
+      const recorded = new Set(allEntries.filter(r => r.day === todayKey).map(r => r.taskPath));
+      const missing = tasks.filter(t => t.status === "进行中" && !recorded.has(t.path));
+      if (missing.length) {
+        const bar = root.createDiv({ cls: "wj-remind" });
+        const text = bar.createDiv({ cls: "wj-remind-text" });
+        text.createSpan({ text: "今天还没记：" });
+        missing.forEach((t, i) => {
+          if (i) text.createSpan({ text: "、" });
+          this.link(text, t.path, t.name, from);
+        });
+        this.button(bar, "记一条", () => new EntryModal(this, missing[0].path).open(), "mod-cta");
+      }
+    }
+
+    // 3. 进行中的任务
     const active = tasks.filter(t => t.status === "进行中");
     const section = root.createDiv({ cls: "wj-section" });
     const sectionHead = section.createDiv({ cls: "wj-section-head" });
@@ -959,37 +1676,40 @@ class WorkJournal extends Plugin {
       empty.createDiv({ text: "还没有进行中的任务。接到新任务时点「新建任务」，之后每天在 Dashboard 点「记一条」。" });
     } else {
       const grid = section.createDiv({ cls: "wj-task-grid" });
-      for (const task of active.slice(0, 6)) {
-        const openTodos = todos.filter(t => t.file.path === task.path).length;
-        const card = this.card(grid, null, "wj-task-card");
+      for (const task of active.slice(0, 8)) {
+        const related = new Set(this.relatedNotes(task));
+        const openTodos = todos.filter(t => t.file.path === task.path || related.has(t.file.path)).length;
+        const blocked = blockers.filter(b => b.taskPath === task.path).length;
+        const card = this.card(grid, null, "wj-task-card" + (blocked ? " wj-task-blocked" : ""));
         card.addEventListener("click", event => this.run(() => this.openPath(task.path, from, event)));
         const top = card.createDiv({ cls: "wj-task-card-top" });
         top.createDiv({ cls: "wj-task-name", text: task.name });
         if (task.project) this.chip(top, task.project, "wj-chip-project");
-        const stats = card.createDiv({ cls: "wj-task-stats" });
+        const statsRow = card.createDiv({ cls: "wj-task-stats" });
         const days = diffDays(task.start, todayKey);
-        const stat = (label, value, cls = "") => {
-          const s = stats.createDiv({ cls: "wj-stat " + cls });
+        const item = (label, value, cls = "") => {
+          const s = statsRow.createDiv({ cls: "wj-stat " + cls });
           s.createDiv({ cls: "wj-stat-value", text: value });
           s.createDiv({ cls: "wj-stat-label", text: label });
         };
-        stat("已进行", days === null ? "—" : Math.max(days, 0) + 1 + " 天");
+        item("已进行", days === null ? "—" : Math.max(days, 0) + 1 + " 天");
         const last = lastByTask.get(task.path);
         const stale = last ? diffDays(last, todayKey) >= 3 : true;
-        stat("最后更新", last ? relativeDay(last, todayKey) : "暂无", stale ? "wj-stale" : "");
-        stat("待办", String(openTodos));
+        item("最后更新", last ? relativeDay(last, todayKey) : "暂无", stale ? "wj-stale" : "");
+        item("待办", String(openTodos));
+        const foot = card.createDiv({ cls: "wj-task-foot" });
+        if (blocked) this.chip(foot, "阻塞 " + blocked, "wj-chip-danger");
         if (task.due) {
           const left = diffDays(todayKey, task.due);
-          card.createDiv({ cls: "wj-task-due " + (left < 0 ? "wj-danger" : left <= 3 ? "wj-warn" : ""), text: left < 0 ? "已逾期 " + -left + " 天" : left === 0 ? "今天截止" : "距截止 " + left + " 天" });
+          foot.createSpan({ cls: "wj-task-due " + (left < 0 ? "wj-danger" : left <= 3 ? "wj-warn" : ""), text: left < 0 ? "已逾期 " + -left + " 天" : left === 0 ? "今天截止" : "距截止 " + left + " 天" });
         }
       }
-      if (active.length > 6) this.link(section, OVERVIEW, "还有 " + (active.length - 6) + " 个任务 →", from, "wj-muted-link");
+      if (active.length > 8) this.link(section, OVERVIEW, "还有 " + (active.length - 8) + " 个任务 →", from, "wj-muted-link");
     }
 
-    // 3. 两栏：本周记录 / 待办
-    const cols = root.createDiv({ cls: "wj-cols" });
+    // 4. 三栏：本周记录 / 待办 / 阻塞 + 最近编辑
+    const cols = root.createDiv({ cls: "wj-cols3" });
     const weekCard = this.card(cols, "本周记录");
-    const weekRows = allEntries.filter(r => r.day >= weekStart && r.day <= weekEnd);
     const byDay = new Map();
     for (const row of weekRows) {
       if (!byDay.has(row.day)) byDay.set(row.day, []);
@@ -1018,7 +1738,23 @@ class WorkJournal extends Plugin {
     if (picked.length > 8) todoCard.createDiv({ cls: "wj-muted", text: "还有 " + (picked.length - 8) + " 条，见任务清单" });
     this.link(todoCard.createDiv({ cls: "wj-card-foot" }), TODO_LIST, "任务清单 →", from, "wj-muted-link");
 
-    // 4. 底部小链接 + 热力图
+    const side = cols.createDiv({ cls: "wj-side" });
+    const blockCard = this.card(side, "未解决阻塞", blockers.length ? "wj-block-card" : "");
+    if (!blockers.length) blockCard.createDiv({ cls: "wj-muted", text: "没有未解决的阻塞 ✓" });
+    for (const row of [...blockers].sort((a, b) => a.day.localeCompare(b.day)).slice(0, 6)) await this.blockerRow(blockCard, row, from, component, todayKey);
+    if (blockers.length > 6) blockCard.createDiv({ cls: "wj-muted", text: "还有 " + (blockers.length - 6) + " 条，见各任务工作台" });
+
+    const recentCard = this.card(side, "最近编辑");
+    const recent = this.recentNotes(5);
+    if (!recent.length) recentCard.createDiv({ cls: "wj-muted", text: "在编辑器里改过的笔记会出现在这里。" });
+    const list = recentCard.createDiv({ cls: "wj-note-list" });
+    for (const r of recent) {
+      const row = list.createDiv({ cls: "wj-note" });
+      this.link(row, r.path, noteTitle(r.path), from);
+      row.createSpan({ cls: "wj-muted", text: relativeDay(r.day, todayKey) });
+    }
+
+    // 5. 底部小链接 + 热力图
     const foot = root.createDiv({ cls: "wj-footlinks" });
     this.link(foot, OVERVIEW, "任务总览", from);
     const weekly = foot.createEl("a", { text: "本周周报", cls: "internal-link" });
@@ -1041,14 +1777,31 @@ class WorkJournal extends Plugin {
     this.drawHeatmap(heat);
   }
 
+  async blockerRow(parent, row, from, component, todayKey) {
+    const line = parent.createDiv({ cls: "wj-blocker" });
+    const body = line.createDiv({ cls: "wj-blocker-body" });
+    await this.renderText(body, row.text, row.file.path, component);
+    const meta = body.createDiv({ cls: "wj-todo-meta" });
+    if (row.taskPath === MISC) this.chip(meta, MISC, "wj-chip-misc");
+    else this.link(meta, row.taskPath, noteTitle(row.taskPath), from, "wj-muted-link");
+    const age = diffDays(row.day, todayKey);
+    this.chip(meta, age ? "已卡 " + age + " 天" : "今天", age >= 3 ? "wj-chip-danger" : "");
+    this.button(line, "已解决", () => this.resolveBlocker(row), "wj-btn-small");
+    return line;
+  }
+
   async entryLine(parent, row, from, component, showTask) {
-    const line = parent.createDiv({ cls: "wj-entry" });
+    const line = parent.createDiv({ cls: "wj-entry" + (row.resolved ? " wj-entry-resolved" : "") });
     this.kindChip(line, row.kind);
     if (showTask) {
       if (row.taskPath === MISC) this.chip(line, MISC, "wj-chip-misc");
       else this.link(line, row.taskPath, noteTitle(row.taskPath), from, "wj-entry-task");
     }
     await this.renderText(line, row.text, row.file.path, component);
+    if (row.kind === "阻塞") {
+      if (row.resolved) this.chip(line, "已解决 " + row.resolved.slice(5), "wj-chip-ok");
+      else this.button(line, "已解决", () => this.resolveBlocker(row), "wj-btn-small");
+    }
     return line;
   }
 
@@ -1066,6 +1819,8 @@ class WorkJournal extends Plugin {
     const ownTodos = await this.todos(file => file.path === task.path);
     const related = this.relatedNotes(task);
     const relatedTodos = await this.todos(file => related.includes(file.path));
+    const milestones = await this.milestones(task);
+    const blockers = rows.filter(r => r.kind === "阻塞" && !r.resolved);
 
     // 状态条
     const bar = root.createDiv({ cls: "wj-statusbar" });
@@ -1090,14 +1845,21 @@ class WorkJournal extends Plugin {
     item("已进行", days === null ? "—" : Math.max(days, 0) + 1 + " 天");
     item("最后更新", last ? relativeDay(last, todayKey) : "暂无");
     item("记录", rows.length + " 条 / " + new Set(rows.map(r => r.day)).size + " 天");
+    if (blockers.length) item("未解决阻塞", String(blockers.length), "wj-danger");
     const actions = bar.createDiv({ cls: "wj-statusbar-actions" });
     this.button(actions, "记一条进展", () => new EntryModal(this, task.path).open(), "mod-cta");
+    this.button(actions, "会议纪要", () => new NewNoteModal(this, "meeting", { task }).open());
     if (task.status !== "已完成") this.button(actions, "标记完成", () => this.setStatus(task, "已完成"));
 
     const cols = root.createDiv({ cls: "wj-cols wj-cols-task" });
 
-    // 每日进展
-    const progress = this.card(cols, "每日进展");
+    // 左栏：未解决阻塞 + 每日进展
+    const main = cols.createDiv({ cls: "wj-side" });
+    if (blockers.length) {
+      const blockCard = this.card(main, "未解决阻塞", "wj-block-card");
+      for (const row of [...blockers].reverse()) await this.blockerRow(blockCard, row, from, component, todayKey);
+    }
+    const progress = this.card(main, "每日进展");
     if (!rows.length) progress.createDiv({ cls: "wj-muted", text: "还没有记录。点「记一条进展」，或在 Daily 的「工作记录」里写一行 - [[" + task.name + "]]｜进展｜…" });
     const byDay = new Map();
     for (const row of rows) {
@@ -1115,27 +1877,47 @@ class WorkJournal extends Plugin {
       for (const row of list) await this.entryLine(details, row, from, component, false);
     }
 
-    // 右栏：待办 + 相关笔记
+    // 右栏：里程碑 + 待办 + 相关笔记
     const side = cols.createDiv({ cls: "wj-side" });
+    if (milestones.length) {
+      const msCard = this.card(side, "里程碑");
+      for (const ms of [...milestones].sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"))) {
+        const row = msCard.createDiv({ cls: "wj-milestone" + (ms.done ? " is-done" : "") });
+        row.createSpan({ cls: "wj-diamond" + (ms.done ? " is-done" : "") });
+        row.createSpan({ cls: "wj-milestone-text", text: ms.text || "（未命名）" });
+        const late = !ms.done && ms.due && ms.due < todayKey;
+        row.createSpan({ cls: "wj-muted" + (late ? " wj-danger" : ""), text: ms.done ? "完成 " + (ms.doneOn || "").slice(5) : ms.due ? (late ? "逾期 " : "") + ms.due.slice(5) : "日期待定" });
+      }
+    }
+
     const todoCard = this.card(side, "待办");
     const ownCount = ownTodos.length;
     todoCard.createDiv({ cls: "wj-muted", text: ownCount ? "本页「待办」小节还有 " + ownCount + " 条未完成。" : "本页「待办」小节已清空。" });
     if (relatedTodos.length) {
-      todoCard.createDiv({ cls: "wj-subtitle", text: "关联笔记里的待办" });
+      todoCard.createDiv({ cls: "wj-subtitle", text: "会议纪要 / 关联笔记里的待办" });
       for (const todo of relatedTodos.slice(0, 12)) this.todoRow(todoCard, todo, from);
     }
 
     const notes = this.card(side, "相关笔记");
-    if (!related.length) notes.createDiv({ cls: "wj-muted", text: "给笔记加属性 task: \"[[" + task.name + "]]\"，或在笔记里链接到本任务，就会出现在这里。" });
+    if (!related.length) notes.createDiv({ cls: "wj-muted", text: "新建关联笔记、链接已有笔记，或在笔记里链接到本任务，就会出现在这里。" });
     const list = notes.createDiv({ cls: "wj-note-list" });
     for (const path of related) {
       const row = list.createDiv({ cls: "wj-note" });
       this.link(row, path, noteTitle(path), from);
       row.createSpan({ cls: "wj-muted", text: path.split("/").slice(0, -1).join("/") });
     }
-    this.button(notes, "＋ 新建关联笔记", () => new NoteModal(this, task).open(), "wj-btn-ghost");
+    const noteActions = notes.createDiv({ cls: "wj-note-actions" });
+    this.button(noteActions, "＋ 新建关联笔记", () => new NewNoteModal(this, "knowledge", { task }).open(), "wj-btn-ghost");
+    this.button(noteActions, "🔗 链接已有笔记", () => {
+      const skip = new Set(related);
+      const exclude = path => skip.has(path) || path === task.path || path.startsWith(TASK_DIR + "/") || path.startsWith(DAILY + "/") ||
+        path.startsWith(REPORTS + "/") || path === DASHBOARD || path === OVERVIEW;
+      new NotePickModal(this, exclude, async file => {
+        await this.addTaskLink(file, task);
+        new Notice("已关联：" + file.basename);
+      }).open();
+    }, "wj-btn-ghost");
   }
-
   // ------------------------------------------------------------ 任务总览（甘特图）
 
   async drawOverview(root, from, component, state, rerender) {
@@ -1183,9 +1965,22 @@ class WorkJournal extends Plugin {
       if (!days.has(row.day)) days.set(row.day, []);
       days.get(row.day).push(row);
     }
+    // 截止日 + 里程碑（#milestone 📅）画成菱形
+    const marks = new Map();
+    for (const t of tasks) {
+      const map = new Map();
+      const add = (day, mark) => {
+        if (!day || day < start || day > end) return;
+        if (!map.has(day)) map.set(day, []);
+        map.get(day).push(mark);
+      };
+      if (t.due) add(t.due, { type: "due", done: t.status === "已完成", text: "截止" });
+      for (const ms of await this.milestones(t)) if (ms.due) add(ms.due, { type: "ms", done: ms.done, text: "里程碑：" + (ms.text || "") + (ms.done ? "（已完成）" : "") });
+      if (map.size) marks.set(t.path, map);
+    }
     const visible = tasks.filter(t => {
       const tEnd = t.end || (t.status === "已完成" ? t.start : todayKey);
-      return (t.start <= end && tEnd >= start) || byTask.has(t.path);
+      return (t.start <= end && tEnd >= start) || byTask.has(t.path) || marks.has(t.path);
     }).sort((a, b) => a.start.localeCompare(b.start));
 
     root.createDiv({ cls: "wj-muted wj-range-note", text: start + " ~ " + end + " · " + visible.length + " 个任务 · " + new Set(rows.map(r => r.day)).size + " 天有记录 · " + rows.length + " 条记录" });
@@ -1218,7 +2013,7 @@ class WorkJournal extends Plugin {
       h.style.gridRow = "2";
     });
 
-    const drawRow = (label, path, spanStart, spanEnd, dayMap, cls) => {
+    const drawRow = (label, path, spanStart, spanEnd, dayMap, cls, markMap) => {
       const name = grid.createDiv({ cls: "wj-g-name " + cls });
       if (path) this.link(name, path, label, from);
       else name.setText(label);
@@ -1232,15 +2027,22 @@ class WorkJournal extends Plugin {
         if (inSpan) classes.push("wj-g-span");
         if (hits) classes.push("wj-g-hit", "wj-g-hit-" + Math.min(hits.length, 3));
         const c = grid.createDiv({ cls: classes.join(" ") });
+        const dayMarks = markMap?.get(day) || [];
+        const tips = dayMarks.map(m => "◆ " + m.text);
+        for (const m of dayMarks.slice(0, 1)) {
+          const overdue = m.type === "due" && !m.done && day < todayKey;
+          c.createSpan({ cls: "wj-g-mark wj-g-mark-" + m.type + (m.done ? " is-done" : "") + (overdue ? " is-late" : "") });
+        }
         if (hits) {
-          c.setAttr("title", day + "\n" + hits.map(h => h.kind + "：" + plainMarkdown(h.text)).join("\n"));
+          c.setAttr("title", day + "\n" + [...tips, ...hits.map(h => h.kind + "：" + plainMarkdown(h.text))].join("\n"));
           c.addEventListener("click", event => this.run(() => this.openPath(hits[0].file.path, from, event)));
-        } else if (inSpan) c.setAttr("title", label + " · " + day);
+        } else if (tips.length) c.setAttr("title", label + " · " + day + "\n" + tips.join("\n"));
+        else if (inSpan) c.setAttr("title", label + " · " + day);
       });
     };
     for (const t of visible) {
       const tEnd = t.end || (t.status === "已完成" ? t.start : todayKey);
-      drawRow(t.name, t.path, t.start, tEnd, byTask.get(t.path), "wj-status-" + STATUSES.indexOf(t.status));
+      drawRow(t.name, t.path, t.start, tEnd, byTask.get(t.path), "wj-status-" + STATUSES.indexOf(t.status), marks.get(t.path));
     }
     if (byTask.has(MISC)) drawRow(MISC, null, null, null, byTask.get(MISC), "wj-g-misc");
     const unknown = [...byTask.keys()].filter(k => k !== MISC && !tasks.some(t => t.path === k));
@@ -1250,6 +2052,8 @@ class WorkJournal extends Plugin {
     const legend = root.createDiv({ cls: "wj-legend" });
     legend.createSpan({ cls: "wj-legend-box wj-g-span" }); legend.createSpan({ text: "任务进行期间" });
     legend.createSpan({ cls: "wj-legend-box wj-g-hit wj-g-hit-1" }); legend.createSpan({ text: "当天有记录（悬停看内容，点击打开日志）" });
+    legend.createSpan({ cls: "wj-legend-box" }).createSpan({ cls: "wj-g-mark wj-g-mark-due" }); legend.createSpan({ text: "截止日" });
+    legend.createSpan({ cls: "wj-legend-box" }).createSpan({ cls: "wj-g-mark wj-g-mark-ms" }); legend.createSpan({ text: "里程碑（完成后实心）" });
 
     // 下方：按状态分组的任务表
     const all = this.tasks();
@@ -1293,11 +2097,13 @@ class WorkJournal extends Plugin {
 
     const bar = root.createDiv({ cls: "wj-report-bar" });
     bar.createSpan({ cls: "wj-muted", text: settings.start + " ~ " + settings.end + " · " + list.length + " 个任务 · " + rows.length + " 条记录" });
-    this.button(bar, "复制为纯文本", async () => {
+    const buttons = bar.createDiv({ cls: "wj-hero-actions" });
+    this.button(buttons, "生成草稿", () => this.fillDraft(from, list), "mod-cta");
+    this.button(buttons, "复制为纯文本", async () => {
       const title = (settings.title || "工作汇报") + "（" + settings.start + " ~ " + settings.end + "）";
       await navigator.clipboard.writeText(reportPlainText(title, list));
       new Notice("已复制，可直接粘贴到邮件 / IM");
-    }, "mod-cta");
+    });
     if (!list.length) { root.createDiv({ cls: "wj-muted", text: "这个周期还没有工作记录。" }); return; }
 
     for (const group of list) {
@@ -1405,6 +2211,40 @@ class WorkJournal extends Plugin {
       links.push("!" + this.app.fileManager.generateMarkdownLink(saved, note.path));
     }
     if (links.length) editor.replaceSelection(links.join("\n"));
+  }
+}
+
+class WorkJournalSettings extends PluginSettingTab {
+  constructor(plugin) {
+    super(plugin.app, plugin);
+    this.plugin = plugin;
+  }
+
+  display() {
+    const { containerEl, plugin } = this;
+    containerEl.empty();
+    new Setting(containerEl)
+      .setName("单击链接在新标签页打开")
+      .setDesc("单击内部链接时：目标已在某个标签页打开就切换过去，否则开新标签页。Ctrl+单击、悬停预览、嵌入不受影响；页内 #标题 跳转保持原样。")
+      .addToggle(t => t.setValue(plugin.settings.openInNewTab).onChange(async value => {
+        plugin.settings.openInNewTab = value;
+        await plugin.saveSettings();
+      }));
+    new Setting(containerEl)
+      .setName("工作日漏记提醒")
+      .setDesc("周一到周五到点后，如果有进行中的任务当天还没有记录：Dashboard 顶部显示提醒条，并弹一次通知（每天一次）。")
+      .addToggle(t => t.setValue(plugin.settings.remind).onChange(async value => {
+        plugin.settings.remind = value;
+        await plugin.saveSettings();
+      }));
+    new Setting(containerEl)
+      .setName("提醒时间")
+      .setDesc("24 小时制，例如 18:00")
+      .addText(t => t.setPlaceholder("18:00").setValue(plugin.settings.remindAt).onChange(async value => {
+        if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(value.trim())) return;
+        plugin.settings.remindAt = value.trim();
+        await plugin.saveSettings();
+      }));
   }
 }
 

@@ -104,6 +104,39 @@ views:
     sort:
       - property: start
         direction: DESC
+  - type: kanban
+    name: 任务看板
+    filters:
+      and:
+        - 'type == "task"'
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - 待开始
+      - 进行中
+      - 暂停
+      - 已完成
+    order:
+      - file.name
+      - project
+      - due
+    sort:
+      - property: start
+        direction: DESC
+  - type: table
+    name: 会议纪要
+    filters:
+      and:
+        - 'type == "meeting"'
+    order:
+      - file.name
+      - task
+      - project
+      - created
+    sort:
+      - property: created
+        direction: DESC
   - type: table
     name: Inbox
     filters:

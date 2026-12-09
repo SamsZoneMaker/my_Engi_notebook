@@ -8,7 +8,9 @@ const region = /\/\/#region pure[^\n]*\n([\s\S]*?)\/\/#endregion pure/.exec(sour
 const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "rangePreset", "isoWeek", "reportName",
   "parseEntries", "insertEntry", "dailyContent", "taskContent", "invalidName", "safeFileName", "stamp",
   "imageBaseName", "assetFolder", "imageExtension", "uniquePath", "parseTodo", "completeTodoLine", "relativeDay",
-  "reportPlainText", "plainMarkdown"];
+  "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
+  "reportDraft", "sectionBody", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
+  "appendValue"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
 let passed = 0;
@@ -67,7 +69,7 @@ test("parseEntries 只读「工作记录」小节，跳过代码块", () => {
     "## 随手记",
     "- [[Z]]｜进展｜随手记里的不算",
   ].join("\n");
-  assert.deepEqual(lib.parseEntries(md), [
+  assert.deepEqual(lib.parseEntries(md).map(({ target, kind, text }) => ({ target, kind, text })), [
     { target: "Taishan·AVB QA", kind: "进展", text: "盘点 EVB 入口" },
     { target: "10_Work/任务/CICD", kind: "成果", text: "流水线跑通" },
     { target: "杂项", kind: "阻塞", text: "等待板卡" },
@@ -89,7 +91,7 @@ test("insertEntry 追加到小节末尾", () => {
 
 test("taskContent 生成合法 frontmatter", () => {
   const text = lib.taskContent({ name: "A", project: "Taishan", start: "2026-12-09", due: "", goal: "跑通回归" });
-  assert.match(text, /^---\ntype: task\nstatus: 进行中\nproject: Taishan\nstart: 2026-12-09\ndue:\nend:\n---\n/);
+  assert.match(text, /^---\ntype: task\nstatus: 进行中\nproject: Taishan\nstart: 2026-12-09\ndue:\nend:\ncssclasses:\n  - wj-wide\n---\n/);
   assert.match(text, /> \[!abstract\] 目标\n> 跑通回归/);
   assert.match(text, /```work-journal\n\{"view":"task"\}\n```/);
   assert.match(lib.taskContent({ name: "A", project: "a: b", start: "2026-12-09" }), /project: "a: b"/);
@@ -151,6 +153,115 @@ test("reportPlainText 按任务和类型分组", () => {
     "【Taishan·AVB QA】（Taishan）", "成果：", "  - 12-09 跑通 EVB 基线", "进展：", "  - 12-08 梳理 上手指南", "",
     "【杂项】", "进展：", "  - 12-09 组会",
   ].join("\n"));
+});
+
+test("阻塞标记解决", () => {
+  const md = "## 工作记录\n\n- [[A]]｜阻塞｜等板卡\n- [[A]]｜阻塞｜等权限 ✅2026-12-10\n- [[A]]｜阻塞｜旧格式 ✅ 2026-12-11 \n";
+  const rows = lib.parseEntries(md);
+  assert.deepEqual(rows.map(r => [r.text, r.resolved, r.line]), [["等板卡", null, 2], ["等权限", "2026-12-10", 3], ["旧格式", "2026-12-11", 4]]);
+  assert.equal(rows[0].raw, "- [[A]]｜阻塞｜等板卡");
+  const fixed = lib.resolveEntryLine(rows[0].raw, "2026-12-12");
+  assert.equal(fixed, "- [[A]]｜阻塞｜等板卡 ✅2026-12-12");
+  assert.equal(lib.parseEntries("## 工作记录\n" + fixed)[0].resolved, "2026-12-12");
+  assert.equal(lib.parseEntries("## 工作记录\n- 杂项｜进展｜ ✅2026-12-12").length, 0);
+});
+
+test("外部链接短标签", () => {
+  const L = url => lib.shortLinkLabel(url)?.label ?? null;
+  assert.equal(L("https://jira.example.com/browse/AVB-123"), "AVB-123");
+  assert.equal(L("https://jira.example.com/secure/RapidBoard.jspa?rapidView=1&selectedIssue=FW-9"), "FW-9");
+  assert.equal(L("https://gerrit.example.com/c/fw/taishan/+/45678"), "Gerrit 45678");
+  assert.equal(L("https://gerrit.example.com/c/fw/taishan/+/45678/3"), "Gerrit 45678");
+  assert.equal(L("https://review.example.com/#/c/1234/"), "Gerrit 1234");
+  assert.equal(L("https://gitlab.example.com/fw/taishan-fw/-/merge_requests/88"), "taishan-fw!88");
+  assert.equal(L("https://gitlab.example.com/fw/taishan-fw/-/issues/7"), "taishan-fw#7");
+  assert.equal(L("https://gitlab.example.com/fw/taishan-fw/-/commit/0123456789abcdef"), "taishan-fw@0123456");
+  assert.equal(L("https://github.com/owner/repo/pull/12"), "repo#12");
+  assert.equal(L("https://github.com/owner/repo/commit/abcdef1234567"), "repo@abcdef1");
+  assert.equal(L("https://example.com/c/123"), null);
+  assert.equal(L("https://example.com/page"), null);
+  assert.equal(lib.shortLinkLabel("https://jira.x/browse/AB-1").kind, "jira");
+});
+
+test("漏记提醒时间", () => {
+  assert.equal(lib.reminderDue(new Date(2026, 11, 9, 17, 59), "18:00"), false); // 周三
+  assert.equal(lib.reminderDue(new Date(2026, 11, 9, 18, 0), "18:00"), true);
+  assert.equal(lib.reminderDue(new Date(2026, 11, 12, 20, 0), "18:00"), false); // 周六
+  assert.equal(lib.reminderDue(new Date(2026, 11, 13, 20, 0), "18:00"), false); // 周日
+  assert.equal(lib.reminderDue(new Date(2026, 11, 11, 17, 31), "17:30"), true);
+});
+
+test("最近编辑按 activity 倒序去重", () => {
+  const mine = { "2026-12-08": ["a.md", "b.md"], "2026-12-09": ["c.md", "a.md"] };
+  const other = { "2026-12-09": ["d.md"], "2026-12-07": ["e.md"] };
+  const list = lib.recentFromActivity([mine, other], 4, p => p !== "c.md");
+  assert.deepEqual(list, [
+    { path: "d.md", day: "2026-12-09" }, { path: "a.md", day: "2026-12-09" },
+    { path: "b.md", day: "2026-12-08" }, { path: "e.md", day: "2026-12-07" },
+  ]);
+});
+
+test("汇报稿草稿与小节替换", () => {
+  const draft = lib.reportDraft([
+    { name: "Taishan·AVB QA", project: "Taishan", rows: [
+      { day: "2026-12-08", kind: "进展", text: "梳理 [[01_指南|上手指南]]。" },
+      { day: "2026-12-09", kind: "成果", text: "跑通 EVB 基线" },
+      { day: "2026-12-09", kind: "阻塞", text: "等板卡", resolved: null },
+      { day: "2026-12-09", kind: "阻塞", text: "等权限", resolved: "2026-12-10" },
+      { day: "2026-12-10", kind: "下一步", text: "补 VB 用例" },
+    ] },
+  ]);
+  assert.equal(draft, [
+    "- **Taishan·AVB QA**（Taishan）",
+    "  - 成果：跑通 EVB 基线",
+    "  - 进展：梳理 上手指南",
+    "  - 阻塞：等板卡",
+    "  - 已解决：等权限",
+    "  - 下一步：补 VB 用例",
+  ].join("\n"));
+  const report = "---\ntype: report\n---\n> note\n\n## 汇报稿\n\n- \n\n## 自动汇总\n\n```work-journal\n{}\n```\n";
+  assert.equal(lib.sectionBody(report, "汇报稿"), "-");
+  const replaced = lib.replaceSection(report, "汇报稿", "- A\n- B");
+  assert.equal(replaced, "---\ntype: report\n---\n> note\n\n## 汇报稿\n\n- A\n- B\n\n## 自动汇总\n\n```work-journal\n{}\n```\n");
+  assert.equal(lib.sectionBody(replaced, "汇报稿"), "- A\n- B");
+  assert.equal(lib.sectionBody("# x", "汇报稿"), null);
+  const crlf = lib.replaceSection("## 汇报稿\r\n\r\n- \r\n\r\n## 自动汇总\r\n", "汇报稿", "- X");
+  assert.equal(crlf, "## 汇报稿\r\n\r\n- X\r\n\r\n## 自动汇总\r\n");
+});
+
+test("随手记转笔记", () => {
+  assert.equal(lib.jotText("- 看到硅光的 CPO 方案，回头查"), "看到硅光的 CPO 方案，回头查");
+  assert.equal(lib.jotText("  - [ ] 问一下 FW 版本"), "问一下 FW 版本");
+  assert.equal(lib.jotText("1. 第一条"), "第一条");
+  assert.equal(lib.noteNameFromText("CPO 封装：光电共封装。细节见 https://x.com"), "CPO 封装：光电共封装");
+  assert.equal(lib.noteNameFromText("看 [[硅光芯片|硅光]] 的资料"), "看 硅光 的资料");
+});
+
+test("会议纪要模板", () => {
+  const text = lib.meetingContent({ date: "2026-12-09", title: "AVB 周会", task: "[[Taishan·AVB QA]]", project: "Taishan" });
+  assert.match(text, /^---\ntype: meeting\ncreated: 2026-12-09\nproject: Taishan\ntask:\n  - "\[\[Taishan·AVB QA\]\]"\n---\n/);
+  assert.match(text, /## Action Items\n\n- \[ \] {2}#task \n$/);
+  assert.doesNotMatch(lib.meetingContent({ date: "2026-12-09", title: "x" }), /task:|project:/);
+});
+
+test("Templater 光标与多值属性", () => {
+  const r = lib.takeCursorMarker("---\na: 1\n---\n> [!abstract] 要点\n> <% tp.file.cursor() %>\n");
+  assert.equal(r.content, "---\na: 1\n---\n> [!abstract] 要点\n> \n");
+  assert.deepEqual(r.cursor, { line: 4, ch: 2 });
+  assert.deepEqual(lib.takeCursorMarker("abc"), { content: "abc", cursor: null });
+  assert.deepEqual(lib.appendValue(undefined, "[[A]]"), ["[[A]]"]);
+  assert.deepEqual(lib.appendValue("[[B]]", "[[A]]"), ["[[B]]", "[[A]]"]);
+  assert.deepEqual(lib.appendValue(["[[A]]"], "[[A]]"), ["[[A]]"]);
+});
+
+test("parseTodo 里程碑", () => {
+  const ms = lib.parseTodo("- [x] 确认仓库入口 #task #milestone 📅 2026-12-20 ✅ 2026-12-18");
+  assert.equal(ms.isMilestone, true);
+  assert.equal(ms.done, true);
+  assert.equal(ms.due, "2026-12-20");
+  assert.equal(ms.doneOn, "2026-12-18");
+  assert.equal(ms.text, "确认仓库入口");
+  assert.equal(lib.parseTodo("- [ ] 普通 #task").isMilestone, false);
 });
 
 console.log((process.exitCode ? "有失败；" : "全部通过；") + passed + " 组测试通过");
