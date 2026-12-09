@@ -225,6 +225,34 @@ function reportDraft(groups) {
   return out.join("\n");
 }
 
+// 月度 / 季度复盘的概览：完成的任务、完成的里程碑、阻塞新增与解决、投入最多的任务
+// groups 同 reportDraft；tasks 是任务列表；milestones 是 [{ task, text, doneOn }]
+function reviewSummary(groups, tasks, milestones, start, end) {
+  const inRange = day => !!day && day >= start && day <= end;
+  const rows = groups.flatMap(group => group.rows.map(row => ({ ...row, name: group.name })));
+  const blockers = rows.filter(row => row.kind === "阻塞");
+  return {
+    finished: tasks.filter(task => task.status === "已完成" && inRange(task.end)).map(task => task.name),
+    milestones: milestones.filter(ms => inRange(ms.doneOn)).sort((a, b) => a.doneOn.localeCompare(b.doneOn)),
+    results: rows.filter(row => row.kind === "成果").length,
+    blockersNew: blockers.length,
+    blockersResolved: blockers.filter(row => inRange(row.resolved)).length,
+    blockersOpen: blockers.filter(row => !row.resolved).length,
+    top: groups.filter(group => group.name !== MISC)
+      .map(group => ({ name: group.name, count: group.rows.length }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN")).slice(0, 3),
+  };
+}
+
+function reviewDraft(summary) {
+  const out = [];
+  if (summary.finished.length) out.push("- 完成任务：" + summary.finished.join("、"));
+  if (summary.milestones.length) out.push("- 达成里程碑：" + summary.milestones.map(ms => ms.task + "·" + plainMarkdown(ms.text)).join("；"));
+  out.push("- 成果 " + summary.results + " 条；阻塞新增 " + summary.blockersNew + "、解决 " + summary.blockersResolved + "、仍未解决 " + summary.blockersOpen);
+  if (summary.top.length) out.push("- 投入最多：" + summary.top.map(t => t.name + "（" + t.count + " 条）").join("、"));
+  return out.join("\n");
+}
+
 // 取 / 换「## 标题」小节正文（到下一个一、二级标题为止）
 function sectionBounds(lines, heading) {
   const start = lines.findIndex(line => line.trim() === "## " + heading);
@@ -1580,16 +1608,21 @@ class WorkJournal extends Plugin {
     const name = reportName(period, date);
     const content = "---\ntype: report\nperiod: " + period + "\nstart: " + start + "\nend: " + end + "\ncssclasses:\n  - wj-wide\n---\n" +
       "> [!note] 覆盖 " + start + " ~ " + end + "。下方「自动汇总」随日志实时更新；点「生成草稿」把汇总压缩进「汇报稿」，再按需删改。\n\n" +
-      "## 汇报稿\n\n- \n\n## 自动汇总\n\n```work-journal\n" +
+      "## 汇报稿\n\n- \n\n" +
+      (period === "week" ? "" : "## 复盘\n\n- 做得好的：\n- 问题与教训：\n- 下期重点：\n\n") +
+      "## 自动汇总\n\n```work-journal\n" +
       JSON.stringify({ view: "report", start, end, title: name }) + "\n```\n";
     await this.open(await this.ensure(REPORTS + "/" + name + ".md", content));
   }
 
   // 「生成草稿」：按任务压缩写进「## 汇报稿」，已有内容先确认
-  async fillDraft(path, groups) {
+  async fillDraft(path, groups, summary = null) {
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) throw new Error("找不到报告笔记：" + path);
-    const draft = reportDraft(groups);
+    const body = reportDraft(groups);
+    const draft = summary && (body || summary.finished.length || summary.milestones.length)
+      ? "**概览**\n\n" + reviewDraft(summary) + (body ? "\n\n**分任务**\n\n" + body : "")
+      : body;
     if (!draft) { new Notice("这个周期还没有可汇总的记录"); return; }
     const current = sectionBody(await this.app.vault.read(file), "汇报稿");
     if (current && current !== "-" && !(await this.confirm("「汇报稿」里已经有内容，用新草稿覆盖吗？", "覆盖"))) return;
@@ -1851,6 +1884,8 @@ class WorkJournal extends Plugin {
     this.link(foot, OVERVIEW, "任务总览", from);
     const weekly = foot.createEl("a", { text: "本周周报", cls: "internal-link" });
     weekly.addEventListener("click", event => { event.preventDefault(); this.run(() => this.report("week")); });
+    const monthly = foot.createEl("a", { text: "本月复盘", cls: "internal-link" });
+    monthly.addEventListener("click", event => { event.preventDefault(); this.run(() => this.report("month")); });
     const select = foot.createEl("select", { cls: "dropdown wj-report-select", attr: { "aria-label": "打开报告" } });
     select.createEl("option", { text: "报告…", value: "" });
     for (const p of PERIODS) select.createEl("option", { text: "本期" + LABELS[p], value: p });
@@ -2301,15 +2336,41 @@ class WorkJournal extends Plugin {
     }
     const list = [...groups.values()].sort((a, b) => (a.path === MISC) - (b.path === MISC) || a.project.localeCompare(b.project, "zh-CN") || a.name.localeCompare(b.name, "zh-CN"));
 
+    // 超过两周的报告（月 / 季 / 半年 / 年）算复盘：多一张概览卡
+    let summary = null;
+    if (diffDays(settings.start, settings.end) > 13) {
+      const milestones = [];
+      for (const task of tasks) for (const ms of await this.milestones(task)) milestones.push({ task: task.name, text: ms.text, doneOn: ms.doneOn });
+      summary = reviewSummary(list, tasks, milestones, settings.start, settings.end);
+    }
+
     const bar = root.createDiv({ cls: "wj-report-bar" });
     bar.createSpan({ cls: "wj-muted", text: settings.start + " ~ " + settings.end + " · " + list.length + " 个任务 · " + rows.length + " 条记录" });
     const buttons = bar.createDiv({ cls: "wj-hero-actions" });
-    this.button(buttons, "生成草稿", () => this.fillDraft(from, list), "mod-cta");
+    this.button(buttons, "生成草稿", () => this.fillDraft(from, list, summary), "mod-cta");
     this.button(buttons, "复制为纯文本", async () => {
       const title = (settings.title || "工作汇报") + "（" + settings.start + " ~ " + settings.end + "）";
       await navigator.clipboard.writeText(reportPlainText(title, list));
       new Notice("已复制，可直接粘贴到邮件 / IM");
     });
+    if (summary) {
+      const card = this.card(root, "本期复盘", "wj-review");
+      const stats = card.createDiv({ cls: "wj-review-stats" });
+      for (const [n, label] of [[summary.finished.length, "完成任务"], [summary.milestones.length, "里程碑"], [summary.results, "成果"], [summary.blockersResolved + " / " + summary.blockersNew, "阻塞 解决/新增"]]) {
+        const stat = stats.createDiv({ cls: "wj-review-stat" });
+        stat.createDiv({ cls: "wj-review-num", text: String(n) });
+        stat.createDiv({ cls: "wj-muted", text: label });
+      }
+      const ul = card.createEl("ul", { cls: "wj-review-list" });
+      if (summary.finished.length) ul.createEl("li", { text: "完成任务：" + summary.finished.join("、") });
+      for (const ms of summary.milestones) {
+        const li = ul.createEl("li");
+        li.appendText("◆ " + ms.doneOn.slice(5) + " " + ms.task + "：");
+        await this.renderText(li, ms.text, from, component);
+      }
+      if (summary.top.length) ul.createEl("li", { text: "投入最多：" + summary.top.map(t => t.name + "（" + t.count + " 条）").join("、") });
+      if (summary.blockersOpen) ul.createEl("li", { cls: "wj-danger", text: "仍有 " + summary.blockersOpen + " 个阻塞未解决" });
+    }
     if (!list.length) { root.createDiv({ cls: "wj-muted", text: "这个周期还没有工作记录。" }); return; }
 
     for (const group of list) {

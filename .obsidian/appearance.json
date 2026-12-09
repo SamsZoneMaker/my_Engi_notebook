@@ -12,5 +12,5 @@
     "custom_style"
   ],
   "showRibbon": true,
-  "showViewHeader": false
+  "showViewHeader": true
 }

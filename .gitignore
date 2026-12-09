@@ -22,3 +22,15 @@ desktop.ini
 
 # 私密文件（如果有的话）
 Private/
+
+
+
+# Ignore Smart Environment folder
+.smart-env
+
+# PDF 不进 git（计划改用 Zotero 管理，本地文件保留）
+*.pdf
+*.PDF
+
+# 临时备份
+*.bak-*

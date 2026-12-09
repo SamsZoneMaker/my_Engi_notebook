@@ -1,6 +1,6 @@
 {
 	"nodes":[
-		{"id":"dllsim0000000001","type":"text","text":"# Gen5 DLL 全链路推演\n从启动到 replay；蓝色=启动，绿色=正常，红色=错误，黄色=恢复。\n\n配套：[[讲义03_TLP可靠传输与Replay]] · [[讲义04_接收判定_计时器与调试]]","x":-1500,"y":-1020,"width":720,"height":180,"color":"6"},
+		{"id":"dllsim0000000001","type":"text","text":"# Gen5 DLL 全链路推演\n从启动到 replay；蓝色=启动，绿色=正常，红色=错误，黄色=恢复。\n\n配套：`讲义03_TLP可靠传输与Replay` · `讲义04_接收判定_计时器与调试`（已于 2026-10-09 删除，可从 git 历史恢复）","x":-1500,"y":-1020,"width":720,"height":180,"color":"6"},
 		{"id":"dllsim0000000002","type":"text","text":"## ① 启动闭环\n`Physical LinkUp=1`\n→ `DL_Feature`（可选）\n→ `FC_INIT1` 交换 credit\n→ `FC_INIT2`：**DL_Up=1**\n→ `FI2=1` 后进入 `DL_Active`","x":-1500,"y":-760,"width":400,"height":240,"color":"5"},
 		{"id":"dllsim0000000003","type":"text","text":"## ② 两套账本\n**FC 账本**：能否发送一个新的逻辑 TLP\n**可靠性账本**：已发 TLP 的副本能否释放\n\nReplay 是同一个逻辑 TLP，不再次扣 credit；Ack 也不等于接收 buffer 此刻才释放。","x":-980,"y":-760,"width":440,"height":240,"color":"1"},
 		{"id":"dllsim0000000004","type":"text","text":"## A 发送新 TLP 101\n`ACKD_SEQ=100`\n`NEXT_TRANSMIT_SEQ=101`\n\n1. credit gating\n2. 附 Seq=101\n3. 算 LCRC\n4. 存 Retry Buffer\n5. NEXT→102","x":-420,"y":-760,"width":380,"height":260,"color":"4"},

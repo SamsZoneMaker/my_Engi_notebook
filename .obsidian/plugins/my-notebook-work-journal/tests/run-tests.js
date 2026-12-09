@@ -9,7 +9,7 @@ const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "rang
   "parseEntries", "insertEntry", "dailyContent", "taskContent", "invalidName", "safeFileName", "stamp",
   "imageBaseName", "assetFolder", "imageExtension", "uniquePath", "parseTodo", "completeTodoLine", "relativeDay",
   "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
-  "reportDraft", "sectionBody", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
+  "reportDraft", "reviewSummary", "reviewDraft", "sectionBody", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
   "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown", "monthGrid", "mergeActivity", "dayNotes"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
@@ -275,6 +275,23 @@ test("长路径 / 长 URL 显示缩短", () => {
   assert.equal(lib.shortenPathsMarkdown("见 " + win), '见 <span class="wj-path" title="' + win + '">…\\Andes_N25F_PLIC_中断深度学习笔记.md</span>');
   const url = "https://jira.example.com/browse/AVB-12?focusedCommentId=1234567890";
   assert.equal(lib.shortenPathsMarkdown("见 " + url), "见 " + url); // URL 留给链接渲染
+});
+
+test("月度复盘概览", () => {
+  const groups = [
+    { name: "A", rows: [{ kind: "成果", text: "x" }, { kind: "阻塞", text: "b1", resolved: "2026-12-05" }, { kind: "阻塞", text: "b2", resolved: null }] },
+    { name: "B", rows: [{ kind: "进展", text: "y" }] },
+  ];
+  const tasks = [{ name: "A", status: "已完成", end: "2026-12-08" }, { name: "B", status: "进行中", end: "" }, { name: "C", status: "已完成", end: "2026-11-30" }];
+  const ms = [{ task: "A", text: "跑通", doneOn: "2026-12-03" }, { task: "B", text: "旧", doneOn: "2026-11-01" }];
+  const sum = lib.reviewSummary(groups, tasks, ms, "2026-12-01", "2026-12-31");
+  assert.deepEqual(sum.finished, ["A"]);
+  assert.equal(sum.milestones.length, 1);
+  assert.equal(sum.results, 1);
+  assert.deepEqual([sum.blockersNew, sum.blockersResolved, sum.blockersOpen], [2, 1, 1]);
+  assert.deepEqual(sum.top.map(t => t.name), ["A", "B"]);
+  const draft = lib.reviewDraft(sum);
+  assert.ok(draft.includes("完成任务：A") && draft.includes("A·跑通") && draft.includes("阻塞新增 2、解决 1、仍未解决 1"));
 });
 
 test("日历月视图与当天笔记", () => {

@@ -1,0 +1,14 @@
+{
+ "device": "90_System/activity/activity-kevou9oz.json",
+ "activity": {
+  "2026-12-09": [
+   "90_System/工作流·使用说明.md",
+   "10_Work/任务/Taishan·AVB QA.md",
+   "30_Systems/Computer_Architecture/栈与堆.md",
+   "40_Hardware/硅光芯片.md",
+   "Dashboard.md",
+   "40_Hardware/PCIe/PCIe·Introduction.md",
+   "40_Hardware/Verification/UVM·验证体系.md"
+  ]
+ }
+}
