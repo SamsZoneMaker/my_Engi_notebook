@@ -1916,7 +1916,9 @@ class WorkJournal extends Plugin {
     for (const row of await this.entries(rangeStart, rangeEnd)) logCount.set(row.day, (logCount.get(row.day) || 0) + 1);
 
     card.empty();
-    const head = card.createDiv({ cls: "wj-card-title wj-cal-head" });
+    const body = card.createDiv({ cls: "wj-cal-body" });
+    const left = body.createDiv({ cls: "wj-cal-left" });
+    const head = left.createDiv({ cls: "wj-card-title wj-cal-head" });
     head.createSpan({ cls: "wj-cal-title", text: y + " 年 " + m + " 月" });
     const nav = head.createDiv({ cls: "wj-cal-nav" });
     const shift = n => { state.calMonth = dateKey(new Date(y, m - 1 + n, 1, 12)).slice(0, 7); return redraw(); };
@@ -1924,8 +1926,6 @@ class WorkJournal extends Plugin {
     this.button(nav, "今天", () => { state.calMonth = todayKey.slice(0, 7); state.calDay = todayKey; state.calPage = 0; return redraw(); }, "wj-btn-small");
     this.button(nav, "›", () => shift(1), "wj-btn-small wj-cal-arrow").setAttr("aria-label", "下个月");
 
-    const body = card.createDiv({ cls: "wj-cal-body" });
-    const left = body.createDiv({ cls: "wj-cal-left" });
     const grid = left.createDiv({ cls: "wj-cal-grid" });
     for (const w of ["一", "二", "三", "四", "五", "六", "日"]) grid.createDiv({ cls: "wj-cal-weekday", text: w });
     const level = n => (n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
