@@ -277,6 +277,13 @@ test("长路径 / 长 URL 显示缩短", () => {
   assert.equal(lib.shortenPathsMarkdown("见 " + url), "见 " + url); // URL 留给链接渲染
 });
 
+test("待重新安排的待办", () => {
+  const todo = lib.parseTodo("- [ ] 读懂 start.s #task #待重新安排 ⏫");
+  assert.equal(todo.rescheduled, true);
+  assert.equal(todo.text, "读懂 start.s");
+  assert.equal(lib.parseTodo("- [ ] 普通 #task").rescheduled, false);
+});
+
 test("月度复盘概览", () => {
   const groups = [
     { name: "A", rows: [{ kind: "成果", text: "x" }, { kind: "阻塞", text: "b1", resolved: "2026-12-05" }, { kind: "阻塞", text: "b2", resolved: null }] },

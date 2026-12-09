@@ -415,6 +415,7 @@ function parseTodo(line) {
   const prio = /[🔺⏫🔼🔽⏬]/u.exec(body);
   const text = body
     .replace(/#(task|milestone)\b/g, "")
+    .replace(/#待重新安排/gu, "")
     .replace(/[📅⏳🛫➕✅❌]\s*\d{4}-\d{2}-\d{2}/gu, "")
     .replace(/🆔\s*\S+/gu, "")
     .replace(/[🔺⏫🔼🔽⏬🔁]/gu, "")
@@ -425,6 +426,7 @@ function parseTodo(line) {
     done: m[2] !== " " && m[2] !== "/",
     isTask: /#task\b/.test(body),
     isMilestone: /#milestone\b/.test(body),
+    rescheduled: /#待重新安排/u.test(body),
     due: due ? due[1] : null,
     doneOn: doneOn ? doneOn[1] : null,
     priority: prio ? PRIORITY[prio[0]] : 2,
@@ -543,6 +545,7 @@ const REPORTS = "80_Periodic/Reports";
 const INBOX = "00_Inbox";
 const INDEX = "90_System/笔记索引.base";
 const TODO_LIST = "90_System/任务清单.md";
+const LESSONS_BODY = "## 背景\n\n- \n\n## 做法\n\n- \n\n## 踩坑\n\n- \n\n## 可复用结论\n\n- ";
 const ASSETS = "assets";
 const DASHBOARD = "Dashboard.md";
 const ACTIVITY_DIR = "90_System/activity";
@@ -1483,6 +1486,18 @@ class WorkJournal extends Plugin {
     });
   }
 
+  // 「标记完成」：改状态，再问要不要沉淀一篇经验总结（关联到这个任务）
+  async finishTask(task) {
+    await this.setStatus(task, "已完成");
+    new Notice("「" + task.name + "」已完成 🎉");
+    if (!(await this.confirm("「" + task.name + "」完成了。要沉淀一篇经验总结吗？", "写一篇"))) return;
+    const projectDir = task.project ? WORK_DIR + "/" + task.project : "";
+    const folder = projectDir && this.app.vault.getAbstractFileByPath(projectDir) ? projectDir : WORK_DIR;
+    let name = task.name + " 经验总结";
+    for (let i = 2; this.app.vault.getAbstractFileByPath(folder + "/" + name + ".md"); i++) name = task.name + " 经验总结 " + i;
+    await this.createNote({ kind: "knowledge", name, folder, task, body: LESSONS_BODY });
+  }
+
   linkFor(task) {
     const same = this.app.vault.getMarkdownFiles().filter(f => f.basename === task.name);
     return same.length > 1 ? "[[" + basePath(task.path) + "|" + task.name + "]]" : "[[" + task.name + "]]";
@@ -1854,12 +1869,23 @@ class WorkJournal extends Plugin {
 
     const todoCard = this.card(cols, "待办", "wj-area-todo");
     const picked = todos
-      .filter(t => t.isTask && ((t.due && t.due <= todayKey) || t.priority >= 4))
+      .filter(t => t.isTask && !t.rescheduled && ((t.due && t.due <= todayKey) || t.priority >= 4))
       .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || b.priority - a.priority);
     if (!picked.length) todoCard.createDiv({ cls: "wj-muted", text: "没有逾期、今天到期或高优先级的待办 🎉" });
     for (const todo of picked.slice(0, 8)) this.todoRow(todoCard, todo, from);
     if (picked.length > 8) todoCard.createDiv({ cls: "wj-muted", text: "还有 " + (picked.length - 8) + " 条，见任务清单" });
-    this.link(todoCard.createDiv({ cls: "wj-card-foot" }), TODO_LIST, "任务清单 →", from, "wj-muted-link");
+    const todoFoot = todoCard.createDiv({ cls: "wj-card-foot" });
+    const parked = todos.filter(t => t.isTask && t.rescheduled).length;
+    if (parked) {
+      const a = todoFoot.createEl("a", { text: "待重新安排 " + parked + " 条 →", cls: "wj-muted-link", attr: { title: "带 #待重新安排 标签的待办：去掉标签、补上新日期后会回到这里" } });
+      a.addEventListener("click", event => {
+        event.preventDefault();
+        const search = this.app.internalPlugins?.getPluginById?.("global-search")?.instance;
+        if (search?.openGlobalSearch) search.openGlobalSearch("tag:#待重新安排");
+        else new Notice("在搜索里输入 tag:#待重新安排");
+      });
+    }
+    this.link(todoFoot, TODO_LIST, "任务清单 →", from, "wj-muted-link");
 
     const calCard = this.card(cols, null, "wj-cal-card wj-area-cal");
     const side = cols.createDiv({ cls: "wj-side wj-area-side" });
@@ -2090,7 +2116,7 @@ class WorkJournal extends Plugin {
     const actions = bar.createDiv({ cls: "wj-statusbar-actions" });
     this.button(actions, "记一条进展", () => new EntryModal(this, task.path).open(), "mod-cta");
     this.button(actions, "会议纪要", () => new NewNoteModal(this, "meeting", { task }).open());
-    if (task.status !== "已完成") this.button(actions, "标记完成", () => this.setStatus(task, "已完成"));
+    if (task.status !== "已完成") this.button(actions, "标记完成", () => this.finishTask(task));
 
     const cols = root.createDiv({ cls: "wj-cols wj-cols-task" });
 
