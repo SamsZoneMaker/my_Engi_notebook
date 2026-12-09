@@ -94,21 +94,22 @@
       "cliPathsByHost": {},
       "modelAliases": {},
       "visibleModels": [
-        "gpt-5.6-sol"
+        "gpt-6.1-sol",
+        "gpt-6.1-terra"
       ],
       "enableUltraEffort": false,
       "responseStyle": "pragmatic",
       "responseVerbosity": "default",
       "reasoningSummary": "detailed",
       "environmentVariables": "",
-      "environmentHash": "",
+      "environmentHash": "runtime-input:v1:caafbce7c574910886e0b571849360bace55385da765694572a34a0e5cdc6160",
       "installationMethodsByHost": {},
       "wslDistroOverridesByHost": {},
       "selectedModels": [
         {
-          "model": "gpt-5.6-sol",
-          "displayName": "GPT-5.6 Sol",
-          "description": "Latest frontier agentic coding model.",
+          "model": "gpt-6.1-terra",
+          "displayName": "GPT-6.1 Terra",
+          "description": "Efficient model that excels at visual understanding and computer use.",
           "supportedReasoningEfforts": [
             {
               "value": "low",
@@ -140,12 +141,52 @@
             {
               "id": "priority",
               "name": "Fast",
-              "description": "1.5x speed, increased usage"
+              "description": "1.5x speed"
+            }
+          ],
+          "defaultServiceTier": null,
+          "inputModalities": [
+            "text",
+            "image"
+          ],
+          "isDefault": false
+        },
+        {
+          "model": "gpt-6.1-sol",
+          "displayName": "GPT-6.1 Sol",
+          "description": "Previous generation model for coding and everyday work.",
+          "supportedReasoningEfforts": [
+            {
+              "value": "low",
+              "description": "Fast responses with lighter reasoning"
             },
             {
-              "id": "ultrafast",
-              "name": "Ultrafast",
-              "description": "The fastest available responses for latency-sensitive work."
+              "value": "medium",
+              "description": "Balances speed and reasoning depth for everyday tasks"
+            },
+            {
+              "value": "high",
+              "description": "Greater reasoning depth for complex problems"
+            },
+            {
+              "value": "xhigh",
+              "description": "Extra high reasoning depth for complex problems"
+            },
+            {
+              "value": "max",
+              "description": "Maximum reasoning depth for the hardest problems"
+            },
+            {
+              "value": "ultra",
+              "description": "Maximum reasoning with automatic task delegation"
+            }
+          ],
+          "defaultReasoningEffort": "low",
+          "serviceTiers": [
+            {
+              "id": "priority",
+              "name": "Fast",
+              "description": "2x speed, increased usage"
             }
           ],
           "defaultServiceTier": null,
@@ -211,15 +252,16 @@
   },
   "settingsProvider": "claude",
   "lastSelectedChatModel": {
-    "providerId": "claude",
-    "model": "sonnet"
+    "providerId": "codex",
+    "model": "openai-codex/gpt-5.6-sol"
   },
   "inlineEditModel": null,
   "savedProviderModel": {},
   "savedProviderEffort": {},
   "savedProviderServiceTier": {},
   "savedProviderPermissionMode": {
-    "claude": "auto"
+    "claude": "auto",
+    "codex": "auto-review"
   },
   "enableAutoScroll": true,
   "enableFlavorTexts": true,
