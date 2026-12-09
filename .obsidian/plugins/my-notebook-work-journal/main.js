@@ -409,6 +409,45 @@ function appendValue(current, value) {
   return list.includes(value) ? list : [...list, value];
 }
 
+// 长路径 / 长 URL 只在显示时缩短：「…\文件名」，完整内容放 title。不改笔记原文
+const LONG_PATH = /https?:\/\/[^\s<>()\]]+|[A-Za-z]:\\[^\s<>"|*?]+|(?<=^|\s)\/[^\s/]+(?:\/[^\s/]+){2,}/g;
+
+function shortPath(full, max = 40) {
+  if (full.length <= max) return full;
+  if (/^https?:\/\//.test(full)) {
+    const url = full.replace(/[/?#]+$/, "");
+    const host = /^https?:\/\/([^/?#]+)/.exec(url)[1];
+    const last = url.split(/[/?#]/).filter(Boolean).at(-1);
+    return last && last !== host ? host + "/…/" + last : host + "/…";
+  }
+  const sep = full.includes("\\") ? "\\" : "/";
+  return "…" + sep + full.split(/[\\/]/).filter(Boolean).at(-1);
+}
+
+function splitLongPaths(text, max = 40) {
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(LONG_PATH)) {
+    let full = m[0];
+    // 路径后面紧跟中文（没有空格）时，在扩展名处截断：…笔记.md补充进本笔记
+    if (!/^https?:/.test(full)) full = /^(.*?\.[A-Za-z0-9]{1,8})(?=[　-鿿＀-￯])/u.exec(full)?.[1] || full;
+    if (full.length <= max) continue;
+    if (m.index > last) out.push({ text: text.slice(last, m.index) });
+    out.push({ text: shortPath(full, max), full });
+    last = m.index + full.length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last) });
+  return out;
+}
+
+// 渲染前把长的本地路径换成带 title 的短文本（URL 交给链接渲染后再缩短）
+function shortenPathsMarkdown(text, max = 40) {
+  const escape = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return splitLongPaths(text, max)
+    .map(part => (part.full && !/^https?:/.test(part.full) ? '<span class="wj-path" title="' + escape(part.full) + '">' + escape(part.text) + "</span>" : part.full || part.text))
+    .join("");
+}
+
 function plainMarkdown(text) {
   return text
     .replace(/!?\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
@@ -1082,7 +1121,10 @@ class WorkJournal extends Plugin {
       const text = a.textContent.trim();
       if (!href || (text !== href && text !== safeDecode(href))) continue;
       const short = shortLinkLabel(href);
-      if (!short) continue;
+      if (!short) {
+        if (text.length > 40 && el.closest?.(".wj")) { a.setText(shortPath(text)); a.setAttr("title", href); }
+        continue;
+      }
       a.setText(short.label);
       a.addClass("wj-ref", "wj-ref-" + short.kind);
       a.setAttr("title", href);
@@ -1585,7 +1627,7 @@ class WorkJournal extends Plugin {
 
   async renderText(parent, text, sourcePath, component) {
     const span = parent.createSpan({ cls: "wj-md" });
-    await MarkdownRenderer.render(this.app, text, span, sourcePath, component);
+    await MarkdownRenderer.render(this.app, shortenPathsMarkdown(text), span, sourcePath, component);
     this.shortenLinks(span);
     const p = span.querySelector("p");
     if (p && span.childElementCount === 1) span.replaceChildren(...p.childNodes);
@@ -1601,7 +1643,11 @@ class WorkJournal extends Plugin {
       this.run(() => this.completeTodo(todo));
     });
     const body = row.createDiv({ cls: "wj-todo-body" });
-    body.createSpan({ text: todo.text || "（空待办）", cls: "wj-todo-text" });
+    const label = body.createSpan({ cls: "wj-todo-text" });
+    for (const part of splitLongPaths(todo.text || "（空待办）")) {
+      if (part.full) label.createSpan({ text: part.text, cls: "wj-path", attr: { title: part.full } });
+      else label.appendText(part.text);
+    }
     const meta = body.createDiv({ cls: "wj-todo-meta" });
     if (todo.due) {
       const late = todo.due < today();

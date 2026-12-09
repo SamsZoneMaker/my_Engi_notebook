@@ -70,12 +70,12 @@
 .wj .wj-empty { color: var(--text-muted); text-align: center; padding: 1.6rem; border-style: dashed; box-shadow: none; }
 
 /* 任务卡片 */
-.wj .wj-task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--wj-gap); }
+.wj .wj-task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: var(--wj-gap); }
 .wj .wj-task-card { cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease; display: flex; flex-direction: column; gap: 0.8rem; }
 .wj .wj-task-card:hover { transform: translateY(-2px); border-color: var(--interactive-accent); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
 .wj .wj-task-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
 .wj .wj-task-name { font-weight: 600; line-height: 1.35; word-break: break-word; }
-.wj .wj-task-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.wj .wj-task-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
 .wj .wj-stat-value { font-weight: 600; font-size: 1.02em; }
 .wj .wj-stat-label { font-size: 0.75em; color: var(--text-faint); }
 .wj .wj-stale .wj-stat-value { color: var(--color-orange, var(--text-warning)); }
@@ -84,7 +84,7 @@
 /* 两栏 */
 .wj .wj-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--wj-gap); align-items: start; }
 .wj .wj-side { display: flex; flex-direction: column; gap: var(--wj-gap); min-width: 0; }
-@media (max-width: 900px) { .wj .wj-cols { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .wj .wj-cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* 按天折叠的记录 */
 .wj details.wj-day { border-top: 1px solid var(--wj-border); padding: 0.45rem 0; }
@@ -96,7 +96,8 @@
 .wj details.wj-day > summary > span:first-of-type { flex: 1; }
 .wj .wj-count { font-size: 0.8em; color: var(--text-faint); font-weight: 400; }
 .wj .wj-entry { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0 0.3rem 1em; line-height: 1.5; }
-.wj .wj-entry-task { font-weight: 500; white-space: nowrap; }
+.wj .wj-entry-task { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 12em; flex: none; }
+.wj .wj-entry > .wj-md { flex: 1; }
 .wj .wj-md { min-width: 0; word-break: break-word; }
 .wj .wj-empty-line { color: var(--text-muted); padding: 0.2rem 0 0.5rem; font-size: 0.9em; }
 
@@ -212,19 +213,19 @@
 .wj-heat-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted); }
 .wj-heat-legend { display: flex; align-items: center; gap: var(--wj-hgap); }
 
-/* 全宽页面：Dashboard / 任务总览（cssclasses: wj-dashboard，另隐藏属性面板），任务笔记 / 报告（cssclasses: wj-wide）
-   只改这几页的 --file-line-width，普通笔记仍按「可读行宽」显示 */
-.wj-dashboard, .wj-wide { --file-line-width: 100%; }
+/* 宽版页面：Dashboard / 任务总览（cssclasses: wj-dashboard，另隐藏属性面板），任务笔记 / 报告（cssclasses: wj-wide）
+   统一 min(1400px, 94%) 居中；只改这几页，普通笔记仍按「可读行宽」显示 */
+.wj-dashboard, .wj-wide { --file-line-width: min(1400px, 94%); }
 .wj-dashboard.markdown-preview-view .markdown-preview-sizer,
 .wj-dashboard.markdown-source-view .cm-sizer,
 .wj-wide.markdown-preview-view .markdown-preview-sizer,
-.wj-wide.markdown-source-view .cm-sizer { max-width: 100%; margin-inline: auto; padding-inline: clamp(0.5rem, 2vw, 2.5rem); }
+.wj-wide.markdown-source-view .cm-sizer { max-width: min(1400px, 94%); margin-inline: auto; }
 .wj-dashboard .metadata-container { display: none; }
 
 /* 三栏（Dashboard）：宽屏三栏，中屏两栏，窄屏一栏 */
 .wj .wj-cols3 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--wj-gap); align-items: start; }
-@media (max-width: 1250px) { .wj .wj-cols3 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .wj .wj-cols3 > .wj-side { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; } }
-@media (max-width: 800px) { .wj .wj-cols3, .wj .wj-cols3 > .wj-side { grid-template-columns: 1fr; } }
+@media (max-width: 1250px) { .wj .wj-cols3 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .wj .wj-cols3 > .wj-side { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 800px) { .wj .wj-cols3, .wj .wj-cols3 > .wj-side { grid-template-columns: minmax(0, 1fr); } }
 
 /* 本周统计 */
 .wj .wj-weekstats { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; align-items: baseline; color: var(--text-muted); font-size: 0.88em; margin-top: 0.2rem; }
@@ -297,3 +298,15 @@ a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
 .wj-suggest-note { font-size: 0.75em; color: var(--text-faint); }
 /* 去掉代码块外框 */
 .markdown-preview-view .block-language-work-journal, .markdown-source-view .block-language-work-journal { padding: 0; background: transparent; }
+
+/* 长文本防溢出：没有断点的路径 / URL / 行内代码都允许在任意处换行 */
+.wj, .wj .wj-card, .wj .wj-side, .wj .wj-task-grid > *, .wj .wj-cols > *, .wj .wj-cols3 > * { min-width: 0; }
+.wj .wj-card { overflow: hidden; }
+.wj .wj-todo-body, .wj .wj-todo-text, .wj .wj-md, .wj .wj-entry, .wj .wj-blocker-body, .wj .wj-note, .wj .wj-note a,
+.wj .wj-task-name, .wj .wj-milestone-text, .wj .wj-report-kind li, .wj .wj-remind-text, .wj .wj-hero-title {
+  min-width: 0; overflow-wrap: anywhere; word-break: break-word;
+}
+.wj code, .wj .wj-md code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+.wj .wj-note { align-items: baseline; }
+.wj .wj-note .wj-muted { flex: none; max-width: 45%; }
+.wj .wj-path { cursor: help; border-bottom: 1px dotted var(--text-faint); }

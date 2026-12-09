@@ -10,7 +10,7 @@ const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "rang
   "imageBaseName", "assetFolder", "imageExtension", "uniquePath", "parseTodo", "completeTodoLine", "relativeDay",
   "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
   "reportDraft", "sectionBody", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
-  "appendValue"];
+  "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
 let passed = 0;
@@ -262,6 +262,19 @@ test("parseTodo 里程碑", () => {
   assert.equal(ms.doneOn, "2026-12-18");
   assert.equal(ms.text, "确认仓库入口");
   assert.equal(lib.parseTodo("- [ ] 普通 #task").isMilestone, false);
+});
+
+test("长路径 / 长 URL 显示缩短", () => {
+  const win = "C:\\Users\\desen.li\\Documents\\Codex\\2026-07-28\\andes-n25f-3\\outputs\\Andes_N25F_PLIC_中断深度学习笔记.md";
+  assert.equal(lib.shortPath(win), "…\\Andes_N25F_PLIC_中断深度学习笔记.md");
+  assert.equal(lib.shortPath("C:\\a\\b.md"), "C:\\a\\b.md");
+  assert.equal(lib.shortPath("https://wiki.example.com/display/TEAM/Some+Very+Long+Page+Name+Here"), "wiki.example.com/…/Some+Very+Long+Page+Name+Here");
+  const parts = lib.splitLongPaths("把" + win + "补充进本笔记");
+  assert.deepEqual(parts, [{ text: "把" }, { text: "…\\Andes_N25F_PLIC_中断深度学习笔记.md", full: win }, { text: "补充进本笔记" }]);
+  assert.deepEqual(lib.splitLongPaths("普通文字"), [{ text: "普通文字" }]);
+  assert.equal(lib.shortenPathsMarkdown("见 " + win), '见 <span class="wj-path" title="' + win + '">…\\Andes_N25F_PLIC_中断深度学习笔记.md</span>');
+  const url = "https://jira.example.com/browse/AVB-12?focusedCommentId=1234567890";
+  assert.equal(lib.shortenPathsMarkdown("见 " + url), "见 " + url); // URL 留给链接渲染
 });
 
 console.log((process.exitCode ? "有失败；" : "全部通过；") + passed + " 组测试通过");
