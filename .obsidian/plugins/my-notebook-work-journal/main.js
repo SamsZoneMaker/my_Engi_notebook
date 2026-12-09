@@ -1799,7 +1799,7 @@ class WorkJournal extends Plugin {
 
     // 4. 三栏：本周记录 / 待办 / 阻塞 + 最近编辑
     const cols = root.createDiv({ cls: "wj-cols3" });
-    const weekCard = this.card(cols, "本周记录");
+    const weekCard = this.card(cols, "本周记录", "wj-area-week");
     const byDay = new Map();
     for (const row of weekRows) {
       if (!byDay.has(row.day)) byDay.set(row.day, []);
@@ -1819,7 +1819,7 @@ class WorkJournal extends Plugin {
       for (const row of rows) await this.entryLine(details, row, from, component, true);
     }
 
-    const todoCard = this.card(cols, "待办");
+    const todoCard = this.card(cols, "待办", "wj-area-todo");
     const picked = todos
       .filter(t => t.isTask && ((t.due && t.due <= todayKey) || t.priority >= 4))
       .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || b.priority - a.priority);
@@ -1828,14 +1828,15 @@ class WorkJournal extends Plugin {
     if (picked.length > 8) todoCard.createDiv({ cls: "wj-muted", text: "还有 " + (picked.length - 8) + " 条，见任务清单" });
     this.link(todoCard.createDiv({ cls: "wj-card-foot" }), TODO_LIST, "任务清单 →", from, "wj-muted-link");
 
-    const side = cols.createDiv({ cls: "wj-side" });
-    await this.drawCalendar(this.card(side, null, "wj-cal-card"), from, state);
+    const calCard = this.card(cols, null, "wj-cal-card wj-area-cal");
+    const side = cols.createDiv({ cls: "wj-side wj-area-side" });
     const blockCard = this.card(side, "未解决阻塞", blockers.length ? "wj-block-card" : "");
     if (!blockers.length) blockCard.createDiv({ cls: "wj-muted", text: "没有未解决的阻塞 ✓" });
     for (const row of [...blockers].sort((a, b) => a.day.localeCompare(b.day)).slice(0, 6)) await this.blockerRow(blockCard, row, from, component, todayKey);
     if (blockers.length > 6) blockCard.createDiv({ cls: "wj-muted", text: "还有 " + (blockers.length - 6) + " 条，见各任务工作台" });
 
-    const recentCard = this.card(side, "最近编辑");
+    await this.drawCalendar(calCard, from, state);
+    const recentCard = this.card(side, "最近编辑", "wj-recent-card");
     const recent = this.recentNotes(5);
     if (!recent.length) recentCard.createDiv({ cls: "wj-muted", text: "在编辑器里改过的笔记会出现在这里。" });
     const list = recentCard.createDiv({ cls: "wj-note-list" });
@@ -1920,10 +1921,12 @@ class WorkJournal extends Plugin {
     const nav = head.createDiv({ cls: "wj-cal-nav" });
     const shift = n => { state.calMonth = dateKey(new Date(y, m - 1 + n, 1, 12)).slice(0, 7); return redraw(); };
     this.button(nav, "‹", () => shift(-1), "wj-btn-small wj-cal-arrow").setAttr("aria-label", "上个月");
-    this.button(nav, "今天", () => { state.calMonth = todayKey.slice(0, 7); state.calDay = todayKey; return redraw(); }, "wj-btn-small");
+    this.button(nav, "今天", () => { state.calMonth = todayKey.slice(0, 7); state.calDay = todayKey; state.calPage = 0; return redraw(); }, "wj-btn-small");
     this.button(nav, "›", () => shift(1), "wj-btn-small wj-cal-arrow").setAttr("aria-label", "下个月");
 
-    const grid = card.createDiv({ cls: "wj-cal-grid" });
+    const body = card.createDiv({ cls: "wj-cal-body" });
+    const left = body.createDiv({ cls: "wj-cal-left" });
+    const grid = left.createDiv({ cls: "wj-cal-grid" });
     for (const w of ["一", "二", "三", "四", "五", "六", "日"]) grid.createDiv({ cls: "wj-cal-weekday", text: w });
     const level = n => (n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
     for (const day of weeks.flat()) {
@@ -1937,18 +1940,18 @@ class WorkJournal extends Plugin {
       const cell = grid.createDiv({ cls: classes.join(" "), attr: { role: "button", tabindex: "0", title: day + "：" + count + " 篇笔记" + (logs ? "，" + logs + " 条工作记录" : "") } });
       cell.createSpan({ cls: "wj-cal-num", text: String(Number(day.slice(8))) });
       if (logs) cell.createSpan({ cls: "wj-cal-log" });
-      const pick = () => { state.calDay = day; this.run(redraw); };
+      const pick = () => { state.calDay = day; state.calPage = 0; this.run(redraw); };
       cell.addEventListener("click", pick);
       cell.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pick(); } });
     }
-    const legend = card.createDiv({ cls: "wj-cal-legend" });
+    const legend = left.createDiv({ cls: "wj-cal-legend" });
     legend.createSpan({ text: "底色越深编辑越多" });
     legend.createSpan({ cls: "wj-cal-log wj-cal-log-inline" });
     legend.createSpan({ text: "有工作记录" });
 
     // 选中那天的详情
     const day = state.calDay;
-    const detail = card.createDiv({ cls: "wj-cal-detail" });
+    const detail = body.createDiv({ cls: "wj-cal-detail" });
     const d = dayFrom(day);
     const top = detail.createDiv({ cls: "wj-cal-detail-head" });
     top.createSpan({ cls: "wj-cal-detail-date", text: (day === todayKey ? "今天 · " : "") + (d.getMonth() + 1) + "月" + d.getDate() + "日 周" + WEEKDAYS[d.getDay()] });
@@ -1960,14 +1963,24 @@ class WorkJournal extends Plugin {
     const notes = notesFor(day);
     if (!notes.length) detail.createDiv({ cls: "wj-muted", text: "这一天没有新增或编辑笔记。" });
     const list = detail.createDiv({ cls: "wj-note-list" });
-    for (const note of notes.slice(0, 12)) {
+    const PAGE = 8;
+    const pages = Math.max(1, Math.ceil(notes.length / PAGE));
+    state.calPage = Math.min(Math.max(state.calPage || 0, 0), pages - 1);
+    for (const note of notes.slice(state.calPage * PAGE, state.calPage * PAGE + PAGE)) {
       const row = list.createDiv({ cls: "wj-note wj-cal-note" });
       this.chip(row, note.kind, note.kind === "新增" ? "wj-chip-ok" : "");
       this.link(row, note.path, noteTitle(note.path), from, "wj-cal-note-link");
       const folder = note.path.split("/").slice(0, -1).join("/");
       row.createSpan({ cls: "wj-muted", text: shortPath(folder), attr: folder.length > 40 ? { title: folder } : {} });
     }
-    if (notes.length > 12) detail.createDiv({ cls: "wj-muted", text: "还有 " + (notes.length - 12) + " 篇" });
+    if (pages > 1) {
+      const pager = detail.createDiv({ cls: "wj-cal-pager" });
+      const prev = this.button(pager, "‹", () => { state.calPage--; return redraw(); }, "wj-btn-small");
+      pager.createSpan({ cls: "wj-muted", text: (state.calPage + 1) + " / " + pages + "（共 " + notes.length + " 篇）" });
+      const next = this.button(pager, "›", () => { state.calPage++; return redraw(); }, "wj-btn-small");
+      prev.disabled = state.calPage === 0;
+      next.disabled = state.calPage >= pages - 1;
+    }
   }
 
   async blockerRow(parent, row, from, component, todayKey) {
@@ -2328,10 +2341,9 @@ class WorkJournal extends Plugin {
     const start = addDays(end, 1 - HEAT_WEEKS * 7);
     const wrap = parent.createDiv({ cls: "wj-heat" });
     const months = wrap.createDiv({ cls: "wj-heat-months" });
-    const body = wrap.createDiv({ cls: "wj-heat-body" });
-    const weekdays = body.createDiv({ cls: "wj-heat-weekdays" });
-    for (const label of ["一", "", "三", "", "五", "", ""]) weekdays.createSpan({ text: label });
-    const grid = body.createDiv({ cls: "wj-heat-grid" });
+    months.createSpan();
+    const grid = wrap.createDiv({ cls: "wj-heat-grid" });
+    for (const label of ["一", "", "三", "", "五", "", ""]) grid.createSpan({ cls: "wj-heat-weekday", text: label });
     const level = n => n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4;
     let total = 0, activeDays = 0, lastMonth = -1;
     const todayKey = dateKey(now);

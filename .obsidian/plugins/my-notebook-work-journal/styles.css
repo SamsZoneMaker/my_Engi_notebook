@@ -197,13 +197,16 @@
 .wj-image-modal input { width: 100%; }
 
 /* 热力图（GitHub 风格，跟随主题强调色） */
-.wj-heat { --wj-hcell: 11px; --wj-hgap: 3px; display: block; max-width: 100%; overflow-x: auto; padding: 0.2rem 0; }
-.wj-heat-months, .wj-heat-grid { display: grid; grid-auto-flow: column; grid-auto-columns: var(--wj-hcell); gap: var(--wj-hgap); }
-.wj-heat-months { margin-left: calc(1.4rem + var(--wj-hgap)); font-size: 0.7rem; color: var(--text-faint); height: 1rem; white-space: nowrap; }
-.wj-heat-body { display: flex; gap: var(--wj-hgap); }
-.wj-heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--wj-hcell)); gap: var(--wj-hgap); width: 1.4rem; font-size: 0.65rem; line-height: var(--wj-hcell); color: var(--text-faint); }
-.wj-heat-grid { grid-template-rows: repeat(7, var(--wj-hcell)); }
-.wj-heat-cell { width: var(--wj-hcell); height: var(--wj-hcell); border-radius: 2px; display: inline-block; }
+/* 53 周列按 1fr 铺满卡片宽度，格子保持正方形（最小约 14px） */
+.wj-heat { --wj-hgap: 3px; display: block; max-width: 100%; padding: 0.2rem 0; overflow: hidden; }
+.wj-heat-months, .wj-heat-grid { display: grid; grid-template-columns: 1.6rem repeat(53, minmax(0, 1fr)); column-gap: var(--wj-hgap); }
+.wj-heat-months { font-size: 0.78rem; color: var(--text-faint); height: 1.3rem; white-space: nowrap; overflow: visible; }
+.wj-heat-months > span { overflow: visible; }
+.wj-heat-grid { grid-auto-flow: column; grid-template-rows: repeat(7, auto); row-gap: var(--wj-hgap); }
+.wj-heat-weekday { font-size: 0.72rem; color: var(--text-faint); display: flex; align-items: center; }
+.wj-heat-grid .wj-heat-cell { width: 100%; aspect-ratio: 1 / 1; }
+.wj-heat-cell { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.wj-heat-grid .wj-heat-cell { height: auto; }
 .wj-heat-l0 { background: var(--background-modifier-border); }
 .wj-heat-l1 { background: color-mix(in srgb, var(--interactive-accent) 30%, var(--background-primary)); }
 .wj-heat-l2 { background: color-mix(in srgb, var(--interactive-accent) 55%, var(--background-primary)); }
@@ -223,9 +226,27 @@
 .wj-dashboard .metadata-container { display: none; }
 
 /* 三栏（Dashboard）：宽屏三栏，中屏两栏，窄屏一栏 */
-.wj .wj-cols3 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--wj-gap); align-items: start; }
-@media (max-width: 1250px) { .wj .wj-cols3 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .wj .wj-cols3 > .wj-side { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-@media (max-width: 800px) { .wj .wj-cols3, .wj .wj-cols3 > .wj-side { grid-template-columns: minmax(0, 1fr); } }
+/* Dashboard 主体：第一行 本周记录｜待办｜未解决阻塞 + 最近编辑（等高），第二行日历横放整行
+   按 Dashboard 自身宽度（容器查询）切换：宽 → 三栏；中 → 两栏，右栏挪到日历上方并排；窄 → 一列 */
+.wj.wj-view-dashboard { container-type: inline-size; }
+.wj .wj-cols3 {
+  display: grid; gap: var(--wj-gap); align-items: stretch;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "week todo side" "cal cal cal";
+}
+.wj .wj-area-week { grid-area: week; }
+.wj .wj-area-todo { grid-area: todo; }
+.wj .wj-area-side { grid-area: side; }
+.wj .wj-area-cal { grid-area: cal; }
+.wj .wj-area-side .wj-recent-card { flex: 1; }
+@container (max-width: 1100px) {
+  .wj .wj-cols3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "week todo" "side side" "cal cal"; }
+  .wj .wj-cols3 > .wj-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+}
+@container (max-width: 700px) {
+  .wj .wj-cols3 { grid-template-columns: minmax(0, 1fr); grid-template-areas: "week" "todo" "side" "cal"; }
+  .wj .wj-cols3 > .wj-side { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* 本周统计 */
 .wj .wj-weekstats { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; align-items: baseline; color: var(--text-muted); font-size: 0.88em; margin-top: 0.2rem; }
@@ -335,7 +356,15 @@ a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
 .wj .wj-cal-log { position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--color-orange, orange); }
 .wj .wj-cal-log-inline { position: static; display: inline-block; margin-left: 0.6rem; }
 .wj .wj-cal-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.72em; color: var(--text-faint); margin-top: 0.4rem; }
-.wj .wj-cal-detail { border-top: 1px solid var(--wj-border); margin-top: 0.7rem; padding-top: 0.6rem; display: flex; flex-direction: column; gap: 0.3rem; }
+/* 日历横放：左边月历，右边所选那天的笔记 */
+.wj .wj-cal-card { container-type: inline-size; }
+.wj .wj-cal-body { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.wj .wj-cal-detail { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; border-left: 1px solid var(--wj-border); padding-left: 1.2rem; }
+.wj .wj-cal-pager { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 0.4rem; }
+@container (max-width: 600px) {
+  .wj .wj-cal-body { grid-template-columns: minmax(0, 1fr); }
+  .wj .wj-cal-detail { border-left: none; padding-left: 0; border-top: 1px solid var(--wj-border); padding-top: 0.6rem; }
+}
 .wj .wj-cal-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
 .wj .wj-cal-detail-date { font-weight: 600; }
 .wj .wj-cal-note { justify-content: flex-start; align-items: baseline; }
