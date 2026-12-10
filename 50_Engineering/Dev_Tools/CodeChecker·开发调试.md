@@ -3,6 +3,9 @@ type: knowledge
 created: 2026-12-01
 tags:
   - topic/development-tools
+task:
+  - "[[mcu_fw cicd]]"
+  - "[[Taishan_fw·CICD]]"
 ---
 > [!abstract] Core
 > 记录 CodeChecker 开发调试过程中遇到的问题和解决办法。工具介绍见 [[CodeChecker·overview]]。

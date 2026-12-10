@@ -4,6 +4,8 @@ project: CICD
 created: 2026-11-19
 tags:
   - topic/development-tools
+task:
+  - "[[Taishan_fw·CICD]]"
 ---
 > [!abstract] 核心结论
 > oDSP 固件共享 CI/CD 框架（`fw_tools/cicd`）的整体设计和代码结构：产品仓库只写配置和钩子，共享引擎统一负责检查、编译、烧录和通知。搭建过程见 [[CICD·搭建与使用]]，问题记录见 [[CICD·开发问题与疑问]]。

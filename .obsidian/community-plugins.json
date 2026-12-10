@@ -8,9 +8,9 @@
   "homepage",
   "editing-toolbar",
   "realclaudian",
-  "my-notebook-work-journal",
   "obsidian-excalidraw-plugin",
   "omnisearch",
   "obsidian-git",
-  "obsidian-linter"
+  "obsidian-linter",
+  "my-notebook-work-journal"
 ]

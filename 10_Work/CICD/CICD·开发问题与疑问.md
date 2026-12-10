@@ -2,6 +2,8 @@
 type: knowledge
 project: CICD
 created: 2026-11-10
+task:
+  - "[[Taishan_fw·CICD]]"
 ---
 > [!abstract] 要点
 > Taishan CI/CD 开发过程中遇到的问题（Case）和待弄清的疑问（Q&A）汇总。框架本身见 [[CICD·框架与代码解析]]。

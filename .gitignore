@@ -34,3 +34,6 @@ Private/
 
 # 临时备份
 *.bak-*
+
+# Claudian 聊天记录仅保留在本地
+/.claudian/sessions/

@@ -252,8 +252,8 @@
   },
   "settingsProvider": "claude",
   "lastSelectedChatModel": {
-    "providerId": "codex",
-    "model": "openai-codex/gpt-6.2-sol"
+    "providerId": "claude",
+    "model": "opus"
   },
   "inlineEditModel": null,
   "savedProviderModel": {},

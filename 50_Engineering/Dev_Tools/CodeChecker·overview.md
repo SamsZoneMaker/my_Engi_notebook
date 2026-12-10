@@ -3,6 +3,8 @@ type: knowledge
 created: 2026-11-16
 tags:
   - topic/development-tools
+task:
+  - "[[Taishan_fw·CICD]]"
 ---
 > [!abstract] 核心结论
 > oDSP 项目构建 CI/CD 时用到了 CodeChecker 做静态代码分析。本笔记从入门角度记录这个工具及其使用方法。

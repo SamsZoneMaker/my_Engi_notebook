@@ -1,15 +1,15 @@
-// 纯函数单元测试：node .obsidian/plugins/my-notebook-work-journal/tests/run-tests.js
+// 纯函数与插件行为测试：node .obsidian/plugins/my-notebook-work-journal/tests/run-tests.js
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert/strict");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "main.js"), "utf8");
 const region = /\/\/#region pure[^\n]*\n([\s\S]*?)\/\/#endregion pure/.exec(source)[1];
-const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "rangePreset", "isoWeek", "reportName",
+const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "previousPeriodDate", "rangePreset", "isoWeek", "reportName",
   "parseEntries", "insertEntry", "dailyContent", "taskContent", "invalidName", "safeFileName", "stamp",
-  "imageBaseName", "assetFolder", "imageExtension", "uniquePath", "parseTodo", "completeTodoLine", "relativeDay",
+  "imageBaseName", "assetFolder", "imageExtension", "uniquePath", "parseTodo", "taskTodoRows", "completeTodoLine", "relativeDay",
   "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
-  "reportDraft", "reviewSummary", "reviewDraft", "sectionBody", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
+  "reportDraft", "reviewSummary", "reviewDraft", "savedReportDraft", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
   "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown", "monthGrid", "mergeActivity", "dayNotes"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
@@ -39,6 +39,17 @@ test("periodRange 周从周一开始", () => {
   assert.deepEqual(lib.periodRange(d("2026-12-09"), "quarter"), ["2026-10-01", "2026-12-31"]);
   assert.deepEqual(lib.periodRange(d("2026-12-09"), "half"), ["2026-07-01", "2026-12-31"]);
   assert.deepEqual(lib.periodRange(d("2026-05-09"), "year"), ["2026-01-01", "2026-12-31"]);
+});
+
+test("上期报告按自然周期回退（跨年、闰月、季度与半年）", () => {
+  const previous = (date, period) => lib.reportName(period, lib.previousPeriodDate(d(date), period));
+  assert.equal(previous("2026-01-05", "week"), "2026-W01·周报");
+  assert.equal(previous("2024-03-31", "month"), "2024-02·月报");
+  assert.equal(lib.dateKey(lib.previousPeriodDate(d("2024-03-31"), "month")), "2024-02-29");
+  assert.equal(previous("2026-01-20", "quarter"), "2025-Q4·季度报");
+  assert.equal(previous("2026-02-01", "half"), "2025-H2·半年报");
+  assert.equal(previous("2026-08-01", "half"), "2026-H1·半年报");
+  assert.equal(previous("2026-12-31", "year"), "2025·年报");
 });
 
 test("rangePreset 近 6 个月", () => {
@@ -220,13 +231,23 @@ test("汇报稿草稿与小节替换", () => {
     "  - 下一步：补 VB 用例",
   ].join("\n"));
   const report = "---\ntype: report\n---\n> note\n\n## 汇报稿\n\n- \n\n## 自动汇总\n\n```work-journal\n{}\n```\n";
-  assert.equal(lib.sectionBody(report, "汇报稿"), "-");
+  assert.equal(lib.savedReportDraft(report), "");
   const replaced = lib.replaceSection(report, "汇报稿", "- A\n- B");
   assert.equal(replaced, "---\ntype: report\n---\n> note\n\n## 汇报稿\n\n- A\n- B\n\n## 自动汇总\n\n```work-journal\n{}\n```\n");
-  assert.equal(lib.sectionBody(replaced, "汇报稿"), "- A\n- B");
-  assert.equal(lib.sectionBody("# x", "汇报稿"), null);
+  assert.equal(lib.savedReportDraft(replaced), "- A\n- B");
+  assert.equal(lib.savedReportDraft("# x"), "");
   const crlf = lib.replaceSection("## 汇报稿\r\n\r\n- \r\n\r\n## 自动汇总\r\n", "汇报稿", "- X");
   assert.equal(crlf, "## 汇报稿\r\n\r\n- X\r\n\r\n## 自动汇总\r\n");
+});
+
+test("复制汇报稿只取手改正文并保留格式，跳过代码里的伪标题", () => {
+  const fake = ["```markdown", "## 汇报稿", "- 伪稿", "```", ""];
+  const draft = ["**最终结论**", "", "- 线上链接：https://example.com/result", "### 验收", "已验证。"];
+  const report = [...fake, "## 汇报稿", "", ...draft, "", "## 复盘", "- 内部复盘", "## 自动汇总", "- 原始记录"].join("\n");
+  assert.equal(lib.savedReportDraft(report), draft.join("\n"));
+  assert.equal(lib.savedReportDraft("## 汇报稿\r\n\r\n- \r\n\r\n## 自动汇总\r\n- 记录"), "");
+  assert.equal(lib.savedReportDraft("## 自动汇总\n- 记录"), "");
+  assert.equal(lib.savedReportDraft("## 汇报稿\n\n    保留首行缩进\n\n## 自动汇总\n"), "    保留首行缩进");
 });
 
 test("随手记转笔记", () => {
@@ -240,7 +261,8 @@ test("随手记转笔记", () => {
 test("会议纪要模板", () => {
   const text = lib.meetingContent({ date: "2026-12-09", title: "AVB 周会", task: "[[Taishan·AVB QA]]", project: "Taishan" });
   assert.match(text, /^---\ntype: meeting\ncreated: 2026-12-09\nproject: Taishan\ntask:\n  - "\[\[Taishan·AVB QA\]\]"\n---\n/);
-  assert.match(text, /## Action Items\n\n- \[ \] {2}#task \n$/);
+  assert.match(text, /## Action Items\n\n<!--[^\n]*#task[^\n]*-->\n$/);
+  assert.doesNotMatch(text, /^- \[ \]/m);
   assert.doesNotMatch(lib.meetingContent({ date: "2026-12-09", title: "x" }), /task:|project:/);
 });
 
@@ -262,6 +284,23 @@ test("parseTodo 里程碑", () => {
   assert.equal(ms.doneOn, "2026-12-18");
   assert.equal(ms.text, "确认仓库入口");
   assert.equal(lib.parseTodo("- [ ] 普通 #task").isMilestone, false);
+});
+
+test("工作台只读真实 #task；任务笔记限待办章节", () => {
+  const lines = [
+    "```markdown", "## 待办", "- [ ] 示例 #task", "```",
+    "## 待办", "- [ ] 正式待办 #task", "- [ ] 阅读清单", "- [ ]  #task 📅 2026-12-02",
+    "- [ ] #task/sub", "### 子标题", "- [x] 完成节点 #task #milestone ✅ 2026-12-10",
+    "```", "- [ ] 代码示例 #task", "```",
+    "## 资料", "- [ ] 放在其他章节的行动 #task",
+  ];
+  const item = line => ({ task: line === 10 ? "x" : " ", position: { start: { line } } });
+  // listItems 与 Obsidian 一样仅含实际 Markdown 列表，不含围栏代码
+  const items = [5, 6, 7, 8, 10, 15].map(item);
+  assert.deepEqual(lib.taskTodoRows(lines, items, "待办").map(r => r.line), [5, 10]);
+  assert.deepEqual(lib.taskTodoRows(lines, items).map(r => r.line), [5, 10, 15]);
+  assert.deepEqual(lib.taskTodoRows(lines, items, "其他"), []);
+  assert.equal(lib.parseTodo("- [ ] 非同一标签 #task-other").isTask, false);
 });
 
 test("长路径 / 长 URL 显示缩短", () => {
@@ -286,19 +325,26 @@ test("待重新安排的待办", () => {
 
 test("月度复盘概览", () => {
   const groups = [
-    { name: "A", rows: [{ kind: "成果", text: "x" }, { kind: "阻塞", text: "b1", resolved: "2026-12-05" }, { kind: "阻塞", text: "b2", resolved: null }] },
+    { name: "A", rows: [{ kind: "成果", text: "x" }, { kind: "阻塞", day: "2026-12-01", text: "b1", resolved: "2026-12-05" }, { kind: "阻塞", day: "2026-12-22", text: "b2", resolved: "2027-01-01" }] },
     { name: "B", rows: [{ kind: "进展", text: "y" }] },
   ];
   const tasks = [{ name: "A", status: "已完成", end: "2026-12-08" }, { name: "B", status: "进行中", end: "" }, { name: "C", status: "已完成", end: "2026-11-30" }];
   const ms = [{ task: "A", text: "跑通", doneOn: "2026-12-03" }, { task: "B", text: "旧", doneOn: "2026-11-01" }];
-  const sum = lib.reviewSummary(groups, tasks, ms, "2026-12-01", "2026-12-31");
+  const history = [
+    ...groups.flatMap(g => g.rows),
+    { kind: "阻塞", day: "2026-11-30", resolved: "2026-12-01" }, // 跨月解决
+    { kind: "阻塞", day: "2026-11-20", resolved: null },         // 跨月仍未解决
+    { kind: "阻塞", day: "2026-11-29", resolved: "2026-11-30" }, // 以前已解决
+    { kind: "阻塞", day: "2027-01-01", resolved: null },         // 未来新增
+  ];
+  const sum = lib.reviewSummary(groups, tasks, ms, "2026-12-01", "2026-12-31", history);
   assert.deepEqual(sum.finished, ["A"]);
   assert.equal(sum.milestones.length, 1);
   assert.equal(sum.results, 1);
-  assert.deepEqual([sum.blockersNew, sum.blockersResolved, sum.blockersOpen], [2, 1, 1]);
+  assert.deepEqual([sum.blockersNew, sum.blockersResolved, sum.blockersOpen], [2, 2, 2]);
   assert.deepEqual(sum.top.map(t => t.name), ["A", "B"]);
   const draft = lib.reviewDraft(sum);
-  assert.ok(draft.includes("完成任务：A") && draft.includes("A·跑通") && draft.includes("阻塞新增 2、解决 1、仍未解决 1"));
+  assert.ok(draft.includes("完成任务：A") && draft.includes("A·跑通") && draft.includes("阻塞新增 2、解决 2、期末未解决 2") && draft.includes("记录最多："));
 });
 
 test("日历月视图与当天笔记", () => {
@@ -320,4 +366,81 @@ test("日历月视图与当天笔记", () => {
   assert.deepEqual(withCreated, [{ path: "c.md", kind: "编辑" }]);
 });
 
-console.log((process.exitCode ? "有失败；" : "全部通过；") + passed + " 组测试通过");
+// 用最小 Obsidian/剪贴板替身测试实际按钮回调；不读写真实笔记或剪贴板。
+async function testReportActions() {
+  class TFile { constructor(path) { this.path = path; } }
+  class Element {
+    setText(text) { this.text = text; }
+    createDiv() { return new Element(); }
+    createSpan() { return new Element(); }
+    createEl() { return new Element(); }
+    appendText() {}
+  }
+  const notices = [], copied = [], buttons = new Map(), opens = [];
+  const fakeObsidian = { Plugin: class {}, Modal: class {}, PluginSettingTab: class {}, FuzzySuggestModal: class {},
+    MarkdownView: class {}, TFile, Notice: class { constructor(text) { notices.push(text); } } };
+  const mod = { exports: {} };
+  new Function("require", "module", "navigator", source)(
+    id => { assert.equal(id, "obsidian"); return fakeObsidian; },
+    mod, { clipboard: { writeText: async text => copied.push(text) } },
+  );
+  const plugin = new mod.exports();
+  const reportPath = "80_Periodic/Reports/2026-12·月报.md";
+  let note = "## 汇报稿\n\n- 上次保存的稿\n\n## 自动汇总\n";
+  let live = "## 汇报稿\n\n**手改的终稿**\n\n## 自动汇总\n";
+  plugin.app = {
+    workspace: { getActiveViewOfType: () => live == null ? null : { file: { path: reportPath }, getMode: () => "source", editor: { getValue: () => live } } },
+    vault: {
+      getAbstractFileByPath: file => new TFile(file),
+      read: async () => note,
+      process: async (file, fn) => { note = fn(note); },
+    },
+  };
+  const carried = { kind: "阻塞", day: "2026-11-30", resolved: "2026-12-01", taskPath: "A.md", file: new TFile("2026-11-30.md"), text: "上月阻塞" };
+  const calls = [];
+  let history = [
+    carried,
+    { kind: "成果", day: "2026-12-02", taskPath: "A.md", file: new TFile("2026-12-02.md"), text: "本月原始成果" },
+    { kind: "阻塞", day: "2026-12-05", resolved: "2027-01-01", taskPath: "A.md", file: new TFile("2026-12-05.md"), text: "期后才解决" },
+  ];
+  plugin.entries = async (start, end) => { calls.push([start, end]); return history.filter(r => (!start || r.day >= start) && r.day <= end); };
+  plugin.tasks = () => [];
+  plugin.button = (parent, label, action) => buttons.set(label, action);
+  plugin.card = () => new Element();
+  plugin.link = plugin.chip = plugin.kindChip = plugin.renderText = () => {};
+  plugin.confirm = async () => true;
+  plugin.ensure = async (path, content) => ({ path, content });
+  plugin.open = async file => opens.push(file);
+  const settings = { start: "2026-12-01", end: "2026-12-31", title: "12 月报" };
+  await plugin.drawReport(new Element(), settings, reportPath);
+  assert.deepEqual(calls, [[undefined, "2026-12-31"]]);
+  await buttons.get("复制汇报稿")();
+  assert.equal(copied.pop(), "**手改的终稿**");
+  live = "## 汇报稿\n\n- \n\n## 自动汇总\n";
+  await buttons.get("复制汇报稿")();
+  assert.equal(copied.length, 0);
+  assert.match(notices.at(-1), /为空/);
+  await buttons.get("复制原始记录")();
+  const raw = copied.pop();
+  assert.match(raw, /本月原始成果/);
+  assert.match(raw, /期后才解决/);
+  assert.doesNotMatch(raw, /上月阻塞|手改的终稿|已解决/);
+  await buttons.get("生成草稿")();
+  assert.match(note, /阻塞新增 1、解决 1、期末未解决 1/);
+  assert.match(note, /阻塞：期后才解决/);
+  await plugin.previousReport("month", d("2027-01-12"));
+  assert.equal(opens[0].path, reportPath);
+  assert.match(opens[0].content, /start: 2026-12-01\nend: 2026-12-31/);
+  // 即便本期无新工作记录，跨月解决的阻塞也能生成复盘概览。
+  history = [carried];
+  await plugin.drawReport(new Element(), settings, reportPath);
+  await buttons.get("生成草稿")();
+  assert.match(note, /阻塞新增 0、解决 1、期末未解决 0/);
+}
+
+testReportActions().then(() => { passed++; }, error => {
+  console.error("✗ 报告按钮与跨期复盘\n  " + error.stack);
+  process.exitCode = 1;
+}).finally(() => {
+  console.log((process.exitCode ? "有失败；" : "全部通过；") + passed + " 组测试通过");
+});
