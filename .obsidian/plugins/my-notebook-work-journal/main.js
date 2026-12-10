@@ -582,6 +582,37 @@ function weekSpans(days) {
   return spans;
 }
 
+// 新建任务填项目名时，找出和已有项目「像但不一样」的：大小写 / 空格 / 分隔符不同、互相包含、差一两个字
+function projectKey(name) {
+  return String(name).toLowerCase().replace(/[\s·_\-.・]+/g, "");
+}
+
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function similarProjects(name, projects) {
+  const input = String(name || "").trim();
+  if (!input || projects.includes(input)) return [];
+  const key = projectKey(input);
+  if (!key) return [];
+  return projects.filter(p => {
+    const other = projectKey(p);
+    if (!other) return false;
+    if (other === key) return true;
+    const short = Math.min(key.length, other.length);
+    if (short >= 3 && (other.includes(key) || key.includes(other))) return true;
+    const allowed = short >= 8 ? 2 : short >= 4 ? 1 : 0;
+    return allowed > 0 && editDistance(key, other) <= allowed;
+  });
+}
+
 // 任务页「## 完成总结」：一两句话的成果，任务完成时写
 const SUMMARY_HEADING = "完成总结";
 
@@ -877,8 +908,37 @@ class TaskModal extends FormModal {
     const form = contentEl.createEl("form", { cls: "wj-form" });
     const name = this.field(form, "任务名", "input", { required: "", placeholder: "例如：Taishan·EVB 回归测试" });
     const project = this.field(form, "所属项目（可空）", "input", { list: "wj-projects", placeholder: "选择或直接输入" });
+    const projects = plugin.projects();
     const list = form.createEl("datalist", { attr: { id: "wj-projects" } });
-    for (const p of plugin.projects()) list.createEl("option", { value: p });
+    for (const p of projects) list.createEl("option", { value: p });
+    // 和已有项目很像时提示，一键改用已有的
+    const hint = form.createDiv({ cls: "wj-project-hint" });
+    // 项目还没有 10_Work/<项目>/ 目录时，可选顺手建一个（默认不建）
+    const folderRow = form.createEl("label", { cls: "wj-check" });
+    const makeFolder = folderRow.createEl("input", { attr: { type: "checkbox" } });
+    const folderText = folderRow.createSpan();
+    const update = () => {
+      const value = project.value.trim();
+      const similar = similarProjects(value, projects);
+      hint.empty();
+      hint.toggle(similar.length > 0);
+      if (similar.length) {
+        hint.appendText("⚠ 和已有项目很像：");
+        similar.forEach((p, i) => {
+          if (i) hint.appendText("、");
+          const pick = hint.createEl("a", { text: p, attr: { href: "#", title: "改用「" + p + "」" } });
+          pick.addEventListener("click", event => { event.preventDefault(); project.value = p; update(); });
+        });
+        hint.appendText("。点名字改用它；确实是新项目就不用管。");
+      }
+      const needsFolder = !!value && !plugin.projectFolder(value);
+      folderRow.toggle(needsFolder);
+      if (!needsFolder) makeFolder.checked = false;
+      folderText.setText("在 " + WORK_DIR + "/ 下新建文件夹「" + value + "」（以后放这个项目的资料笔记）");
+    };
+    project.addEventListener("input", update);
+    project.addEventListener("change", update);
+    update();
     const row = form.createDiv({ cls: "wj-form-row" });
     const start = this.field(row, "开始", "input", { type: "date", required: "" });
     start.value = today();
@@ -889,8 +949,16 @@ class TaskModal extends FormModal {
     form.addEventListener("submit", event => {
       event.preventDefault();
       submit.disabled = true;
-      plugin.createTask({ name: name.value.trim(), project: project.value.trim(), start: start.value, due: due.value, goal: goal.value.trim() })
-        .then(file => { this.close(); return plugin.open(file); })
+      const value = project.value.trim();
+      const similar = similarProjects(value, projects);
+      const ask = similar.length
+        ? plugin.confirm("项目「" + value + "」和已有的「" + similar.join("」「") + "」很像。确定要作为一个新项目吗？", "就用「" + value + "」")
+        : Promise.resolve(true);
+      ask.then(ok => {
+        if (!ok) { project.focus(); return; }
+        return plugin.createTask({ name: name.value.trim(), project: value, start: start.value, due: due.value, goal: goal.value.trim(), makeFolder: makeFolder.checked })
+          .then(file => { this.close(); return plugin.open(file); });
+      })
         .catch(error => new Notice(error.message))
         .finally(() => { submit.disabled = false; });
     });
@@ -1647,14 +1715,33 @@ class WorkJournal extends Plugin {
     return path && this.task(path) ? path : undefined;
   }
 
-  async createTask({ name, project, start, due, goal }) {
+  // 项目对应的 10_Work/<项目>/ 目录；没有返回 null
+  projectFolder(project) {
+    const entry = project && this.app.vault.getAbstractFileByPath(WORK_DIR + "/" + project);
+    return entry instanceof TFolder ? entry : null;
+  }
+
+  async createTask({ name, project, start, due, goal, makeFolder = false }) {
     if (invalidName(name)) throw new Error("任务名不能为空，也不能包含 \\ / : * ? \" < > | # ^ [ ]");
     if (!dayFrom(start)) throw new Error("请填写开始日期");
     if (due && !dayFrom(due)) throw new Error("截止日期无效");
     const folder = TASK_DIR + "/进行中";
     const path = folder + "/" + name + ".md";
     if (this.app.vault.getAbstractFileByPath(path) || this.tasks().some(t => t.name === name)) throw new Error("同名任务已存在：" + name);
+    const projectDir = WORK_DIR + "/" + project;
+    if (makeFolder && project && !this.projectFolder(project)) {
+      if (invalidName(project) || project.startsWith(".")) throw new Error("项目名要当文件夹名，不能包含 \\ / : * ? \" < > | # ^ [ ]");
+      if ([TASK_DIR, LESSONS_DIR, MEETING_DIR].includes(projectDir)) throw new Error("「" + project + "」是系统文件夹，换个项目名");
+      // Windows 下文件夹名不分大小写：已有 Taishan 时不能再建 taishan
+      const work = this.app.vault.getAbstractFileByPath(WORK_DIR);
+      const clash = work instanceof TFolder && work.children.find(c => c.name.toLowerCase() === project.toLowerCase());
+      if (clash) throw new Error(WORK_DIR + "/ 下已有「" + clash.name + "」，只是大小写不同；请直接用「" + clash.name + "」");
+    } else makeFolder = false;
     await this.folder(folder);
+    if (makeFolder) {
+      await this.folder(projectDir);
+      new Notice("已建立项目文件夹：" + projectDir);
+    }
     const file = await this.app.vault.create(path, taskContent({ name, project, start, due, goal }));
     new Notice("已建立任务：" + name);
     return file;

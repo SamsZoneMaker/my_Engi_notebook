@@ -11,7 +11,7 @@ const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "prev
   "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
   "reportDraft", "reviewSummary", "reviewDraft", "savedReportDraft", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
   "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown", "monthGrid", "mergeActivity", "dayNotes",
-  "weekSpans", "taskSummary", "setTaskSummary"];
+  "weekSpans", "taskSummary", "setTaskSummary", "similarProjects"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
 let passed = 0;
@@ -366,6 +366,21 @@ test("甘特图周表头按自然周合并", () => {
   // 跨年：2026-12-28 ~ 2027-01-03 是 2026 年第 53 周
   const cross = lib.weekSpans(["2026-12-31", "2027-01-01", "2027-01-04"]);
   assert.deepEqual(cross.map(s => [s.year, s.week, s.count]), [[2026, 53, 2], [2027, 1, 1]]);
+});
+
+test("相似项目名提醒", () => {
+  const projects = ["Taishan", "Songshan", "CICD", "Dragon", "fw release platform"];
+  assert.deepEqual(lib.similarProjects("Taishan", projects), []);          // 完全一样 = 就是它
+  assert.deepEqual(lib.similarProjects("", projects), []);
+  assert.deepEqual(lib.similarProjects("taishan", projects), ["Taishan"]); // 大小写
+  assert.deepEqual(lib.similarProjects("Tai shan", projects), ["Taishan"]); // 空格 / 分隔符
+  assert.deepEqual(lib.similarProjects("Taishan_fw", projects), ["Taishan"]); // 包含
+  assert.deepEqual(lib.similarProjects("Taisan", projects), ["Taishan"]);  // 差一个字
+  assert.deepEqual(lib.similarProjects("cicd", projects), ["CICD"]);
+  assert.deepEqual(lib.similarProjects("fw-release-platfrom", projects), ["fw release platform"]); // 长名字允许差两个字
+  assert.deepEqual(lib.similarProjects("Huangshan", projects), []);
+  assert.deepEqual(lib.similarProjects("CI", projects), []);               // 太短不按包含算
+  assert.deepEqual(lib.similarProjects("Emei", projects), []);
 });
 
 test("任务完成总结读写", () => {

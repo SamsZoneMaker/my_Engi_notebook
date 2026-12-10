@@ -389,7 +389,7 @@ a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
 .wj .wj-review-list { margin: 0; padding-left: 1.2rem; }
 
 /* 完成任务弹窗 / 完成总结 */
-.wj-finish-modal .wj-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; cursor: pointer; }
+.wj-modal .wj-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; cursor: pointer; }
 .wj-finish-modal .wj-finish-ref { font-size: 0.85em; color: var(--text-muted); }
 .wj-finish-modal .wj-finish-ref summary { cursor: pointer; }
 .wj-finish-modal .wj-finish-ref ul { margin: 0.3rem 0 0; padding-left: 1.2rem; max-height: 9em; overflow-y: auto; }
@@ -397,3 +397,7 @@ a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
 .wj .wj-btn.wj-btn-nudge { border: 1px dashed var(--interactive-accent); color: var(--text-accent); background: transparent; }
 .wj .wj-summary-cell { color: var(--text-muted); max-width: 32em; }
 .wj .wj-summary-cell .wj-btn-ghost { margin-top: 0; width: auto; }
+
+/* 新建任务：相似项目提示 */
+.wj-modal .wj-project-hint { margin-top: -0.5rem; font-size: 0.82em; color: var(--text-warning, var(--color-orange)); }
+.wj-modal .wj-project-hint a { font-weight: 600; }
