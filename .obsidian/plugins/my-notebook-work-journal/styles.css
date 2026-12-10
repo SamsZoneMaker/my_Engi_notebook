@@ -401,3 +401,6 @@ a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
 /* 新建任务：相似项目提示 */
 .wj-modal .wj-project-hint { margin-top: -0.5rem; font-size: 0.82em; color: var(--text-warning, var(--color-orange)); }
 .wj-modal .wj-project-hint a { font-weight: 600; }
+.wj-modal .wj-sub-folder { flex-wrap: wrap; cursor: default; }
+.wj-modal .wj-sub-folder input[type="text"] { flex: 1; min-width: 10em; }
+.wj-modal .wj-sub-folder input[type="text"]:disabled { opacity: 0.5; }

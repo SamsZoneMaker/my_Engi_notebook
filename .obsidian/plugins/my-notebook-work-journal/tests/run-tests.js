@@ -11,7 +11,7 @@ const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "prev
   "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
   "reportDraft", "reviewSummary", "reviewDraft", "savedReportDraft", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
   "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown", "monthGrid", "mergeActivity", "dayNotes",
-  "weekSpans", "taskSummary", "setTaskSummary", "similarProjects"];
+  "weekSpans", "taskSummary", "setTaskSummary", "similarProjects", "taskFolderName"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
 let passed = 0;
@@ -381,6 +381,18 @@ test("相似项目名提醒", () => {
   assert.deepEqual(lib.similarProjects("Huangshan", projects), []);
   assert.deepEqual(lib.similarProjects("CI", projects), []);               // 太短不按包含算
   assert.deepEqual(lib.similarProjects("Emei", projects), []);
+});
+
+test("任务子文件夹默认名与 folder 属性", () => {
+  assert.equal(lib.taskFolderName("FW·release platform", "FW"), "release platform");
+  assert.equal(lib.taskFolderName("fw release platform", "FW"), "release platform");
+  assert.equal(lib.taskFolderName("Taishan_fw·CICD", "Taishan"), "fw·CICD");
+  assert.equal(lib.taskFolderName("FWtool", "FW"), "FWtool");            // 不是「项目名 + 分隔符」开头就不动
+  assert.equal(lib.taskFolderName("release platform", "FW"), "release platform");
+  assert.equal(lib.taskFolderName("FW", "FW"), "FW");
+  assert.match(lib.taskContent({ name: "A", project: "FW", start: "2026-12-10", folder: "10_Work/FW/release platform" }),
+    /project: FW\nfolder: 10_Work\/FW\/release platform\nstart:/);
+  assert.doesNotMatch(lib.taskContent({ name: "A", project: "FW", start: "2026-12-10" }), /folder:/);
 });
 
 test("任务完成总结读写", () => {

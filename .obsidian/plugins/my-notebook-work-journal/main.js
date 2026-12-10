@@ -356,12 +356,13 @@ function dailyContent(key) {
   return "---\ntype: daily\ndate: " + key + "\n---\n## 工作记录\n\n## 随手记\n\n";
 }
 
-function taskContent({ name, project, start, due, goal }) {
+function taskContent({ name, project, start, due, goal, folder }) {
   const yaml = value => (value ? " " + (/[:#\[\]{}&*!|>'"%@`,]/.test(value) ? JSON.stringify(value) : value) : "");
   return "---\n" +
     "type: task\n" +
     "status: 进行中\n" +
     "project:" + yaml(project) + "\n" +
+    (folder ? "folder:" + yaml(folder) + "\n" : "") +
     "start:" + yaml(start) + "\n" +
     "due:" + yaml(due) + "\n" +
     "end:\n" +
@@ -611,6 +612,17 @@ function similarProjects(name, projects) {
     const allowed = short >= 8 ? 2 : short >= 4 ? 1 : 0;
     return allowed > 0 && editDistance(key, other) <= allowed;
   });
+}
+
+// 任务子文件夹默认名：去掉开头的「项目名·」，例如 FW·release platform → release platform
+function taskFolderName(name, project) {
+  const text = String(name || "").trim();
+  const p = String(project || "").trim();
+  if (p && text.toLowerCase().startsWith(p.toLowerCase())) {
+    const rest = text.slice(p.length).replace(/^[\s·・_\-:：]+/, "");
+    if (rest && rest !== text.slice(p.length)) return rest;
+  }
+  return text;
 }
 
 // 任务页「## 完成总结」：一两句话的成果，任务完成时写
@@ -917,6 +929,22 @@ class TaskModal extends FormModal {
     const folderRow = form.createEl("label", { cls: "wj-check" });
     const makeFolder = folderRow.createEl("input", { attr: { type: "checkbox" } });
     const folderText = folderRow.createSpan();
+    // 再在项目文件夹里建一个任务子文件夹（默认不建），名字可改
+    const subRow = form.createDiv({ cls: "wj-check wj-sub-folder" });
+    const subLabel = subRow.createEl("label", { cls: "wj-check" });
+    const makeSub = subLabel.createEl("input", { attr: { type: "checkbox" } });
+    const subText = subLabel.createSpan();
+    const subName = subRow.createEl("input", { attr: { type: "text", "aria-label": "任务子文件夹名" } });
+    let subEdited = false;
+    subName.addEventListener("input", () => { subEdited = true; if (subName.value.trim()) makeSub.checked = true; syncChecks(); });
+    const syncChecks = () => {
+      const value = project.value.trim();
+      // 勾子文件夹但项目文件夹还没有 → 连项目文件夹一起建；取消项目文件夹 → 子文件夹也取消
+      if (makeSub.checked && value && !plugin.projectFolder(value)) makeFolder.checked = true;
+      subName.disabled = !makeSub.checked;
+    };
+    makeSub.addEventListener("change", syncChecks);
+    makeFolder.addEventListener("change", () => { if (!makeFolder.checked) makeSub.checked = false; syncChecks(); });
     const update = () => {
       const value = project.value.trim();
       const similar = similarProjects(value, projects);
@@ -935,9 +963,14 @@ class TaskModal extends FormModal {
       folderRow.toggle(needsFolder);
       if (!needsFolder) makeFolder.checked = false;
       folderText.setText("在 " + WORK_DIR + "/ 下新建文件夹「" + value + "」（以后放这个项目的资料笔记）");
+      subRow.toggle(!!value);
+      subText.setText("再建任务子文件夹 " + WORK_DIR + "/" + value + "/");
+      if (!subEdited) subName.value = taskFolderName(name.value, value);
+      syncChecks();
     };
     project.addEventListener("input", update);
     project.addEventListener("change", update);
+    name.addEventListener("input", update);
     update();
     const row = form.createDiv({ cls: "wj-form-row" });
     const start = this.field(row, "开始", "input", { type: "date", required: "" });
@@ -956,7 +989,8 @@ class TaskModal extends FormModal {
         : Promise.resolve(true);
       ask.then(ok => {
         if (!ok) { project.focus(); return; }
-        return plugin.createTask({ name: name.value.trim(), project: value, start: start.value, due: due.value, goal: goal.value.trim(), makeFolder: makeFolder.checked })
+        return plugin.createTask({ name: name.value.trim(), project: value, start: start.value, due: due.value, goal: goal.value.trim(),
+          makeFolder: makeFolder.checked, subFolder: makeSub.checked ? subName.value.trim() || taskFolderName(name.value, value) : "" })
           .then(file => { this.close(); return plugin.open(file); });
       })
         .catch(error => new Notice(error.message))
@@ -1242,7 +1276,11 @@ class WorkJournal extends Plugin {
       this.refresh();
     }));
     this.registerEvent(this.app.vault.on("create", () => this.refresh()));
-    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => { this.renameActivity(oldPath, file.path); this.refresh(); }));
+    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
+      this.renameActivity(oldPath, file.path);
+      if (file instanceof TFolder) this.run(() => this.renameTaskFolders(oldPath, file.path));
+      this.refresh();
+    }));
     this.registerEvent(this.app.vault.on("delete", () => this.refresh()));
 
     // 外部链接（JIRA / Gerrit / GitLab / GitHub）显示成短标签
@@ -1489,6 +1527,7 @@ class WorkJournal extends Plugin {
 
   defaultFolder(task) {
     const folders = this.noteFolders();
+    if (task?.folder && folders.includes(task.folder)) return task.folder;
     if (task?.project && folders.includes(WORK_DIR + "/" + task.project)) return WORK_DIR + "/" + task.project;
     const last = this.app.loadLocalStorage("work-journal-last-folder");
     if (last && folders.includes(last)) return last;
@@ -1690,6 +1729,7 @@ class WorkJournal extends Plugin {
           status: STATUSES.includes(str(fm.status)) ? str(fm.status) : "进行中",
           project: str(fm.project), start: str(fm.start) || dateKey(new Date(file.stat.ctime)),
           due: str(fm.due), end: str(fm.status) === "已完成" ? str(fm.end) : "",
+          folder: str(fm.folder), // 任务资料子文件夹（可空），新建关联笔记默认放这里
         };
       })
       .filter(Boolean)
@@ -1715,13 +1755,21 @@ class WorkJournal extends Plugin {
     return path && this.task(path) ? path : undefined;
   }
 
+  // 任务子文件夹（或它的上级）被改名 / 移动后，同步任务的 folder 属性
+  async renameTaskFolders(oldPath, newPath) {
+    for (const t of this.tasks()) {
+      if (t.folder !== oldPath && !t.folder.startsWith(oldPath + "/")) continue;
+      await this.app.fileManager.processFrontMatter(t.file, fm => { fm.folder = newPath + t.folder.slice(oldPath.length); });
+    }
+  }
+
   // 项目对应的 10_Work/<项目>/ 目录；没有返回 null
   projectFolder(project) {
     const entry = project && this.app.vault.getAbstractFileByPath(WORK_DIR + "/" + project);
     return entry instanceof TFolder ? entry : null;
   }
 
-  async createTask({ name, project, start, due, goal, makeFolder = false }) {
+  async createTask({ name, project, start, due, goal, makeFolder = false, subFolder = "" }) {
     if (invalidName(name)) throw new Error("任务名不能为空，也不能包含 \\ / : * ? \" < > | # ^ [ ]");
     if (!dayFrom(start)) throw new Error("请填写开始日期");
     if (due && !dayFrom(due)) throw new Error("截止日期无效");
@@ -1737,12 +1785,29 @@ class WorkJournal extends Plugin {
       const clash = work instanceof TFolder && work.children.find(c => c.name.toLowerCase() === project.toLowerCase());
       if (clash) throw new Error(WORK_DIR + "/ 下已有「" + clash.name + "」，只是大小写不同；请直接用「" + clash.name + "」");
     } else makeFolder = false;
+    // 任务子文件夹：10_Work/<项目>/<子文件夹>，需要项目文件夹已有或这次一起建
+    let taskDir = "";
+    if (subFolder && project) {
+      if (invalidName(subFolder) || subFolder.startsWith(".")) throw new Error("子文件夹名不能为空，也不能包含 \\ / : * ? \" < > | # ^ [ ]");
+      if (!makeFolder && !this.projectFolder(project)) throw new Error("要建任务子文件夹，请同时勾选新建项目文件夹");
+      taskDir = projectDir + "/" + subFolder;
+      const parent = this.projectFolder(project);
+      const clash = parent?.children.find(c => c.name.toLowerCase() === subFolder.toLowerCase() && c.name !== subFolder);
+      if (clash) throw new Error(projectDir + "/ 下已有「" + clash.name + "」，只是大小写不同；请直接用「" + clash.name + "」");
+      const existing = this.app.vault.getAbstractFileByPath(taskDir);
+      if (existing && !(existing instanceof TFolder)) throw new Error("已有同名文件：" + taskDir);
+    }
     await this.folder(folder);
     if (makeFolder) {
       await this.folder(projectDir);
-      new Notice("已建立项目文件夹：" + projectDir);
+      if (!taskDir) new Notice("已建立项目文件夹：" + projectDir);
     }
-    const file = await this.app.vault.create(path, taskContent({ name, project, start, due, goal }));
+    if (taskDir) {
+      const existed = this.app.vault.getAbstractFileByPath(taskDir) instanceof TFolder;
+      await this.folder(taskDir);
+      new Notice((existed ? "沿用已有文件夹：" : "已建立文件夹：") + taskDir);
+    }
+    const file = await this.app.vault.create(path, taskContent({ name, project, start, due, goal, folder: taskDir }));
     new Notice("已建立任务：" + name);
     return file;
   }
@@ -2461,6 +2526,7 @@ class WorkJournal extends Plugin {
       s.createSpan({ cls: "wj-meta-value", text: value });
     };
     if (task.project) item("项目", task.project);
+    if (task.folder) item("资料", task.folder.split("/").pop());
     item("开始", task.start || "—");
     if (task.due) {
       const left = diffDays(todayKey, task.due);
