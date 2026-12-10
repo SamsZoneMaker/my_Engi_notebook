@@ -3,7 +3,7 @@
  "activity": {
   "2026-12-09": [
    "90_System/工作流·使用说明.md",
-   "10_Work/任务/Taishan·AVB QA.md",
+   "10_Work/任务/进行中/Taishan·AVB QA.md",
    "30_Systems/Computer_Architecture/栈与堆.md",
    "40_Hardware/硅光芯片.md",
    "Dashboard.md",
@@ -19,12 +19,12 @@
   "2026-12-10": [
    "90_System/Obsidian·使用笔记.md",
    "Dashboard.md",
-   "10_Work/任务/mcu_fw cicd.md",
+   "10_Work/任务/已完成/mcu_fw cicd.md",
    "80_Periodic/Daily/2026-12-10.md",
-   "10_Work/任务/Taishan_fw·CICD.md",
-   "10_Work/任务/taishan性能参数cicd检查.md",
+   "10_Work/任务/已完成/Taishan_fw·CICD.md",
+   "10_Work/任务/已完成/taishan性能参数cicd检查.md",
    "80_Periodic/Daily/2026-12-04.md",
-   "10_Work/任务/上位机库编译工具&修复linux上位机编译问题.md"
+   "10_Work/任务/已完成/上位机库编译工具&修复linux上位机编译问题.md"
   ]
  }
 }

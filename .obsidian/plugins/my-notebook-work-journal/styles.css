@@ -144,9 +144,16 @@
 
 /* 甘特图 */
 .wj .wj-gantt-wrap { overflow-x: auto; border: 1px solid var(--wj-border); border-radius: var(--wj-radius); background: var(--background-primary); box-shadow: var(--wj-shadow); }
-.wj .wj-gantt { display: grid; width: max-content; min-width: 100%; font-size: 0.8em; }
+/* 日期列 minmax(--wj-cell, 1fr)：宽度够时铺满，不够时按最小宽横向滚动 */
+.wj .wj-gantt { display: grid; width: 100%; min-width: max-content; font-size: 0.8em; }
 .wj .wj-gantt > div { height: 30px; display: flex; align-items: center; border-bottom: 1px solid var(--background-modifier-border-hover, var(--wj-border)); }
-.wj .wj-g-corner, .wj .wj-g-month, .wj .wj-g-day { background: var(--wj-card-bg); color: var(--text-muted); }
+.wj .wj-g-corner, .wj .wj-g-month, .wj .wj-g-day, .wj .wj-g-week { background: var(--wj-card-bg); color: var(--text-muted); }
+/* 表头和下面的任务行明显分开：表头底部加粗分隔线 */
+.wj .wj-gantt > .wj-g-corner, .wj .wj-gantt > .wj-g-day, .wj .wj-gantt > .wj-g-week { border-bottom: 2px solid var(--background-modifier-border); }
+.wj .wj-g-week { justify-content: center; font-size: 0.85em; border-left: 1px solid var(--wj-border); white-space: nowrap; overflow: hidden; }
+.wj .wj-g-week.is-current { color: var(--text-accent); font-weight: 600; }
+.wj .wj-gantt-weekly .wj-g-monday { box-shadow: inset 1px 0 0 var(--background-modifier-border); }
+.wj .wj-gantt-weekly .wj-g-monday.wj-g-today, .wj .wj-gantt-weekly .wj-g-today { box-shadow: inset 2px 0 0 var(--interactive-accent); }
 .wj .wj-gantt > .wj-g-corner { height: 60px; padding-left: 0.8rem; font-weight: 600; position: sticky; left: 0; z-index: 2; }
 .wj .wj-g-month { padding-left: 4px; font-weight: 600; border-left: 1px solid var(--wj-border); white-space: nowrap; overflow: visible; }
 .wj .wj-g-day { justify-content: center; font-size: 0.85em; }
@@ -380,3 +387,13 @@ a.wj-ref.external-link { background-image: none; padding-right: 0.45em; }
 .wj .wj-review-stat { background: var(--background-secondary); border-radius: 8px; padding: 0.5rem 0.7rem; }
 .wj .wj-review-num { font-size: 1.4rem; font-weight: 700; color: var(--text-accent); }
 .wj .wj-review-list { margin: 0; padding-left: 1.2rem; }
+
+/* 完成任务弹窗 / 完成总结 */
+.wj-finish-modal .wj-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; cursor: pointer; }
+.wj-finish-modal .wj-finish-ref { font-size: 0.85em; color: var(--text-muted); }
+.wj-finish-modal .wj-finish-ref summary { cursor: pointer; }
+.wj-finish-modal .wj-finish-ref ul { margin: 0.3rem 0 0; padding-left: 1.2rem; max-height: 9em; overflow-y: auto; }
+.wj-finish-modal .wj-form-actions { gap: 0.5rem; }
+.wj .wj-btn.wj-btn-nudge { border: 1px dashed var(--interactive-accent); color: var(--text-accent); background: transparent; }
+.wj .wj-summary-cell { color: var(--text-muted); max-width: 32em; }
+.wj .wj-summary-cell .wj-btn-ghost { margin-top: 0; width: auto; }

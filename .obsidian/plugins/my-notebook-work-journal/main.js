@@ -1,5 +1,5 @@
 // My Notebook 工作台：任务工单、每日记录、任务总览（甘特图）、周期报告、Dashboard、图片粘贴命名、编辑热力图。
-// 数据全部是普通 Markdown：任务 = 10_Work/任务/*.md，记录 = 80_Periodic/Daily/YYYY-MM-DD.md 的「## 工作记录」小节。
+// 数据全部是普通 Markdown：任务 = 10_Work/任务/<状态>/*.md，记录 = 80_Periodic/Daily/YYYY-MM-DD.md 的「## 工作记录」小节。
 
 //#region pure —— 纯函数，tests/run-tests.js 会单独抽出来测试，不要在这里引用 obsidian
 const PERIODS = ["week", "month", "quarter", "half", "year"];
@@ -242,6 +242,7 @@ function reviewSummary(groups, tasks, milestones, start, end, history) {
   const blockers = history.filter(row => row.kind === "阻塞" && row.day <= end);
   return {
     finished: tasks.filter(task => task.status === "已完成" && inRange(task.end)).map(task => task.name),
+    finishedNotes: tasks.filter(task => task.status === "已完成" && inRange(task.end)).map(task => ({ name: task.name, summary: task.summary || "" })),
     milestones: milestones.filter(ms => inRange(ms.doneOn)).sort((a, b) => a.doneOn.localeCompare(b.doneOn)),
     results: rows.filter(row => row.kind === "成果").length,
     blockersNew: blockers.filter(row => inRange(row.day)).length,
@@ -258,7 +259,11 @@ function reviewSummary(groups, tasks, milestones, start, end, history) {
 
 function reviewDraft(summary) {
   const out = [];
-  if (summary.finished.length) out.push("- 完成任务：" + summary.finished.join("、"));
+  const notes = summary.finishedNotes || [];
+  if (notes.some(n => n.summary)) {
+    out.push("- 完成任务：");
+    for (const n of notes) out.push("  - " + n.name + (n.summary ? "：" + n.summary.replace(/\s*\r?\n\s*/g, " ") : ""));
+  } else if (summary.finished.length) out.push("- 完成任务：" + summary.finished.join("、"));
   if (summary.milestones.length) out.push("- 达成里程碑：" + summary.milestones.map(ms => ms.task + "·" + plainMarkdown(ms.text)).join("；"));
   out.push("- 成果 " + summary.results + " 条；阻塞新增 " + summary.blockersNew + "、解决 " + summary.blockersResolved + "、期末未解决 " + summary.blockersOpen);
   if (summary.top.length) out.push("- 记录最多：" + summary.top.map(t => t.name + "（" + t.count + " 条）").join("、"));
@@ -564,6 +569,39 @@ function plainMarkdown(text) {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/(\*\*|__|`)/g, "");
 }
+
+// 甘特图第二行表头（格子太窄放不下日期时）：连续日期按自然周（周一起）合并
+function weekSpans(days) {
+  const spans = [];
+  for (let i = 0; i < days.length; i++) {
+    const [year, week] = isoWeek(dayFrom(days[i]));
+    const last = spans[spans.length - 1];
+    if (last && last.year === year && last.week === week) { last.count++; last.end = days[i]; }
+    else spans.push({ index: i, count: 1, year, week, start: days[i], end: days[i] });
+  }
+  return spans;
+}
+
+// 任务页「## 完成总结」：一两句话的成果，任务完成时写
+const SUMMARY_HEADING = "完成总结";
+
+function taskSummary(content) {
+  const lines = content.split(/\r?\n/);
+  const bounds = sectionBounds(lines, SUMMARY_HEADING);
+  if (!bounds) return "";
+  return lines.slice(bounds[0] + 1, bounds[1]).join("\n").replace(/<!--[\s\S]*?-->/g, "").trim();
+}
+
+// 已有小节就替换；没有就插在「## 待办」前面（紧跟目标），再不行放到文末
+function setTaskSummary(content, text) {
+  const newline = content.includes("\r\n") ? "\r\n" : "\n";
+  const lines = content.split(/\r?\n/);
+  if (sectionBounds(lines, SUMMARY_HEADING)) return replaceSection(content, SUMMARY_HEADING, text.trim());
+  const anchor = sectionBounds(lines, "待办") || sectionBounds(lines, "工作台");
+  if (!anchor) return replaceSection(content, SUMMARY_HEADING, text.trim());
+  const block = ["## " + SUMMARY_HEADING, "", ...text.trim().split(/\r?\n/), ""];
+  return [...lines.slice(0, anchor[0]), ...block, ...lines.slice(anchor[0])].join(newline);
+}
 //#endregion pure
 
 const {
@@ -575,8 +613,9 @@ const DEFAULT_SETTINGS = { openInNewTab: true, remind: true, remindAt: "18:00" }
 const MEETING_DIR = "10_Work/会议纪要";
 const TEMPLATES = { knowledge: "90_System/Templates/知识笔记.md", inbox: "90_System/Templates/Inbox 速记.md", moc: "90_System/Templates/MOC.md" };
 const NOTE_KINDS = [["knowledge", "知识笔记"], ["inbox", "Inbox 速记"], ["meeting", "会议纪要"], ["moc", "MOC"]];
-const TASK_DIR = "10_Work/任务";
+const TASK_DIR = "10_Work/任务";          // 下面按状态分子目录：待开始 / 进行中 / 暂停 / 已完成，改状态自动移动
 const WORK_DIR = "10_Work";
+const LESSONS_DIR = "10_Work/任务完成总结"; // 所有「经验总结」统一放这里
 const OVERVIEW = "10_Work/任务总览.md";
 const DAILY = "80_Periodic/Daily";
 const REPORTS = "80_Periodic/Reports";
@@ -859,6 +898,65 @@ class TaskModal extends FormModal {
   }
 }
 
+// 完成任务：一两句话的完成总结（写进任务页「## 完成总结」），可顺带开一篇经验总结。
+// done = 任务已经是「已完成」（看板拖过去的、或事后补写），只改总结不改状态。
+class FinishModal extends FormModal {
+  constructor(plugin, task, { done, summary, results, resolve }) {
+    super(plugin.app, "完成任务");
+    this.plugin = plugin;
+    this.task = task;
+    this.done = done;
+    this.summary = summary || "";
+    this.results = results || [];
+    this.resolve = resolve;
+    this.answer = null;
+  }
+
+  onOpen() {
+    const { contentEl, task } = this;
+    this.modalEl.addClass("wj-modal", "wj-finish-modal");
+    contentEl.createEl("h3", { text: this.done ? "「" + task.name + "」的完成总结" : "完成「" + task.name + "」🎉" });
+    const form = contentEl.createEl("form", { cls: "wj-form" });
+    let end = null;
+    if (!this.done) {
+      end = this.field(form, "完成日期", "input", { type: "date", required: "" });
+      end.value = task.end || today();
+    }
+    const text = this.field(form, "完成总结：一两句话说清做成了什么", "textarea", {
+      rows: "3", placeholder: "交付了什么、效果如何。例如：mcu 固件接入 CI，提交后自动编译 + 冒烟测试，验证从 30 分钟缩到 5 分钟",
+    });
+    text.value = this.summary;
+    if (this.results.length) {
+      const ref = form.createEl("details", { cls: "wj-finish-ref" });
+      ref.createEl("summary", { text: "参考：这个任务记过的成果（" + this.results.length + "）" });
+      const ul = ref.createEl("ul");
+      for (const r of this.results) ul.createEl("li", { text: r.day.slice(5) + "　" + plainMarkdown(r.text) });
+    }
+    const lessonsRow = form.createEl("label", { cls: "wj-check" });
+    const lessons = lessonsRow.createEl("input", { attr: { type: "checkbox" } });
+    lessonsRow.appendText(" 再写一篇经验总结（放到 " + LESSONS_DIR + "/）");
+    form.createEl("p", { cls: "wj-muted", text: "总结写在任务页顶部「完成总结」小节，月报 / 季度复盘会直接引用；可以先空着，之后在工作台点「写完成总结」补。Ctrl+Enter 提交。" });
+    const actions = form.createDiv({ cls: "wj-form-actions" });
+    actions.createEl("button", { text: "取消", attr: { type: "button" } }).addEventListener("click", () => this.close());
+    actions.createEl("button", { text: this.done ? "保存" : "完成任务", cls: "mod-cta", attr: { type: "submit" } });
+    text.addEventListener("keydown", event => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); form.requestSubmit(); }
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (end && !dayFrom(end.value)) { new Notice("完成日期无效"); return; }
+      this.answer = { end: end ? end.value : "", summary: text.value.trim(), lessons: lessons.checked };
+      this.close();
+    });
+    window.setTimeout(() => text.focus(), 0);
+  }
+
+  onClose() {
+    this.contentEl.empty();
+    this.resolve(this.answer);
+  }
+}
+
 // 新建笔记：知识笔记 / Inbox 速记 / 会议纪要 / MOC
 class NewNoteModal extends FormModal {
   constructor(plugin, kind = "knowledge", options = {}) {
@@ -1068,9 +1166,15 @@ class WorkJournal extends Plugin {
     this.registerEvent(this.app.workspace.on("editor-paste", (evt, editor, info) => this.onPaste(evt, editor, info)));
     this.registerEvent(this.app.workspace.on("editor-drop", (evt, editor, info) => this.onDrop(evt, editor, info)));
 
-    this.registerEvent(this.app.metadataCache.on("changed", file => { this.syncTaskEnd(file); this.refresh(); }));
+    this.moving = new Set();
+    this.moveWarned = new Set();
+    this.registerEvent(this.app.metadataCache.on("changed", file => {
+      // 要补 end 时先别挪：等补完 end 再触发一次 changed，那时再挪，避免写文件和移动同时进行
+      if (!this.syncTaskEnd(file)) this.run(() => this.placeFile(file));
+      this.refresh();
+    }));
     this.registerEvent(this.app.vault.on("create", () => this.refresh()));
-    this.registerEvent(this.app.vault.on("rename", () => this.refresh()));
+    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => { this.renameActivity(oldPath, file.path); this.refresh(); }));
     this.registerEvent(this.app.vault.on("delete", () => this.refresh()));
 
     // 外部链接（JIRA / Gerrit / GitLab / GitHub）显示成短标签
@@ -1085,8 +1189,15 @@ class WorkJournal extends Plugin {
 
     this.patchLinkOpening();
 
+    // 启动时把放错目录的任务 / 经验总结归位；索引还没建完的等首次 resolved 再补一遍
+    this.registerEvent(this.app.metadataCache.on("resolved", () => {
+      if (this.placedAfterIndex) return;
+      this.placedAfterIndex = true;
+      this.run(() => this.placeAll());
+    }));
     this.app.workspace.onLayoutReady(() => {
       this.run(() => this.daily(today()));
+      this.run(() => this.placeAll());
       this.refresh();
       this.checkReminder();
       this.registerInterval(window.setInterval(() => this.checkReminder(), 60 * 1000));
@@ -1221,10 +1332,26 @@ class WorkJournal extends Plugin {
   // ------------------------------------------------------------ 看板拖动改状态后补 end
 
   syncTaskEnd(file) {
-    if (!(file instanceof TFile) || !file.path.startsWith(TASK_DIR + "/")) return;
+    if (!(file instanceof TFile) || !file.path.startsWith(TASK_DIR + "/")) return false;
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
-    if (!fm || fm.type !== "task" || fm.status !== "已完成" || fm.end) return;
-    this.run(() => this.app.fileManager.processFrontMatter(file, f => { if (!f.end) f.end = today(); }));
+    if (!fm || fm.type !== "task" || fm.status !== "已完成" || fm.end) return false;
+    this.run(async () => {
+      await this.app.fileManager.processFrontMatter(file, f => { if (!f.end) f.end = today(); });
+      // 看板拖到「已完成」不经过弹窗：提示补一句完成总结，点通知直接写
+      if (taskSummary(await this.app.vault.cachedRead(file))) return;
+      const fragment = createFragment(f => {
+        f.createDiv({ text: "「" + file.basename + "」已完成 🎉" });
+        f.createDiv({ cls: "wj-notice-hint", text: "点这里写一两句完成总结 →" });
+      });
+      const notice = new Notice(fragment, 30 * 1000);
+      const el = notice.noticeEl || notice.messageEl;
+      el?.addClass?.("wj-notice-click");
+      el?.addEventListener?.("click", () => {
+        const task = this.tasks().find(t => t.file === file);
+        if (task) this.run(() => this.finishTask(task, true));
+      });
+    });
+    return true;
   }
 
   // ------------------------------------------------------------ 外部链接短标签
@@ -1388,6 +1515,21 @@ class WorkJournal extends Plugin {
     }
   }
 
+  // 改名 / 移动后热力图、日历仍能对上同一篇笔记
+  renameActivity(oldPath, newPath) {
+    let changed = false;
+    for (const map of [this.activity, this.otherActivity]) {
+      for (const list of Object.values(map)) {
+        const i = list.indexOf(oldPath);
+        if (i < 0) continue;
+        if (list.includes(newPath)) list.splice(i, 1);
+        else list[i] = newPath;
+        if (map === this.activity) changed = true;
+      }
+    }
+    if (changed) this.flushActivity();
+  }
+
   trackEdit(day, path) {
     const list = this.activity[day] ??= [];
     if (list.includes(path)) return false;
@@ -1459,7 +1601,7 @@ class WorkJournal extends Plugin {
   }
 
   noteFolders() {
-    const skip = /^(\.|assets|80_Periodic|90_System|99_Archive)|\/任务$/;
+    const skip = /^(\.|assets|80_Periodic|90_System|99_Archive)|\/任务(\/|$)/;
     return this.app.vault.getAllLoadedFiles()
       .filter(f => f instanceof TFolder && f.path !== "/" && !skip.test(f.path))
       .map(f => f.path)
@@ -1495,7 +1637,7 @@ class WorkJournal extends Plugin {
     for (const t of this.tasks()) if (t.project) set.add(t.project);
     const work = this.app.vault.getAbstractFileByPath(WORK_DIR);
     if (work instanceof TFolder) for (const child of work.children) {
-      if (child instanceof TFolder && child.name !== "任务") set.add(child.name);
+      if (child instanceof TFolder && ![TASK_DIR, LESSONS_DIR, MEETING_DIR].includes(child.path)) set.add(child.name);
     }
     return [...set].sort((a, b) => a.localeCompare(b, "zh-CN"));
   }
@@ -1509,32 +1651,92 @@ class WorkJournal extends Plugin {
     if (invalidName(name)) throw new Error("任务名不能为空，也不能包含 \\ / : * ? \" < > | # ^ [ ]");
     if (!dayFrom(start)) throw new Error("请填写开始日期");
     if (due && !dayFrom(due)) throw new Error("截止日期无效");
-    const path = TASK_DIR + "/" + name + ".md";
-    if (this.app.vault.getAbstractFileByPath(path)) throw new Error("同名任务已存在：" + name);
-    await this.folder(TASK_DIR);
+    const folder = TASK_DIR + "/进行中";
+    const path = folder + "/" + name + ".md";
+    if (this.app.vault.getAbstractFileByPath(path) || this.tasks().some(t => t.name === name)) throw new Error("同名任务已存在：" + name);
+    await this.folder(folder);
     const file = await this.app.vault.create(path, taskContent({ name, project, start, due, goal }));
     new Notice("已建立任务：" + name);
     return file;
   }
 
-  async setStatus(task, status) {
+  // 改状态只改 frontmatter；挪到对应状态目录由 metadataCache 的 changed 事件统一处理（看板拖动也走这条路）
+  async setStatus(task, status, end = "") {
     await this.app.fileManager.processFrontMatter(task.file, fm => {
       fm.status = status;
-      if (status === "已完成") fm.end = fm.end || today();
+      if (status === "已完成") fm.end = end || fm.end || today();
       else fm.end = null;
     });
   }
 
-  // 「标记完成」：改状态，再问要不要沉淀一篇经验总结（关联到这个任务）
-  async finishTask(task) {
-    await this.setStatus(task, "已完成");
-    new Notice("「" + task.name + "」已完成 🎉");
-    if (!(await this.confirm("「" + task.name + "」完成了。要沉淀一篇经验总结吗？", "写一篇"))) return;
-    const projectDir = task.project ? WORK_DIR + "/" + task.project : "";
-    const folder = projectDir && this.app.vault.getAbstractFileByPath(projectDir) ? projectDir : WORK_DIR;
+  async summaryOf(task) {
+    return taskSummary(await this.app.vault.cachedRead(task.file));
+  }
+
+  // 「标记完成」/ 补写完成总结：弹窗写一两句完成总结，可顺带开一篇经验总结。取消返回 false。
+  async finishTask(task, done = task.status === "已完成") {
+    const old = await this.summaryOf(task);
+    const results = (await this.entries()).filter(r => r.taskPath === task.path && r.kind === "成果").slice(0, 8);
+    const answer = await new Promise(resolve => new FinishModal(this, task, { done, summary: old, results, resolve }).open());
+    if (!answer) return false;
+    // 先写总结再改状态：改状态会触发移动目录
+    if (answer.summary !== old) await this.app.vault.process(task.file, content => setTaskSummary(content, answer.summary));
+    if (!done) {
+      await this.setStatus(task, "已完成", answer.end);
+      new Notice("「" + task.name + "」已完成 🎉");
+    } else if (answer.summary !== old) new Notice("已保存完成总结");
+    if (answer.lessons) await this.writeLessons(task);
+    return true;
+  }
+
+  // 经验总结统一放 10_Work/任务完成总结/，关联到任务
+  async writeLessons(task) {
     let name = task.name + " 经验总结";
-    for (let i = 2; this.app.vault.getAbstractFileByPath(folder + "/" + name + ".md"); i++) name = task.name + " 经验总结 " + i;
-    await this.createNote({ kind: "knowledge", name, folder, task, body: LESSONS_BODY });
+    for (let i = 2; this.app.vault.getAbstractFileByPath(LESSONS_DIR + "/" + name + ".md"); i++) name = task.name + " 经验总结 " + i;
+    await this.folder(LESSONS_DIR);
+    const file = await this.createNote({ kind: "knowledge", name, folder: LESSONS_DIR, task, body: LESSONS_BODY });
+    if (task.project) await this.app.fileManager.processFrontMatter(file, fm => { fm.project = fm.project || task.project; });
+  }
+
+  // ------------------------------------------------------------ 自动归位：任务按状态分目录、经验总结集中放
+
+  // 文件应该在的目录；不需要动返回 null
+  homeOf(file) {
+    if (!(file instanceof TFile) || file.extension !== "md") return null;
+    if (file.path.startsWith(TASK_DIR + "/")) {
+      const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+      if (!fm || (fm.type && fm.type !== "task")) return null;
+      const status = fm.status == null ? "" : String(fm.status).trim();
+      return STATUSES.includes(status) ? TASK_DIR + "/" + status : null;
+    }
+    if (file.path.startsWith(WORK_DIR + "/") && !file.path.startsWith(LESSONS_DIR + "/") && file.basename.includes("经验总结")) return LESSONS_DIR;
+    return null;
+  }
+
+  async placeFile(file) {
+    const folder = this.homeOf(file);
+    if (!folder || file.parent?.path === folder) return;
+    const from = file.path;
+    const target = folder + "/" + file.name;
+    if (this.moving.has(from)) return;
+    if (this.app.vault.getAbstractFileByPath(target)) {
+      if (!this.moveWarned.has(from)) new Notice("没能把「" + file.basename + "」移到 " + folder + "：那里已有同名笔记");
+      this.moveWarned.add(from);
+      return;
+    }
+    this.moving.add(from);
+    try {
+      await this.folder(folder);
+      await this.app.fileManager.renameFile(file, target);
+    } finally {
+      this.moving.delete(from);
+    }
+  }
+
+  async placeAll() {
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      if (file.path.startsWith(WORK_DIR + "/")) await this.placeFile(file);
+    }
   }
 
   linkFor(task) {
@@ -1708,12 +1910,15 @@ class WorkJournal extends Plugin {
     let revision = 0;
     let child;
     const state = {};
+    // 任务改状态会被挪目录：跟着改名更新来源路径，工作台才不会失效
+    let from = ctx.sourcePath;
+    component.registerEvent(this.app.vault.on("rename", (file, oldPath) => { if (oldPath === from) from = file.path; }));
     const render = async () => {
       const current = ++revision;
       try {
         const holder = createDiv({ cls: "wj wj-view-" + settings.view });
         const next = new MarkdownRenderChild(holder);
-        await this.draw(holder, settings, ctx.sourcePath, next, state, render);
+        await this.draw(holder, settings, from, next, state, render);
         if (current !== revision) return;
         if (child) component.removeChild(child);
         el.empty();
@@ -2156,7 +2361,12 @@ class WorkJournal extends Plugin {
     const status = bar.createEl("select", { cls: "dropdown wj-status wj-status-" + STATUSES.indexOf(task.status), attr: { "aria-label": "任务状态" } });
     for (const s of STATUSES) status.createEl("option", { text: s, value: s });
     status.value = task.status;
-    status.addEventListener("change", () => this.run(() => this.setStatus(task, status.value)));
+    status.addEventListener("change", () => this.run(async () => {
+      // 改成「已完成」走完成弹窗（写完成总结）；取消就退回原状态
+      if (status.value === "已完成") {
+        if (!(await this.finishTask(task, false))) status.value = task.status;
+      } else await this.setStatus(task, status.value);
+    }));
     const meta = bar.createDiv({ cls: "wj-statusbar-meta" });
     const item = (label, value, cls = "") => {
       const s = meta.createDiv({ cls: "wj-meta " + cls });
@@ -2178,7 +2388,11 @@ class WorkJournal extends Plugin {
     const actions = bar.createDiv({ cls: "wj-statusbar-actions" });
     this.button(actions, "记一条进展", () => new EntryModal(this, task.path).open(), "mod-cta");
     this.button(actions, "会议纪要", () => new NewNoteModal(this, "meeting", { task }).open());
-    if (task.status !== "已完成") this.button(actions, "标记完成", () => this.finishTask(task));
+    if (task.status !== "已完成") this.button(actions, "标记完成", () => this.finishTask(task, false));
+    else {
+      const hasSummary = !!(await this.summaryOf(task));
+      this.button(actions, hasSummary ? "改完成总结" : "写完成总结", () => this.finishTask(task, true), hasSummary ? "" : "wj-btn-nudge");
+    }
 
     const cols = root.createDiv({ cls: "wj-cols wj-cols-task" });
 
@@ -2318,11 +2532,15 @@ class WorkJournal extends Plugin {
     const wrap = root.createDiv({ cls: "wj-gantt-wrap" });
     const grid = wrap.createDiv({ cls: "wj-gantt" });
     grid.style.setProperty("--wj-cell", cell + "px");
-    grid.style.gridTemplateColumns = "minmax(140px, 220px) repeat(" + total + ", var(--wj-cell))";
+    // 日期列最小宽 --wj-cell，有富余就平分铺满（右边不留白）；放不下时横向滚动
+    grid.style.gridTemplateColumns = "minmax(140px, 220px) repeat(" + total + ", minmax(var(--wj-cell), 1fr))";
     const days = [];
     for (let i = 0; i < total; i++) days.push(dateKey(addDays(dayFrom(start), i)));
+    // 格子窄到放不下日期（季度 / 半年）时，第二行改成按周合并的 W49
+    const byWeek = cell < 20;
+    if (byWeek) grid.addClass("wj-gantt-weekly");
 
-    // 表头：月份行 + 日期行
+    // 表头：月份行 + 日期行（或周行）
     grid.createDiv({ cls: "wj-g-corner", text: "任务" }).style.gridRow = "1 / span 2";
     let i = 0;
     while (i < total) {
@@ -2334,10 +2552,21 @@ class WorkJournal extends Plugin {
       m.style.gridRow = "1";
       i = j;
     }
-    days.forEach((day, k) => {
+    if (byWeek) {
+      for (const w of weekSpans(days)) {
+        const current = todayKey >= w.start && todayKey <= w.end;
+        const h = grid.createDiv({
+          cls: "wj-g-week" + (current ? " is-current" : ""),
+          text: w.count * cell >= 22 ? "W" + w.week : "",
+          attr: { title: w.year + " 第 " + w.week + " 周 · " + w.start.slice(5) + " ~ " + w.end.slice(5) },
+        });
+        h.style.gridColumn = (w.index + 2) + " / span " + w.count;
+        h.style.gridRow = "2";
+      }
+    } else days.forEach((day, k) => {
       const d = dayFrom(day);
       const weekend = d.getDay() === 0 || d.getDay() === 6;
-      const h = grid.createDiv({ cls: "wj-g-day" + (weekend ? " wj-g-weekend" : "") + (day === todayKey ? " wj-g-today" : ""), text: cell >= 20 ? String(d.getDate()) : "", attr: { title: day + " 周" + WEEKDAYS[d.getDay()] } });
+      const h = grid.createDiv({ cls: "wj-g-day" + (weekend ? " wj-g-weekend" : "") + (day === todayKey ? " wj-g-today" : ""), text: String(d.getDate()), attr: { title: day + " 周" + WEEKDAYS[d.getDay()] } });
       h.style.gridColumn = String(k + 2);
       h.style.gridRow = "2";
     });
@@ -2352,6 +2581,7 @@ class WorkJournal extends Plugin {
         const inSpan = spanStart && day >= spanStart && day <= spanEnd;
         const classes = ["wj-g-cell"];
         if (d.getDay() === 0 || d.getDay() === 6) classes.push("wj-g-weekend");
+        if (byWeek && d.getDay() === 1) classes.push("wj-g-monday");
         if (day === todayKey) classes.push("wj-g-today");
         if (inSpan) classes.push("wj-g-span");
         if (hits) classes.push("wj-g-hit", "wj-g-hit-" + Math.min(hits.length, 3));
@@ -2393,17 +2623,24 @@ class WorkJournal extends Plugin {
       const card = this.card(root, status + "（" + group.length + "）", "wj-table-card");
       const table = card.createEl("table", { cls: "wj-table" });
       const tr = table.createEl("thead").createEl("tr");
-      for (const h of ["任务", "项目", "开始", status === "已完成" ? "完成" : "截止", "记录天数", "最后更新"]) tr.createEl("th", { text: h });
+      const finished = status === "已完成";
+      const heads = ["任务", "项目", "开始", finished ? "完成" : "截止", "记录天数", finished ? "完成总结" : "最后更新"];
+      for (const h of heads) tr.createEl("th", { text: h });
       const body = table.createEl("tbody");
+      if (finished) group.sort((a, b) => (b.end || "").localeCompare(a.end || ""));
       for (const t of group) {
         const mine = entriesAll.filter(r => r.taskPath === t.path);
         const row = body.createEl("tr");
         this.link(row.createEl("td"), t.path, t.name, from);
         row.createEl("td", { text: t.project || "—" });
         row.createEl("td", { text: t.start || "—" });
-        row.createEl("td", { text: (status === "已完成" ? t.end : t.due) || "—" });
+        row.createEl("td", { text: (finished ? t.end : t.due) || "—" });
         row.createEl("td", { text: String(new Set(mine.map(r => r.day)).size) });
-        row.createEl("td", { text: mine[0] ? relativeDay(mine[0].day, todayKey) : "—" });
+        if (!finished) { row.createEl("td", { text: mine[0] ? relativeDay(mine[0].day, todayKey) : "—" }); continue; }
+        const summary = await this.summaryOf(t);
+        const td = row.createEl("td", { cls: "wj-summary-cell" });
+        if (summary) td.setText(plainMarkdown(summary));
+        else this.button(td, "补一句", () => this.finishTask(t, true), "wj-btn-small wj-btn-ghost");
       }
     }
   }
@@ -2438,7 +2675,13 @@ class WorkJournal extends Plugin {
           if (ms.done && ms.doneOn) milestones.push({ task: task.name, text: ms.text, doneOn: ms.doneOn });
         }
       }
-      summary = reviewSummary(list, tasks, milestones, settings.start, settings.end, history);
+      // 本期完成的任务带上任务页里的「完成总结」
+      const withSummary = [];
+      for (const task of tasks) {
+        const done = task.status === "已完成" && task.end >= settings.start && task.end <= settings.end;
+        withSummary.push(done ? { ...task, summary: plainMarkdown(await this.summaryOf(task)) } : task);
+      }
+      summary = reviewSummary(list, withSummary, milestones, settings.start, settings.end, history);
     }
 
     const bar = root.createDiv({ cls: "wj-report-bar" });
@@ -2460,7 +2703,11 @@ class WorkJournal extends Plugin {
         stat.createDiv({ cls: "wj-muted", text: label });
       }
       const ul = card.createEl("ul", { cls: "wj-review-list" });
-      if (summary.finished.length) ul.createEl("li", { text: "完成任务：" + summary.finished.join("、") });
+      if (summary.finishedNotes.some(n => n.summary)) {
+        const li = ul.createEl("li", { text: "完成任务：" });
+        const sub = li.createEl("ul");
+        for (const n of summary.finishedNotes) sub.createEl("li", { text: n.name + (n.summary ? "：" + n.summary : "") });
+      } else if (summary.finished.length) ul.createEl("li", { text: "完成任务：" + summary.finished.join("、") });
       for (const ms of summary.milestones) {
         const li = ul.createEl("li");
         li.appendText("◆ " + ms.doneOn.slice(5) + " " + ms.task + "：");

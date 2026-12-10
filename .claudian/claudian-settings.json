@@ -1,7 +1,7 @@
 {
   "userName": "",
-  "permissionMode": "auto",
-  "model": "haiku",
+  "permissionMode": "auto-review",
+  "model": "openai-codex/gpt-6.1-terra",
   "effortLevel": "high",
   "serviceTier": "default",
   "enableAutoTitleGeneration": true,
@@ -55,13 +55,13 @@
         "opus"
       ],
       "modelAliases": {},
-      "environmentVariables": "",
-      "environmentHash": "",
+      "environmentVariables": "HTTP_PROXY=http://127.0.0.1:7897\nHTTPS_PROXY=http://127.0.0.1:7897\nALL_PROXY=http://127.0.0.1:7897",
+      "environmentHash": "runtime-input:v1:cbf3078741478be0fdbf62464ddb89c08c92fdf6f3272e1b7667a5102489f468",
       "selectedModels": [
         {
           "value": "opus",
-          "label": "Opus",
-          "description": "Opus 5.5 · Best for everyday, complex tasks · ~2× usage vs Sonnet",
+          "label": "Opus 5.5",
+          "description": "For complex work and everyday tasks",
           "resolvedModel": "claude-opus-5-5",
           "reasoningMetadataResolved": true,
           "supportedEffortLevels": [
@@ -74,8 +74,8 @@
         },
         {
           "value": "sonnet",
-          "label": "Sonnet",
-          "description": "Sonnet 5.5 · Efficient for routine tasks",
+          "label": "Sonnet 5.5",
+          "description": "Most efficient for simpler tasks",
           "resolvedModel": "claude-sonnet-5-5",
           "reasoningMetadataResolved": true,
           "supportedEffortLevels": [
@@ -250,15 +250,21 @@
       "selectedModels": []
     }
   },
-  "settingsProvider": "claude",
+  "settingsProvider": "codex",
   "lastSelectedChatModel": {
     "providerId": "claude",
     "model": "opus"
   },
   "inlineEditModel": null,
-  "savedProviderModel": {},
-  "savedProviderEffort": {},
-  "savedProviderServiceTier": {},
+  "savedProviderModel": {
+    "codex": "openai-codex/gpt-6.1-terra"
+  },
+  "savedProviderEffort": {
+    "codex": "high"
+  },
+  "savedProviderServiceTier": {
+    "codex": "default"
+  },
   "savedProviderPermissionMode": {
     "claude": "auto",
     "codex": "auto-review"

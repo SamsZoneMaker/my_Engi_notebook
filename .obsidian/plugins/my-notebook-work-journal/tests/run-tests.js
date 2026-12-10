@@ -10,7 +10,8 @@ const names = ["dateKey", "dayFrom", "addDays", "diffDays", "periodRange", "prev
   "imageBaseName", "assetFolder", "imageExtension", "uniquePath", "parseTodo", "taskTodoRows", "completeTodoLine", "relativeDay",
   "reportPlainText", "plainMarkdown", "resolveEntryLine", "shortLinkLabel", "reminderDue", "recentFromActivity",
   "reportDraft", "reviewSummary", "reviewDraft", "savedReportDraft", "replaceSection", "jotText", "noteNameFromText", "meetingContent", "takeCursorMarker",
-  "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown", "monthGrid", "mergeActivity", "dayNotes"];
+  "appendValue", "shortPath", "splitLongPaths", "shortenPathsMarkdown", "monthGrid", "mergeActivity", "dayNotes",
+  "weekSpans", "taskSummary", "setTaskSummary"];
 const lib = new Function(region + "\nreturn {" + names.join(",") + "};")();
 
 let passed = 0;
@@ -345,6 +346,44 @@ test("月度复盘概览", () => {
   assert.deepEqual(sum.top.map(t => t.name), ["A", "B"]);
   const draft = lib.reviewDraft(sum);
   assert.ok(draft.includes("完成任务：A") && draft.includes("A·跑通") && draft.includes("阻塞新增 2、解决 2、期末未解决 2") && draft.includes("记录最多："));
+});
+
+test("复盘草稿带上完成总结", () => {
+  const tasks = [{ name: "A", status: "已完成", end: "2026-12-08", summary: "流水线跑通\n提速 6 倍" }, { name: "B", status: "已完成", end: "2026-12-09" }];
+  const sum = lib.reviewSummary([], tasks, [], "2026-12-01", "2026-12-31", []);
+  assert.deepEqual(sum.finished, ["A", "B"]);
+  assert.match(lib.reviewDraft(sum), /- 完成任务：\n  - A：流水线跑通 提速 6 倍\n  - B\n/);
+});
+
+test("甘特图周表头按自然周合并", () => {
+  const days = [];
+  for (let i = 0; i < 12; i++) days.push(lib.dateKey(lib.addDays(d("2026-10-01"), i)));
+  assert.deepEqual(lib.weekSpans(days).map(s => [s.week, s.index, s.count, s.start, s.end]), [
+    [40, 0, 4, "2026-10-01", "2026-10-04"],
+    [41, 4, 7, "2026-10-05", "2026-10-11"],
+    [42, 11, 1, "2026-10-12", "2026-10-12"],
+  ]);
+  // 跨年：2026-12-28 ~ 2027-01-03 是 2026 年第 53 周
+  const cross = lib.weekSpans(["2026-12-31", "2027-01-01", "2027-01-04"]);
+  assert.deepEqual(cross.map(s => [s.year, s.week, s.count]), [[2026, 53, 2], [2027, 1, 1]]);
+});
+
+test("任务完成总结读写", () => {
+  const task = lib.taskContent({ name: "A", project: "P", start: "2026-12-01", goal: "跑通" });
+  assert.equal(lib.taskSummary(task), "");
+  const once = lib.setTaskSummary(task, "流水线跑通，提速 6 倍");
+  assert.match(once, /> 跑通\n\n## 完成总结\n\n流水线跑通，提速 6 倍\n\n## 待办/);
+  assert.equal(lib.taskSummary(once), "流水线跑通，提速 6 倍");
+  const twice = lib.setTaskSummary(once, "改过的总结");
+  assert.equal(lib.taskSummary(twice), "改过的总结");
+  assert.equal((twice.match(/## 完成总结/g) || []).length, 1);
+  assert.match(twice, /## 待办\n\n<!--/);
+  assert.match(twice, /```work-journal/);
+  // 没有「待办」「工作台」时放到文末；HTML 注释不算正文
+  assert.match(lib.setTaskSummary("---\ntype: task\n---\n正文", "x"), /正文\n\n## 完成总结\n\nx\n$/);
+  assert.equal(lib.taskSummary("## 完成总结\n<!-- 提示 -->\n\n## 待办\n"), "");
+  // CRLF 保持
+  assert.ok(!lib.setTaskSummary(task.replace(/\n/g, "\r\n"), "y").replace(/\r\n/g, "").includes("\n"));
 });
 
 test("日历月视图与当天笔记", () => {
