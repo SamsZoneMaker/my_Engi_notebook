@@ -1,0 +1,9 @@
+{
+  "id": "excalidraw-right-drag-pan",
+  "name": "Excalidraw Right-Drag Pan",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "按住鼠标右键拖动以平移 Excalidraw 画布；右键单击（不拖动）仍弹出右键菜单。",
+  "author": "local",
+  "isDesktopOnly": false
+}
