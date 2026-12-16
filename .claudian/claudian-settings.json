@@ -149,7 +149,7 @@
             "text",
             "image"
           ],
-          "isDefault": true
+          "isDefault": false
         },
         {
           "model": "gpt-6.1-terra",
